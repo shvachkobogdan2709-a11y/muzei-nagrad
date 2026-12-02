@@ -583,6 +583,7 @@ dialog{border-radius:12px;background:#16161b}
       <a href="#timeline">Хронология</a>
       <a href="#svo">Участники СВО</a>
       <a href="#quiz">Викторина</a>
+      <a href="#excursions">Экскурсии</a>
       <a href="#tour-guides">Экскурсоводы</a>
       <button class="nav-link" type="button" id="navGuide">Нейрогид</button>
     </nav>
@@ -674,7 +675,22 @@ dialog{border-radius:12px;background:#16161b}
     <div class="svo-grid" id="svoGrid"></div>
   </section>
 
-  <section class="section" id="quiz">
+  <section class="section" id="excursions">
+<span class="eyebrow">Тематические маршруты</span><h2>Экскурсии</h2><p class="lead">Выберите тему и формат. Нейрогид проведёт вас по экспонатам, а там, где есть аудиозапись, прозвучит рассказ экскурсовода.</p>
+<style>
+#excursions .ex-tour-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:24px}
+#excursions .ex-tour-card{border:1px solid #80663d;border-radius:16px;background:linear-gradient(155deg,#29241e,#151517 70%);color:#eee7d9;padding:22px;display:flex;flex-direction:column;gap:12px}
+#excursions h3{font-family:Georgia,serif;font-size:1.35rem;margin:0;color:#eee7d9}
+#excursions .ex-tour-meta{color:#c5a36b;font-size:.85rem}
+#excursions .ex-tour-card p{margin:0;line-height:1.6;color:#c9c1b5;flex:1}
+#excursions button,#excursions select{font:inherit;color:#eee7d9;background:#28241e;border:1px solid #80663d;border-radius:8px;padding:10px;max-width:100%}
+#excursions button{cursor:pointer}#excursions button:hover{background:#493b29}
+</style>
+<label for="excursionMode">Формат экскурсии</label> <select id="excursionMode"><option value="short">Короткая / аудио</option><option value="full">Подробная</option><option value="kid">Для школьников</option><option value="ref">Историческая справка</option></select>
+<div class="ex-tour-grid" id="excursionGrid"></div>
+</section>
+
+<section class="section" id="quiz">
     <span class="eyebrow">Викторина</span>
     <h2>Проверьте себя</h2>
     <p class="lead">Восемь вопросов по экспонатам всех трёх эпох. По итогам вы получите воинское звание.</p>
@@ -3804,6 +3820,39 @@ G.log.addEventListener("click",e=>{
   if(e.target.closest("[data-close]")) close();
 });
 G.panel.addEventListener("keydown",e=>{ if(e.key==="Escape") close(); });
+
+/* Thematic routes, independent of the general museum route. */
+const thematicTours=[
+ {id:"empire",title:"От Петра I до Николая II",desc:"Императорские ордена, традиции награждения и памятные медали.",filter:a=>eraOf(a)==="empire"},
+ {id:"ussr",title:"Награды страны Советов",desc:"Развитие советской наградной системы.",filter:a=>eraOf(a)==="ussr"},
+ {id:"ww2",title:"Награды Великой Отечественной войны",desc:"Награды военного времени, учреждённые в 1941–1945 годах.",filter:a=>eraOf(a)==="ussr"&&a.year>=1941&&a.year<=1945&&["war","medals","defense","labour","heroes"].includes(a.hall)},
+ {id:"rf",title:"Награды современной России",desc:"Государственные и ведомственные награды Российской Федерации.",filter:a=>eraOf(a)==="rf"},
+ {id:"civil",title:"Не только воинская слава",desc:"Трудовые, семейные и гражданские награды.",filter:a=>["state","labour","rf-medals"].includes(a.hall)||/мать.героин|герой труда/i.test(a.name)}
+].map(t=>({...t,items:AWARDS.filter(t.filter).sort((a,b)=>a.year-b.year)}));
+let activeTheme=null,themePos=0;
+function thematicStep(pos){
+ if(!activeTheme)return;
+ const items=activeTheme.items;
+ if(pos<0||pos>=items.length)return;
+ themePos=pos; const a=items[pos]; stopSpeak(); guideTopic=a; markSeen(a.id);
+ const mode=MODE==="ask"?"short":MODE;
+ let html='<span class="g-step-h">'+esc(activeTheme.title)+' · '+(pos+1)+' из '+items.length+'</span>'+modeText(a,mode);
+ if(a.audio)html+='<button type="button" class="g-rec" data-audio="'+esc(a.audio)+'"'+(mode==="short"?' data-auto':'')+'>Рассказ экскурсовода</button>';
+ html+=srcLine(a)+'<div class="g-nav">'+(pos>0?'<button type="button" data-theme-pos="'+(pos-1)+'">Назад</button>':'')+'<button type="button" data-open="'+esc(a.id)+'">Открыть карточку</button>'+(pos+1<items.length?'<button type="button" class="pri" data-theme-pos="'+(pos+1)+'">Далее →</button>':'<button type="button" data-theme-end>Завершить экскурсию</button>')+'</div>';
+ finishBot(add(html,"bot"),true);
+}
+const excursionGrid=document.getElementById("excursionGrid");
+excursionGrid.innerHTML=thematicTours.map(t=>'<article class="ex-tour-card"><span class="ex-tour-meta">'+t.items.length+' эксп. · аудиозаписей: '+t.items.filter(a=>a.audio).length+'</span><h3>'+esc(t.title)+'</h3><p>'+esc(t.desc)+'</p><button type="button" data-theme="'+t.id+'"'+(!t.items.length?' disabled':'')+'>Начать экскурсию</button></article>').join("");
+excursionGrid.addEventListener("click",e=>{
+ const b=e.target.closest("[data-theme]");if(!b)return;
+ activeTheme=thematicTours.find(t=>t.id===b.dataset.theme);if(!activeTheme||!activeTheme.items.length)return;
+ open();setMode(document.getElementById("excursionMode").value,false);thematicStep(0);
+});
+G.log.addEventListener("click",e=>{
+ const b=e.target.closest("[data-theme-pos]");if(b){thematicStep(Number(b.dataset.themePos));return;}
+ if(e.target.closest("[data-theme-end]")&&activeTheme){stopSpeak();finishBot(add('Экскурсия «'+esc(activeTheme.title)+'» завершена. <a href="#quiz" class="g-link" data-close>Перейти к общей викторине</a> или <a href="#excursions" class="g-link" data-close>выбрать другой маршрут</a>.',"bot"),false);activeTheme=null;}
+});
+
 window.museumGuideReply=reply;
 })();
 
