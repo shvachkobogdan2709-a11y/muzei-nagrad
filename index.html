@@ -551,6 +551,24 @@ dialog{border-radius:12px;background:#16161b}
 </style>
 
 <style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
+<style>
+#hallList .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:18px}
+#hallList .card{background:linear-gradient(150deg,#24211d,#111110 65%);color:#f6f0e6;border:1px solid #9e8050;border-radius:18px;box-shadow:0 8px 22px #0003}
+#hallList .card:hover{border-color:#e0bd79;box-shadow:0 12px 28px #0005}
+#hallList .card:focus-visible{outline:3px solid #e0bd79;outline-offset:3px}
+#hallList .card .stand{position:relative;isolation:isolate;align-items:center;width:100%;height:220px;box-sizing:border-box;padding:30px 16px 24px;background:radial-gradient(ellipse at 50% 0%,#a77b3f88,transparent 65%),linear-gradient(90deg,#151412,#302820,#151412);overflow:hidden}
+#hallList .card .stand:after{content:"";position:absolute;z-index:-1;bottom:12px;left:12%;width:76%;height:16px;background:linear-gradient(#bba486,#4c4033);transform:perspective(100px) rotateX(25deg);box-shadow:0 8px 12px #0008}
+#hallList .card .stand svg,#hallList .card .stand.ph img{height:100%;max-width:100%;width:auto;object-fit:contain;padding:0;filter:drop-shadow(0 8px 9px #0008)}
+#hallList .card .cap{width:100%;box-sizing:border-box;flex:1;padding:16px;gap:9px}
+#hallList .card .yr{color:#e0bd79;font:600 12px var(--body);letter-spacing:.06em}
+#hallList .card .nm{color:#fff8ed;font:600 21px/1.2 var(--display);overflow-wrap:anywhere}
+#hallList .card .exhibit-sub{color:#d1c8ba;font:14px/1.45 var(--body);margin-bottom:8px}
+#hallList .card .exhibit-cta{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #9e8050;border-radius:9px;padding:10px;color:#e0bd79;font:600 14px var(--body)}
+#hallList .card .seen{z-index:2}
+@media(max-width:480px){#hallList .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#hallList .card .stand{height:155px;padding:28px 8px 20px}#hallList .card .cap{padding:10px;gap:7px}#hallList .card .nm{font-size:17px}#hallList .card .exhibit-cta{font-size:12px;padding:8px 5px}#hallList .card .exhibit-sub{font-size:12px}}
+@media(max-width:340px){#hallList .grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#hallList .card,#hallList .card .stand img,#hallList .card .stand svg{transition:none;transform:none}}
+</style>
 </head>
 <body>
 <header class="top">
@@ -1730,7 +1748,7 @@ function cardHTML(a){
   return `<button class="card" type="button" data-open="${a.id}" data-id="${a.id}">
     <span class="seen" ${seen.has(a.id)?"":"hidden"}>осмотрено</span>${a.inMuseum?`<span class="inmus">Есть в музее</span>`:""}
     <span class="stand${a.photo?" ph":""}"${a.photoBg?` style="--pbg:${a.photoBg}"`:""}>${a.photo?`<img src="${a.photo}" alt="${a.name}" loading="lazy">`:emblem(a)}</span>
-    <span class="cap"><span class="yr">${a.year}</span><span class="nm">${a.name}</span></span>
+    <span class="cap"><span class="yr">${({imp:"Российская империя",ussr:"СССР",rf:"Россия"})[eraOf(a)] || ERAS.find(e=>e.id===eraOf(a)).name} · ${a.year}</span><span class="nm">${a.name}</span>${a.sub?`<span class="exhibit-sub">${a.sub}</span>`:""}<span class="exhibit-cta">Изучить экспонат <span aria-hidden="true">→</span></span></span>
   </button>`;
 }
 function renderHalls(){
