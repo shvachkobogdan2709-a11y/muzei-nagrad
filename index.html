@@ -1135,7 +1135,8 @@ const AWARDS = [
     history:"III степень добавили в феврале 1943 года, чтобы орденом можно было награждать командиров более низкого ранга.",
     fact:"Статут отмечал и умело организованный отход крупных сил с наименьшими потерями — в духе тактики самого Кутузова.",
     q:"Могла отметить даже грамотно организованный отход войск",
-    shape:"rays", metal:"silver", enamel:"#e9edf0", rays:8, photo:"kutuzov-transparent.webp", audio:"audio-kutuzov.mp3", inMuseum:true, media:[ { type:"image", src:"model-kutuzov.jpg", caption:"Экспонат нашего музея — модель, напечатанная на 3D-принтере", model:true }, { type:"image", src:"kutuzov-all.jpg", caption:"Три степени ордена" } ] },
+    shape:"rays", metal:"silver", enamel:"#e9edf0", rays:8, photo:"kutuzov-transparent.webp", audio:"audio-kutuzov.mp3", inMuseum:true, media:[ { type:"image", src:"model-kutuzov.jpg", caption:"Экспонат нашего музея — модель, напечатанная на 3D-принтере", model:true }, { type:"image", src:"kutuzov-all.jpg", caption:"Три степени ордена" },
+      { type:"image", src:"kutuzov-i-reconstruction.png", caption:"Орден Кутузова I степени — нейросетевая реконструкция", source:"https://sovietorders.com/product/soviet-order-of-kutuzov-1st-class-585/" } ] },
   { id:"nevsky", hall:"war", name:"Орден Александра Невского", sub:"Для командиров от взвода до дивизии",
     year:1942, est:"29 июля 1942", material:"Серебро, позолота, эмаль",
     statute:"За инициативу и умелые действия, принёсшие победу с малыми потерями", count:"42 165",
@@ -1919,7 +1920,8 @@ const ICON_IMG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const ICON_VID=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>`;
 function mediaHTML(a){
   return `<div class="mgrid">${a.media.map(m=>{
-    const cap=m.caption?`<figcaption>${m.caption}</figcaption>`:"";
+    const source=m.source?` · <a href="${m.source}" target="_blank" rel="noopener">Фото образца</a>`:"";
+    const cap=m.caption?`<figcaption>${m.caption}${source}</figcaption>`:"";
     if(m.type==="image") return `<figure${m.model?' class="model"':""}><img src="${m.src}" alt="${m.caption||a.name}" loading="lazy">${cap}</figure>`;
     if(m.type==="video") return `<figure><video src="${m.src}" controls preload="metadata" playsinline></video>${cap}</figure>`;
     return `<a class="mlink" href="${m.src}" target="_blank" rel="noopener">${ICON_VID}<span>${m.caption||m.src}</span></a>`;
