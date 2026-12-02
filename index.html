@@ -1757,7 +1757,7 @@ let era="ussr", hallFilter="all", query="";
 try{ const e=localStorage.getItem("museum-era"); if(ERAS.some(x=>x.id===e)) era=e; }catch(e){}
 const erasEl=document.getElementById("eras"), chips=document.getElementById("chips");
 function renderEras(){
-  erasEl.innerHTML=ERAS.map(e=>`<button class="era" type="button" role="tab" data-era="${e.id}" aria-selected="${e.id===era}"><b>${e.name}</b><span>${e.years} · ${AWARDS.filter(a=>eraOf(a)===e.id).length} экспонатов</span></button>`).join("");
+  erasEl.innerHTML=ERAS.map(e=>`<button class="era" type="button" role="tab" data-era="${e.id}" aria-selected="${e.id===era}"><b>${e.name}</b><span>${e.years} · ${AWARDS.filter(a=>eraOf(a)===e.id).length}</span></button>`).join("");
 }
 function renderChips(){
   chips.innerHTML=`<button class="chip" type="button" data-hall="all" aria-pressed="${hallFilter==="all"}">Все залы</button>`+
