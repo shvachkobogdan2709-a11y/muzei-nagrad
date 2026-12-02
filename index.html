@@ -1175,12 +1175,12 @@ const AWARDS = [
   { id:"service", hall:"war", name:"Орден «За службу Родине в Вооружённых Силах СССР»", sub:"Армия мирного времени",
     year:1974, est:"28 октября 1974", material:"Серебро, позолота, эмаль",
     statute:"За успехи в боевой подготовке и поддержание высокой боевой готовности", count:"—",
-    look:"Пятиконечная звезда с лучами, в центре — красная звезда и надпись «За службу Родине».",
+    look:"Выпуклая восьмиконечная звезда с чередующимися лучистыми и голубыми эмалевыми концами. У I степени лучи позолочены. В центре — пятиконечная звезда на дубовом венке и белый эмалевый поясок с надписью «За службу Родине в ВС СССР».",
     people:"Офицеры, прапорщики, сержанты, участники войны в Афганистане.",
     history:"Три степени, как у ордена Славы, и вручение тоже по порядку — с III степени.",
     fact:"Его вручали за службу в мирное время, в том числе участникам войны в Афганистане.",
     q:"Орден за успехи в армии мирного времени",
-    shape:"rays", metal:"silver", enamel:"#c8202a", rays:16, photo:"service.jpg", photoBg:"#e0e3e3", media:[ { type:"image", src:"service-all.jpg", caption:"Орден трёх степеней с колодками" } ] },
+    shape:"rays", metal:"silver", enamel:"#c8202a", rays:16, photo:"service.jpg", photoBg:"#e0e3e3", media:[ { type:"image", src:"service-all.jpg", caption:"Орден трёх степеней с колодками" }, { type:"image", src:"service-reconstruction.png", caption:"Нейросетевая реконструкция ордена I степени", source:"https://www.booksite.ru/avia/1974/1974_12.pdf#page=6" } ] },
 
   /* ---------- ЗАЛ 4. БОЕВЫЕ МЕДАЛИ ---------- */
   { id:"courage", hall:"medals", name:"Медаль «За отвагу»", sub:"Высшая медаль СССР",
@@ -1919,7 +1919,7 @@ const ICON_IMG=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const ICON_VID=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg>`;
 function mediaHTML(a){
   return `<div class="mgrid">${a.media.map(m=>{
-    const cap=m.caption?`<figcaption>${m.caption}</figcaption>`:"";
+    const cap=m.caption?`<figcaption>${m.caption}${m.source?`<br><a href="${m.source}" target="_blank" rel="noopener">Архивный эталон, 1974 г.</a>`:""}</figcaption>`:"";
     if(m.type==="image") return `<figure${m.model?' class="model"':""}><img src="${m.src}" alt="${m.caption||a.name}" loading="lazy">${cap}</figure>`;
     if(m.type==="video") return `<figure><video src="${m.src}" controls preload="metadata" playsinline></video>${cap}</figure>`;
     return `<a class="mlink" href="${m.src}" target="_blank" rel="noopener">${ICON_VID}<span>${m.caption||m.src}</span></a>`;
