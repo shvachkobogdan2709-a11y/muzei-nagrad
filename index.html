@@ -3587,7 +3587,7 @@ const HELP=`Я Нейрогид Музея воинской славы. Отве
 <ul class="g-list"><li>За что давали орден Славы?</li><li>Какая награда самая старая?</li><li>Что учредили в 1943 году?</li><li>Кто получил орден «Победа»?</li><li>Из чего сделан орден Ленина?</li><li>Какие модели есть в музее?</li></ul>`;
 
 function surnameHit(g,q){ const sn=stem(norm(g.name).split(" ")[0]); return tokens(q).some(w=>w.length>=4&&same(stem(w),sn)); }
-function reply(raw){
+function legacyReply(raw){
   const q=norm(raw); if(!q) return HELP;
   if(/^(привет|здравств|добр(ый|ое|ого) (день|утро|вечер)|хай|салют)/.test(q)) return "Здравствуйте! "+HELP;
   if(/^(спасибо|благодар|спс|понятно|ясно|ок|хорошо)/.test(q)) return "Пожалуйста! Спрашивайте ещё — расскажу о любой награде музея.";
@@ -3622,6 +3622,46 @@ function reply(raw){
   if(s) return s;
   if(kind&&!asksWhich) return `Такой награды в музее пока нет. Спросите про другую — например, «орден Кутузова» или «медаль За отвагу».`;
   return `Об этом в материалах музея ничего нет. Попробуйте спросить про конкретную награду, год или полководца — например, «орден Кутузова» или «награды 1945 года».`;
+}
+
+
+/* Context-aware guide: session only, grounded in exhibit fields. */
+let guideTopic=null;
+const guideFacts=[
+ [/разниц.*(орден.*медал|медал.*орден)|чем отлич.*(орден.*медал|медал.*орден)/,"Орден и медаль — виды наград. Их назначение, условия вручения и порядок ношения определяются конкретным статутом или положением. Не всякая медаль ниже любого ордена."],
+ [/что такое статут|что означает статут/,"Статут ордена — документ, определяющий основания награждения и другие правила, связанные с орденом."],
+ [/что такое кавалер|кого называют кавалер/,"Кавалером ордена называют человека, награждённого этим орденом."],
+ [/что такое фалеристик/,"Фалеристика — область изучения орденов, медалей, нагрудных знаков и истории наград."],
+ [/что такое степень|что означают степени/,"Степени — установленные статутом разновидности одной награды. Их число и порядок награждения зависят от конкретного ордена."]
+];
+function reply(raw){
+ const q=norm(raw);
+ for(const [re,fact] of guideFacts) if(re.test(q)) return esc(fact)+'<p class="g-src">Справочный словарь нейрогида</p>';
+ const fields=[
+ [/за что|кому вруч|кому дав|основани|статут/,"statute","Основания награждения"],
+ [/сколько|число награжд/,"count","Число награждений"],
+ [/из чего|материал|металл|сделан/,"material","Материал"],
+ [/как выгляд|внешн|лент[аеуы]|изображ/,"look","Внешний вид"],
+ [/кто.*(получ|награжд)|кавалер|кого наград/,"people","Известные кавалеры"],
+ [/когда|в каком году|учрежд|дата/,"est","Дата учреждения"],
+ [/истори|почему.*(созда|появ)/,"history","История"],
+ [/факт|интересн|любопытн/,"fact","Интересный факт"]
+ ];
+ const f=fields.find(([re])=>re.test(q));
+ const era=detectEra(q), kind=detectKind(q);
+ const matches=matchAward(q,era,kind).filter(x=>x.ratio>=.34);
+ const explicit=matches[0]&&(!matches[1]||matches[0].score>matches[1].score);
+ const follow=/^(а |и )?(когда|за что|из чего|сколько|кто|кому|как|почему|расскажи подробнее|подробнее|история|интересный факт)/.test(q)||/(^| )(его|ее|ему|ей|этот|эта|эту|него|ней)( |$)/.test(q);
+ const general=/сам(ая|ый|ое|ые)|больше всего|меньше всего|все наград|сколько (всего )?(наград|экспонат|залов|орденов|медалей)|викторин|в музее/.test(q);
+ let a=explicit?matches[0].a:null;
+ if(!a&&follow&&!general&&!era&&!kind&&!/\b\d{4}\b/.test(q)&&guideTopic) a=guideTopic;
+ if(a&&!general){
+   guideTopic=a;
+   if(f){const [,key,label]=f;const value=a[key];return '<b>'+esc(a.name)+'</b><div class="g-sec"><b class="k">'+label+'</b>'+esc(value&&value!=="—"?value:"В карточке экспоната эти сведения пока отсутствуют.")+'</div>'+chips([a])+srcLine(a);}
+   if(/подробнее|расскажи больше/.test(q)) return modeText(a,"full")+chips([a])+srcLine(a);
+ }
+ if(matches.length>1&&!explicit&&!general&&kind) return "Уточните, какую награду вы имеете в виду:"+chips(matches.slice(0,5).map(x=>x.a));
+ return legacyReply(raw);
 }
 
 /* ---- интерфейс ---- */
@@ -3730,7 +3770,7 @@ function setMode(m,announce=true){
 }
 function step(id){
   const a=byId[id]; if(!a) return;
-  stopSpeak(); markSeen(id);
+  stopSpeak(); markSeen(id); guideTopic=a;
   const R=routeOrder(), pos=R.findIndex(x=>x.id===id)+1, nx=nextUnseen(id), hall=HALLS.find(h=>h.id===a.hall);
   let html=`<span class="g-step-h">${MODES[MODE==="ask"?"short":MODE]} · экспонат ${pos} из ${R.length} · ${esc(hall.name)}</span>`+modeText(a,MODE==="ask"?"short":MODE);
   if(a.audio&&(MODE==="short"||MODE==="ask")) html+=`<button type="button" class="g-rec" data-audio="${a.audio}" data-auto><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Рассказ экскурсовода</button>`;
