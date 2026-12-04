@@ -571,6 +571,7 @@ dialog{border-radius:12px;background:#16161b}
 </style>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js"></script>
 <style>main > .mp-hidden{display:none!important}</style>
+<link rel="stylesheet" href="hall-design.css">
 </head>
 <body>
 <header class="top">
@@ -655,8 +656,10 @@ dialog{border-radius:12px;background:#16161b}
   </section>
 
   <div id="halls">
+<div class="hall-intro"><span class="eyebrow">История · Награды · Люди</span><h1>Залы музея</h1><p>Тематические экспозиции, посвящённые государственным наградам разных исторических эпох.</p></div>
     <div class="eras" id="eras" role="tablist" aria-label="Эпохи"></div>
-    <div class="toolbar">
+    <h2 class="hall-subtitle">Разделы зала</h2>
+<div class="toolbar">
       <div class="chips" id="chips" role="group" aria-label="Фильтр по залам"></div>
       <label class="search"><span hidden>Поиск</span><input id="q" type="search" placeholder="Поиск: Суворов, 1943, платина…" autocomplete="off"></label>
     </div>
@@ -1767,7 +1770,7 @@ let era="ussr", hallFilter="all", query="";
 try{ const e=localStorage.getItem("museum-era"); if(ERAS.some(x=>x.id===e)) era=e; }catch(e){}
 const erasEl=document.getElementById("eras"), chips=document.getElementById("chips");
 function renderEras(){
-  erasEl.innerHTML=ERAS.map(e=>`<button class="era" type="button" role="tab" data-era="${e.id}" aria-selected="${e.id===era}"><b>${e.name}</b><span>${e.years} · ${AWARDS.filter(a=>eraOf(a)===e.id).length}</span></button>`).join("");
+  erasEl.innerHTML=ERAS.map(e=>`<button class="era" type="button" role="tab" data-era="${e.id}" aria-selected="${e.id===era}"><span class="era-num">Зал ${["I","II","III"][ERAS.indexOf(e)]}</span><b>${e.name}</b><span>${e.years} · ${AWARDS.filter(a=>eraOf(a)===e.id).length} эксп.</span><span class="era-desc">${({empire:"От Петра I до Николая II",ussr:"История советских орденов и медалей",rf:"Современная система государственных наград"})[e.id]}</span><span class="era-enter">${e.id===era?"Зал открыт":"Перейти в зал →"}</span></button>`).join("");
 }
 function renderChips(){
   chips.innerHTML=`<button class="chip" type="button" data-hall="all" aria-pressed="${hallFilter==="all"}">Все залы</button>`+
