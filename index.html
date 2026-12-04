@@ -570,6 +570,7 @@ dialog{border-radius:12px;background:#16161b}
 @media(prefers-reduced-motion:reduce){#hallList .card,#hallList .card .stand img,#hallList .card .stand svg{transition:none;transform:none}}
 </style>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js"></script>
+<style>main > .mp-hidden{display:none!important}</style>
 </head>
 <body>
 <header class="top">
@@ -3885,7 +3886,7 @@ function renderRoute(){
   document.getElementById("rtReset").hidden=!n||!document.getElementById("rtConfirm").hidden;
 }
 function esc0(t){ return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
-document.getElementById("rtGo").addEventListener("click",()=>{ const nx=nextUnseen(lastId); if(nx) openAward(nx.id); else document.getElementById("quiz").scrollIntoView({behavior:"smooth"}); });
+document.getElementById("rtGo").addEventListener("click",()=>{ const nx=nextUnseen(lastId); if(nx) openAward(nx.id); else location.href="quiz.html"; });
 document.getElementById("rtGuide").addEventListener("click",()=>window.museumGuideTour&&window.museumGuideTour("short"));
 document.getElementById("rtReset").addEventListener("click",()=>{ document.getElementById("rtConfirm").hidden=false; document.getElementById("rtReset").hidden=true; });
 document.getElementById("rtNo").addEventListener("click",()=>{ document.getElementById("rtConfirm").hidden=true; renderRoute(); });
@@ -3901,9 +3902,17 @@ renderRoute();
 (function(){ const c=document.querySelector(".qk-guide"), b=document.getElementById("guideBtn"); if(!c||!("IntersectionObserver" in window)) return;
   new IntersectionObserver(es=>es.forEach(e=>b.classList.toggle("away",e.isIntersecting))).observe(c); })();
 /* подсветка пункта меню текущего раздела */
-(function(){ const links=[...document.querySelectorAll(".nav a")], ids=links.map(a=>a.getAttribute("href").slice(1));
-  function upd(){ let cur="start"; for(const id of ids){ const el=document.getElementById(id); if(el&&el.getBoundingClientRect().top<140) cur=id; } links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")==="#"+cur)); }
-  addEventListener("scroll",upd,{passive:true}); upd(); })();
+(function(){
+ const pages={start:"index.html",halls:"exhibition.html",timeline:"timeline.html",svo:"heroes.html",quiz:"quiz.html","tour-guides":"guides.html",sources:"sources.html"};
+ const sections=[...document.querySelector("main").children], links=[...document.querySelectorAll(".nav a")];
+ function current(){const h=location.hash.slice(1);if(pages[h])return h;if(h.startsWith("hall-"))return "halls";if(h.startsWith("vet-"))return "svo";return Object.keys(pages).find(k=>location.pathname.endsWith("/"+pages[k]))||"start";}
+ function show(key){sections.forEach(el=>el.classList.toggle("mp-hidden",(pages[el.id]?el.id:"start")!==key));links.forEach(a=>{const active=a.dataset.page===key;a.classList.toggle("on",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});}
+ function go(key){history.pushState(null,"",pages[key]);show(key);window.scrollTo(0,0);}
+ document.querySelectorAll("a[href^='#']").forEach(a=>{const k=a.getAttribute("href").slice(1);if(pages[k]){a.dataset.page=k;a.href=pages[k];}});
+ document.addEventListener("click",e=>{const a=e.target.closest("a");if(a&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){const k=a.dataset.page||((a.getAttribute("href")||"").startsWith("#")?(a.getAttribute("href")||"").slice(1):"");if(pages[k]){e.preventDefault();go(k);}else if(k.startsWith("vet-")){go("svo");}}if(e.target.closest("#navSearch,.ex[data-era]")&&current()!=="halls")go("halls");},true);
+ addEventListener("popstate",()=>show(current()));addEventListener("hashchange",()=>show(current()));
+ show(current());
+})();
 renderGrads(); document.body.dataset.era=era; renderEras(); renderChips(); renderHalls(); renderTimeline(); updateProgress(); quizStart(); fromHash();
 
 /* Reversible, conservative edge-connected background masking for card previews only. */
