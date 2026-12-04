@@ -1934,6 +1934,19 @@ function mediaHTML(a){
   }).join("")}</div>`;
 }
 function awardSourceHTML(a){const refs=[["nevsky","Орден Александра Невского, 1942 год — Государственный Русский музей, Мед.А-5294","https://rusmuseumvrm.ru/online_resources/art_gallery/100_let_ussr/index.php?lang=ru&p=0&page=1&ps=20&show=alpha&t=827"],["victory","Указ об учреждении ордена «Победа», 8 ноября 1943 г. — Президентская библиотека, ГА РФ","https://www.prlib.ru/item/1954977"],["glory","Указ об учреждении ордена Славы, 8 ноября 1943 г. — ГА РФ","https://docs.historyrussia.org/ru/nodes/300733"],["both","Учреждены ордена Победы и Славы — Президентская библиотека","https://www.prlib.ru/history/619701"],["rf","Указ Президента РФ № 1099 от 7 сентября 2010 г. — Минюст России (опубликованная редакция по 2020 г.)","https://minjust.gov.ru/ru/documents/7992/"]];const items=refs.filter(x=>x[0]===a.id||(x[0]==="both"&&["victory","glory"].includes(a.id)));return items.length?'<p>Документы и справочные материалы по награде:</p>'+items.map(x=>'<p><a href="'+x[2]+'" target="_blank" rel="noopener noreferrer">'+x[1]+'</a></p>').join(""):'<p>Индивидуальные источники ещё подбираются.</p><p><a href="#sources">Общая библиография музея</a></p>';}
+function initSuvorovDemo(){
+  const root=dContent.querySelector("[data-suv-demo]"); if(!root)return;
+  const photo=root.querySelector("[data-suv-photo]"), panel=root.querySelector("[data-suv-panel]"), stage=root.querySelector("[data-suv-stage]"), model=root.querySelector("[data-suv-model]"), angle=root.querySelector("[data-suv-angle]"), zoom=root.querySelector("[data-suv-zoom]");
+  let x=0,y=0,drag=null;
+  const draw=()=>{model.style.transform="scale("+zoom.value+") rotateX("+x+"deg) rotateY("+y+"deg)";angle.value=((y%360)+360)%360;};
+  root.querySelectorAll("[data-suv-mode]").forEach(b=>b.addEventListener("click",()=>{const on=b.dataset.suvMode==="3d";photo.hidden=on;panel.hidden=!on;root.querySelectorAll("[data-suv-mode]").forEach(t=>t.setAttribute("aria-pressed",String(t===b)));}));
+  angle.addEventListener("input",()=>{y=Number(angle.value);draw();});zoom.addEventListener("input",draw);
+  root.querySelector("[data-suv-reset]").addEventListener("click",()=>{x=y=0;zoom.value=1;draw();});
+  stage.addEventListener("pointerdown",e=>{drag=[e.clientX,e.clientY,x,y];stage.setPointerCapture(e.pointerId);});
+  stage.addEventListener("pointermove",e=>{if(!drag)return;y=drag[3]+(e.clientX-drag[0])*1.2;x=Math.max(-65,Math.min(65,drag[2]-(e.clientY-drag[1])*.6));draw();});
+  ["pointerup","pointercancel","lostpointercapture"].forEach(t=>stage.addEventListener(t,()=>drag=null));draw();
+}
+function suvorovDemoHTML(a){return '<div data-suv-demo><div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px"><button type="button" class="btn ghost" data-suv-mode="photo" aria-pressed="true">Фото</button><button type="button" class="btn ghost" data-suv-mode="3d" aria-pressed="false">3D (тест)</button></div><div data-suv-photo><div class="d-emb ph" style="--pbg:'+a.photoBg+'"><img src="'+a.photo+'" alt="'+a.name+'"></div><span class="zoom-hint">Нажмите на фото, чтобы увеличить</span></div><div data-suv-panel hidden><div data-suv-stage style="height:300px;perspective:700px;touch-action:none;cursor:grab;overflow:hidden;border-radius:14px;background:radial-gradient(ellipse,#38332a,#171719);display:grid;place-items:center"><div data-suv-model style="position:relative;width:136px;height:228px;transform-style:preserve-3d"><div style="position:absolute;inset:0;transform:translateZ(4px);backface-visibility:hidden;background:white;border-radius:8px;overflow:hidden"><img src="'+a.photo+'" alt="Лицевая сторона" draggable="false" style="width:100%;height:100%;object-fit:contain;pointer-events:none"></div><div style="position:absolute;inset:0;transform:rotateY(180deg) translateZ(4px);backface-visibility:hidden;background:#272727;border-radius:8px;display:grid;place-items:center;text-align:center;padding:10px;color:#ddd">Оборотная сторона<br>не реконструирована</div><div style="position:absolute;left:64px;top:0;width:8px;height:228px;background:#888;transform:rotateY(90deg)"></div></div></div><label class="zoom-hint">Вращение <input data-suv-angle type="range" min="0" max="360" value="0" style="width:100%"></label><label class="zoom-hint">Масштаб <input data-suv-zoom type="range" min=".7" max="1.6" step=".05" value="1" style="width:100%"></label><button type="button" class="btn ghost" data-suv-reset>Сбросить</button><span class="zoom-hint">Тест управления: объёмная панель с фотографией, не точная 3D-модель награды.</span></div></div>';}
 function openAward(id){
   const a=byId[id]; if(!a) return;
   if(audBtn&&dContent.contains(audBtn)) stopRec();
@@ -1943,7 +1956,7 @@ function openAward(id){
   if(eraOf(a)!==era) setEra(eraOf(a));
   dContent.innerHTML=`
     <div class="d-top">
-      <div><div class="d-emb${a.photo?" ph":""}"${a.photoBg?` style="--pbg:${a.photoBg}"`:""}>${a.photo?`<img src="${a.photo}" alt="${a.name}">`:emblem(a)}</div>${a.photo?`<span class="zoom-hint">Нажмите на фото, чтобы увеличить</span>`:""}</div>
+      ${a.id==="rf-suvorov-medal"?suvorovDemoHTML(a):`<div><div class="d-emb${a.photo?" ph":""}"${a.photoBg?` style="--pbg:${a.photoBg}"`:""}>${a.photo?`<img src="${a.photo}" alt="${a.name}">`:emblem(a)}</div>${a.photo?`<span class="zoom-hint">Нажмите на фото, чтобы увеличить</span>`:""}</div>`}
       <div class="d-body">
         <span class="eyebrow">${ERAS.find(e=>e.id===hall.era).name} · ${hall.name}</span>
         <h2 id="dTitle">${a.name}</h2>
@@ -1971,6 +1984,7 @@ function openAward(id){
       <button class="btn ghost" type="button" data-open="${prev.id}">← ${prev.name.length>26?"Назад":prev.name}</button>
       <button class="btn ghost" type="button" data-open="${next.id}">${next.name.length>26?"Дальше":next.name} →</button>
     </div>`;
+  initSuvorovDemo();
   if(!dlg.open){ try{dlg.showModal();}catch(e){dlg.setAttribute("open","");} }
   dlg.scrollTop=0;
   markSeen(id);
