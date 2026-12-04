@@ -6,3 +6,8 @@
 #halls .era .era-enter{padding:11px 19px;box-shadow:0 0 12px #c9a46a25}
 #halls .era:focus-visible{outline:2px solid #efe6d6;outline-offset:3px}
 @media(min-width:1100px){#halls .era{min-height:390px}}
+
+/* Shared museum backdrop */
+html body{background-color:#101014;background-image:linear-gradient(rgba(10,10,14,.22),rgba(10,10,14,.42)),url("museum-background.jpg");background-position:center top;background-size:cover;background-repeat:no-repeat;background-attachment:fixed}
+#halls .hall-intro{background:linear-gradient(90deg,rgba(10,10,14,.76),rgba(10,10,14,.12));}
+@media(max-width:700px){html body{background-position:65% top;background-size:auto 100vh;background-attachment:fixed}#halls .hall-intro{background:rgba(10,10,14,.58)}}
