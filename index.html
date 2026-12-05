@@ -3707,7 +3707,7 @@ let voiceOn=true, ruVoice=null, playing=null;
 try{ if(localStorage.getItem("guide-voice")==="off") voiceOn=false; }catch(e){}
 function pickVoice(){
   if(!TTS) return; const vs=TTS.getVoices().filter(v=>/^ru/i.test(v.lang));
-  ruVoice=vs.find(v=>/google/i.test(v.name))||vs.find(v=>/milena|irina|svetlana|dariya|katya/i.test(v.name))||vs[0]||null;
+  ruVoice=vs.find(v=>/\bmale\b|pavel|dmitr|yuri|yuriy|alexandr|aleksandr|maxim|maksim|mikhail|ivan|nikolai|sergey|sergei|ermil|filipp|zakhar|павел|дмитрий|юрий|александр|максим|михаил|иван|николай|сергей|ермил|филипп|захар|мужской/i.test(v.name))||vs.find(v=>/google/i.test(v.name))||vs.find(v=>/milena|irina|svetlana|dariya|katya/i.test(v.name))||vs[0]||null;
 }
 if(TTS){ pickVoice(); TTS.addEventListener?.("voiceschanged",pickVoice); }
 function setVoiceBtn(){ vBtn.setAttribute("aria-pressed",voiceOn); vBtn.title=vBtn.ariaLabel=voiceOn?"Не читать ответы вслух":"Читать ответы вслух"; }
@@ -3724,7 +3724,7 @@ function stopSpeak(){ if(TTS) TTS.cancel(); window.museumStopRec?.(); if(playing
 function speak(msg){
   if(!TTS) return; stopSpeak(); window.museumStopRec?.();
   const btn=msg.querySelector(".g-say"); const u=new SpeechSynthesisUtterance(speechText(msg));
-  u.lang="ru-RU"; if(ruVoice) u.voice=ruVoice; u.rate=1; u.pitch=1;
+  u.lang="ru-RU"; if(ruVoice) u.voice=ruVoice; u.rate=0.90; u.pitch=0.85;
   u.onend=u.onerror=()=>{ if(playing===btn){ btn.classList.remove("playing"); playing=null; } };
   if(btn){ btn.classList.add("playing"); playing=btn; }
   TTS.speak(u);
