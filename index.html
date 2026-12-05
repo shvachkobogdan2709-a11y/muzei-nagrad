@@ -3730,14 +3730,34 @@ function speechText(el){
     .replace(/(?<![а-яё])РФ(?![а-яё])/gi,"Российская Федерация")
     .replace(/≈\s*/g,"около ").replace(/№\s*/g,"номер ").replace(/(^|\s)ст\./g,"$1степени").replace(/[«»"]/g,"").replace(/(\d)\s*млн\.?/g,"$1 миллионов").replace(/(\d)\s*тыс\.?/g,"$1 тысяч").replace(/вкл\./g,"включая").replace(/\s+—\s+/g,", ").replace(/\s+([,.:])/g,"$1").replace(/\.{2,}/g,".").replace(/:(\S)/g,": $1").replace(/\s+/g," ").trim();
 }
-function stopSpeak(){ if(TTS) TTS.cancel(); window.museumStopRec?.(); if(playing){ playing.classList.remove("playing"); playing=null; } }
-function speak(msg){
-  if(!TTS) return; stopSpeak(); window.museumStopRec?.();
-  const btn=msg.querySelector(".g-say"); const u=new SpeechSynthesisUtterance(speechText(msg));
-  u.lang="ru-RU"; if(ruVoice) u.voice=ruVoice; u.rate=0.95; u.pitch=0.95;
-  u.onend=u.onerror=()=>{ if(playing===btn){ btn.classList.remove("playing"); playing=null; } };
-  if(btn){ btn.classList.add("playing"); playing=btn; }
-  TTS.speak(u);
+let neuralModule=null, neuralAudio=null, neuralUrl=null, speechRun=0, neuralQueue=Promise.resolve();
+function clearNeural(){speechRun++;if(neuralAudio){neuralAudio.pause();neuralAudio=null;}if(neuralUrl){URL.revokeObjectURL(neuralUrl);neuralUrl=null;}}
+function stopSpeak(){clearNeural();if(TTS)TTS.cancel();window.museumStopRec?.();if(playing){playing.classList.remove("playing");playing=null;}}
+async function speak(msg){
+  stopSpeak();
+  const btn=msg.querySelector(".g-say"), run=speechRun, text=speechText(msg);
+  if(!text)return;
+  if(btn){btn.classList.add("playing");playing=btn;}
+  const done=()=>{if(run!==speechRun)return;if(playing===btn&&btn){btn.classList.remove("playing");playing=null;}clearNeural();};
+  try{
+    if(btn)btn.title="Загрузка нейросетевого голоса Дмитрия";
+    neuralModule=neuralModule||import("https://esm.sh/@mintplex-labs/piper-tts-web?bundle").catch(e=>{neuralModule=null;throw e;});
+    const tts=await neuralModule;
+    if(run!==speechRun)return;
+    const job=neuralQueue.then(()=>run===speechRun?tts.predict({text,voiceId:"ru_RU-dmitri-medium"},p=>{if(btn&&run===speechRun&&p.total>0)btn.title="Загрузка голоса: "+Math.round(p.loaded/p.total*100)+"%";}):null);
+    neuralQueue=job.catch(()=>{});
+    const wav=await job;if(run!==speechRun||!wav)return;
+    neuralUrl=URL.createObjectURL(wav);neuralAudio=new Audio(neuralUrl);
+    neuralAudio.onended=done;neuralAudio.onerror=done;
+    if(btn)btn.title="Дмитрий — нейросетевой голос";
+    await neuralAudio.play();
+  }catch(e){
+    if(run!==speechRun)return;
+    if(neuralAudio){neuralAudio.pause();neuralAudio=null;}if(neuralUrl){URL.revokeObjectURL(neuralUrl);neuralUrl=null;}
+    if(!TTS){done();return;}
+    if(btn)btn.title="Резервная системная озвучка";
+    const u=new SpeechSynthesisUtterance(text);u.lang="ru-RU";if(ruVoice)u.voice=ruVoice;u.rate=.95;u.pitch=.95;u.onend=u.onerror=done;TTS.speak(u);
+  }
 }
 const SAY_ICON='<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 function add(html,who){
@@ -3749,7 +3769,7 @@ function finishBot(d,auto){
   G.log.scrollTop=G.log.scrollHeight;
   if(auto&&voiceOn){ const r=d.querySelector(".g-rec[data-auto]"); if(r) r.click(); else speak(d); }
 }
-window.museumStopSpeak=()=>{ if(TTS) TTS.cancel(); if(playing){ playing.classList.remove("playing"); playing=null; } };
+window.museumStopSpeak=()=>{ clearNeural(); if(TTS) TTS.cancel(); if(playing){ playing.classList.remove("playing"); playing=null; } };
 function ask(text){
   if(!text.trim()) return;
   stopSpeak(); add(esc(text),"me"); const t=add('<span class="g-typing"><i></i><i></i><i></i></span>',"bot");
