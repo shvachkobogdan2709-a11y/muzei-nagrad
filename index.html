@@ -1952,7 +1952,8 @@ const awardModelSources = Object.freeze({
   "gold-star": "gold-star-model-v3.glb",
   hammer: "hammer-and-sickle-model.glb?v=a2cb319",
   lenin: "order-of-lenin-model-v2.glb",
-  october: "october-revolution-model.glb"
+  october: "october-revolution-model.glb",
+  patriotic: "patriotic-war-first-class-1942.glb"
 });
 function suvorovDemoHTML(a){return '<div data-suv-demo data-model-src="'+awardModelSources[a.id]+'"><div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px"><button type="button" class="btn ghost" data-suv-mode="photo" aria-pressed="true">Фото</button><button type="button" class="btn ghost" data-suv-mode="3d" aria-pressed="false">3D-модель</button></div><div data-suv-photo><div class="d-emb ph" style="--pbg:'+a.photoBg+'"><img src="'+a.photo+'" alt="'+a.name+'"></div><span class="zoom-hint">Нажмите на фото, чтобы увеличить</span></div><div data-suv-panel hidden><model-viewer alt="Объёмная реконструкция награды" camera-controls touch-action="none" camera-orbit="0deg 75deg 105%" field-of-view="30deg" shadow-intensity="1" style="width:100%;height:340px;background:radial-gradient(ellipse,#38332a,#171719);border-radius:14px"></model-viewer><button type="button" class="btn ghost" data-suv-reset>Сбросить</button><span class="zoom-hint" data-suv-status>Загрузка модели…</span><span class="zoom-hint">Приблизительная 3D-реконструкция по фотографиям. Точность рельефа не подтверждена.</span></div></div>';}
 function openAward(id){
