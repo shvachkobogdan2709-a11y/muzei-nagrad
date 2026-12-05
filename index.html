@@ -3718,13 +3718,23 @@ function speechText(el){
   const hasList=!!c.querySelector("li");
   c.querySelectorAll(".g-chips").forEach(x=>{ const n=[...x.querySelectorAll(".g-chip")].map(b=>b.textContent.trim()); x.replaceWith(!hasList&&n.length>1?" "+n.join(". ")+". ":" "); });
   c.querySelectorAll("li").forEach(li=>{ li.prepend(" "); li.append(". "); });
-  return c.textContent.replace(/≈\s*/g,"около ").replace(/№\s*/g,"номер ").replace(/(^|\s)ст\./g,"$1степени").replace(/[«»"]/g,"").replace(/(\d)\s*млн/g,"$1 миллионов").replace(/(\d)\s*тыс\.?/g,"$1 тысяч").replace(/вкл\./g,"включая").replace(/—/g,", ").replace(/\s+([,.:])/g,"$1").replace(/\.{2,}/g,".").replace(/:(\S)/g,": $1").replace(/\s+/g," ").trim();
+  c.querySelectorAll("p,.g-sec,h3,h4").forEach(x=>{x.prepend(" ");x.append(/[.!?…]\s*$/.test(x.textContent)?" ":". ");});
+  c.querySelectorAll("b.k").forEach(x=>{if(!/[:.!?]\s*$/.test(x.textContent))x.append(": ");});
+  const days=["","первого","второго","третьего","четвёртого","пятого","шестого","седьмого","восьмого","девятого","десятого","одиннадцатого","двенадцатого","тринадцатого","четырнадцатого","пятнадцатого","шестнадцатого","семнадцатого","восемнадцатого","девятнадцатого","двадцатого","двадцать первого","двадцать второго","двадцать третьего","двадцать четвёртого","двадцать пятого","двадцать шестого","двадцать седьмого","двадцать восьмого","двадцать девятого","тридцатого","тридцать первого"];
+  const months=["","января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
+  return c.textContent
+    .replace(/(?<!\d)(\d{1,2})[./](\d{1,2})[./](\d{4})(?!\d)(?:\s*г\.(?![а-яё]))?/gi,(m,d,mo,y)=>days[+d]&&months[+mo]?days[+d]+" "+months[+mo]+" "+y+" года":m)
+    .replace(/(?<!\d)(\d{1,2})\s+(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)/gi,(m,d,mo)=>days[+d]?days[+d]+" "+mo:m)
+    .replace(/(\d{4})\s*г\.(?![а-яё])/gi,"$1 года")
+    .replace(/(?<![а-яё])СССР(?![а-яё])/gi,"Союз ССР")
+    .replace(/(?<![а-яё])РФ(?![а-яё])/gi,"Российская Федерация")
+    .replace(/≈\s*/g,"около ").replace(/№\s*/g,"номер ").replace(/(^|\s)ст\./g,"$1степени").replace(/[«»"]/g,"").replace(/(\d)\s*млн\.?/g,"$1 миллионов").replace(/(\d)\s*тыс\.?/g,"$1 тысяч").replace(/вкл\./g,"включая").replace(/\s+—\s+/g,", ").replace(/\s+([,.:])/g,"$1").replace(/\.{2,}/g,".").replace(/:(\S)/g,": $1").replace(/\s+/g," ").trim();
 }
 function stopSpeak(){ if(TTS) TTS.cancel(); window.museumStopRec?.(); if(playing){ playing.classList.remove("playing"); playing=null; } }
 function speak(msg){
   if(!TTS) return; stopSpeak(); window.museumStopRec?.();
   const btn=msg.querySelector(".g-say"); const u=new SpeechSynthesisUtterance(speechText(msg));
-  u.lang="ru-RU"; if(ruVoice) u.voice=ruVoice; u.rate=0.90; u.pitch=0.85;
+  u.lang="ru-RU"; if(ruVoice) u.voice=ruVoice; u.rate=0.95; u.pitch=0.95;
   u.onend=u.onerror=()=>{ if(playing===btn){ btn.classList.remove("playing"); playing=null; } };
   if(btn){ btn.classList.add("playing"); playing=btn; }
   TTS.speak(u);
