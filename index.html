@@ -1739,6 +1739,24 @@ function updateProgress(){
 }
 
 /* ===== ВХОД ===== */
+/* Test integration: optional reviewed static export; no credentials or private media. */
+try {
+  const request=new XMLHttpRequest();
+  request.open("GET","museum-published.json",false);
+  request.send();
+  if(request.status===200){
+    const snapshot=JSON.parse(request.responseText);
+    if(snapshot.version===1&&Array.isArray(snapshot.awards)){
+      const allowed=["name","history","sub","est","material","statute","count","look","people","fact"];
+      const safe=v=>v.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+      for(const row of snapshot.awards){
+        const award=AWARDS.find(a=>a.id===row.id);
+        if(!award)continue;
+        for(const key of allowed)if(typeof row[key]==="string")award[key]=safe(row[key]);
+      }
+    }
+  }
+}catch(e){console.warn("Museum snapshot unavailable; original exhibition retained.");}
 const byId=Object.fromEntries(AWARDS.map(a=>[a.id,a]));
 document.getElementById("heroFacts").innerHTML=`
   <div><b>${AWARDS.length}</b>экспонатов</div>
