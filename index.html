@@ -1577,7 +1577,7 @@ const AWARDS = [
     history:"Медаль с таким названием была ещё в Российской империи с 1807 года, а в 1913 году её сменила Георгиевская медаль «За храбрость». Возрождена в 2023 году. Степени вручаются по порядку: сначала II, затем I.",
     fact:"Её лента наполовину в цветах ордена Мужества — красная с белым, а наполовину в цветах ордена Святого Георгия — оранжевая с чёрным.",
     q:"Лента этой медали наполовину в цветах ордена Мужества, наполовину — Георгиевская",
-    shape:"disc", metal:"silver", mark:"ЗА\nХРАБРОСТЬ", ribbon:R.bravery, photo:"", media:[] },
+    shape:"disc", metal:"silver", mark:"ЗА\nХРАБРОСТЬ", ribbon:R.bravery, photo:"https://upload.wikimedia.org/wikipedia/commons/c/c7/Medal_%22For_Bravery%22_1st_%D0%A1lass_%28Russia%29.png", media:[] },
 
   /* ---------- Медали ---------- */
   { id:"rf-pushkin", hall:"rf-medals", name:"Медаль Пушкина", sub:"Награда за культуру",
@@ -1634,7 +1634,7 @@ const AWARDS = [
     history:"Первое награждение состоялось в январе 1996 года. Внешний вид медали менялся в 2009 и 2017 годах.",
     fact:"Ею награждают не только военных: медаль может получить и гражданский человек, который помогает армии.",
     q:"Медаль Минобороны 1995 года, которой награждают и гражданских",
-    shape:"disc", metal:"brass", mark:"СОДРУ-\nЖЕСТВО", ribbon:R.fellowship, photo:"", media:[] }
+    shape:"disc", metal:"brass", mark:"СОДРУ-\nЖЕСТВО", ribbon:R.fellowship, photo:"https://upload.wikimedia.org/wikipedia/commons/7/77/RUS_For_Strengthening_Military_Cooperation_Medal_%282017%29.jpg", media:[] }
 ];
 
 /* ===== СХЕМЫ НАГРАД (SVG) ===== */
@@ -2012,7 +2012,22 @@ const awardModelSources = Object.freeze({
   "rf-mother": "models/rf/rf-mother-relief-v1.glb",
   "rf-otvaga": "models/rf/rf-otvaga-relief-v1.glb",
   "rf-pushkin": "models/rf/rf-pushkin-relief-v1.glb",
-  "rf-luka": "models/rf/rf-luka-relief-v1.glb"
+  "rf-luka": "models/rf/rf-luka-relief-v1.glb",
+  "rf-nevsky": "models/rf/rf-nevsky-relief-v1.glb",
+  "rf-honour": "models/rf/rf-honour-relief-v1.glb",
+  "rf-friendship": "models/rf/rf-friendship-relief-v1.glb",
+  "rf-pirogov": "models/rf/rf-pirogov-relief-v1.glb",
+  "rf-george-cross": "models/rf/rf-george-cross-relief-v1.glb",
+  "rf-courage": "models/rf/rf-courage-relief-v1.glb",
+  "rf-rescue": "models/rf/rf-rescue-relief-v1.glb",
+  "rf-defender": "models/rf/rf-defender-relief-v1.glb",
+  "rf-merit": "models/rf/rf-merit-relief-v1.glb",
+  "rf-catherine": "models/rf/rf-catherine-relief-v1.glb",
+  "rf-george": "models/rf/rf-george-relief-v1.glb",
+  "rf-combat-dist": "models/rf/rf-combat-dist-relief-v1.glb",
+  "rf-andrew": "models/rf/rf-andrew-relief-v1.glb",
+  "rf-bravery": "models/rf/rf-bravery-relief-v1.glb",
+  "rf-fellowship": "models/rf/rf-fellowship-relief-v1.glb"
 });
 function suvorovDemoHTML(a){return '<div data-suv-demo data-model-src="'+awardModelSources[a.id]+'"><div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px"><button type="button" class="btn ghost" data-suv-mode="photo" aria-pressed="true">Фото</button><button type="button" class="btn ghost" data-suv-mode="3d" aria-pressed="false">3D-модель</button></div><div data-suv-photo><div class="d-emb ph" style="--pbg:'+(a.photoBg||"#17171c")+'"><img src="'+a.photo+'" alt="'+a.name+'"></div><span class="zoom-hint">Нажмите на фото, чтобы увеличить</span></div><div data-suv-panel hidden><model-viewer alt="Объёмная реконструкция награды" camera-controls touch-action="none" camera-orbit="0deg 75deg 105%" field-of-view="30deg" shadow-intensity="1" style="width:100%;height:340px;background:radial-gradient(ellipse,#38332a,#171719);border-radius:14px"></model-viewer><button type="button" class="btn ghost" data-suv-reset>Сбросить</button><span class="zoom-hint" data-suv-status>Загрузка модели…</span><span class="zoom-hint">'+(a.id==="border"?"Приблизительная фотомодель по архивному снимку и фото оборотной стороны; объём и крепление условны. Не музейный скан. Текстуры загружаются с Wikimedia Commons.":awardModelSources[a.id].endsWith("-relief-v1.glb")?"Рельефная фотомодель: лицевая текстура на объёмном рельефе; крепление смоделировано условно. Не музейный скан.":awardModelSources[a.id].startsWith("models/ussr/")?"Фотомодель: лицевая фотография на объёмном контуре. Толщина, рельеф и оборотная сторона условны.":"Приблизительная 3D-реконструкция по фотографиям. Точность рельефа не подтверждена.")+'</span></div></div>';}
 function openAward(id){
@@ -2030,6 +2045,7 @@ function openAward(id){
         <h2 id="dTitle">${a.name}</h2>
         <button type="button" class="share-qr" data-qr="${a.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h6v6h-6zM14.5 3.5h6v6h-6zM3.5 14.5h6v6h-6z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 6h1v1H6zM17 6h1v1h-1zM6 17h1v1H6zM14 14h2.5v2.5H14zM18 14h2.5v2.5H18zM14 18h2.5v2.5H14zM18 18h2.5v2.5H18z" fill="currentColor"/></svg><span>QR-код этой карточки</span></button>
         <p class="sub">${a.sub}</p>
+        ${a.id==="rf-bravery"?`<p class="zoom-hint">Образец I степени. <a href="https://commons.wikimedia.org/wiki/File:Medal_%22For_Bravery%22_1st_%D0%A1lass_(Russia).png" target="_blank" rel="noopener">Официальный рисунок, указ Президента РФ № 185 от 23.03.2023; Wikimedia Commons, PD-RU-exempt</a>.</p>`:a.id==="rf-fellowship"?`<p class="zoom-hint">Образец 2017 года. <a href="https://commons.wikimedia.org/wiki/File:RUS_For_Strengthening_Military_Cooperation_Medal_(2017).jpg" target="_blank" rel="noopener">Официальный рисунок, приказ Минобороны РФ № 777 от 14.12.2017; Wikimedia Commons, PD-RU-exempt</a>.</p>`:""}
         ${a.id==="border"?`<p class="zoom-hint">Фото и текстуры: <a href="https://commons.wikimedia.org/wiki/File:RIAN_archive_775416_Medal_%22For_Distinction_in_Guarding_the_State_Border_of_the_USSR%22_(cropped).jpg" target="_blank" rel="noopener">архив РИА Новости №775416 / Д. Чернов</a>, <a href="https://commons.wikimedia.org/wiki/File:Soviet_border_guard_medal_reverse.jpg" target="_blank" rel="noopener">Fdutil</a>. <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. Адаптация: объёмная фотомодель, CC BY-SA 3.0.</p>`:""}
         <dl>
           <dt>Учреждена</dt><dd>${a.est}</dd>
