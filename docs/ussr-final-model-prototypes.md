@@ -1,0 +1,5 @@
+# USSR final model prototypes
+
+Three textured relief prototypes use the complete existing `defense-1944-all.jpg` (left Arctic, center Moscow, right Caucasus). Original photos and texts unchanged. Geometry: circular bevelled disk, pentagonal mount, separate suspension loops. Face texture projected from existing exhibit photograph; relief is schematic, reverse and mounting are approximate and uninscribed. Not a scan. File structure, finite positions, triangle bounds and seven page mappings checked during generation; actual browser rendering and independent image provenance/historical review still pending. No production merge performed.
+
+Border award deferred: `border.jpg` depicts the Russian Federation medal, not the Soviet medal. Correct 1950 description: https://lib.omsk.ru/iloveomsk/9may/html/medal10.html ; source reference: https://commons.wikimedia.org/wiki/Category:Medal_%22For_Distinction_in_Guarding_the_State_Border_of_the_USSR%22 . Obtain a verified source photo before preparing its model; do not use the wrong image.
