@@ -1,0 +1,43 @@
+name: RF browser smoke check
+on:
+  push:
+    branches: [atlas-rf-browser-check]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Check all RF award viewers
+        shell: bash
+        run: |
+          python3 -m http.server 8765 > /tmp/atlas-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({args:['--enable-unsafe-swiftshader']});
+          try {
+            const ids = ['rf-suvorov-medal','rf-hero','rf-hero-labour','rf-mother','rf-otvaga','rf-pushkin','rf-luka','rf-andrew','rf-merit','rf-nevsky','rf-catherine','rf-honour','rf-friendship','rf-pirogov','rf-george','rf-george-cross','rf-courage','rf-bravery','rf-rescue','rf-defender','rf-combat-dist','rf-fellowship'];
+            const failures=[];
+            for (const id of ids) {
+              const page=await browser.newPage();
+              try {
+                await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
+                await page.waitForFunction(()=>typeof openAward==='function' && customElements.get('model-viewer'),{},{timeout:20000});
+                await page.evaluate(id=>openAward(id),id);
+                const root=page.locator('[data-suv-demo]');
+                await root.locator('[data-suv-mode="3d"]').click();
+                await page.waitForFunction(()=>document.querySelector('[data-suv-demo] model-viewer')?.loaded,{},{timeout:20000});
+                console.log('PASS '+id);
+              } catch(e) { failures.push(id); console.log('FAIL '+id+' '+e.message); }
+              finally { await page.close(); }
+            }
+            if(failures.length) throw Error('Failed: '+failures.join(', '));
+          } finally { await browser.close(); }
+          JS
