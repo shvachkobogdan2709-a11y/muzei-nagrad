@@ -781,6 +781,7 @@ dialog{border-radius:12px;background:#16161b}
   <button class="lb-btn lb-x" id="lbClose" type="button" aria-label="Закрыть">×</button>
 </dialog>
 
+<script src="museum-relief.js"></script>
 <script>
 /* ===== ЗАЛЫ ===== */
 const ERAS = [
@@ -1941,19 +1942,53 @@ function mediaHTML(a){
 function awardSourceHTML(a){const refs=[["nevsky","Орден Александра Невского, 1942 год — Государственный Русский музей, Мед.А-5294","https://rusmuseumvrm.ru/online_resources/art_gallery/100_let_ussr/index.php?lang=ru&p=0&page=1&ps=20&show=alpha&t=827"],["victory","Указ об учреждении ордена «Победа», 8 ноября 1943 г. — Президентская библиотека, ГА РФ","https://www.prlib.ru/item/1954977"],["glory","Указ об учреждении ордена Славы, 8 ноября 1943 г. — ГА РФ","https://docs.historyrussia.org/ru/nodes/300733"],["both","Учреждены ордена Победы и Славы — Президентская библиотека","https://www.prlib.ru/history/619701"],["rf","Указ Президента РФ № 1099 от 7 сентября 2010 г. — Минюст России (опубликованная редакция по 2020 г.)","https://minjust.gov.ru/ru/documents/7992/"]];const items=refs.filter(x=>x[0]===a.id||(x[0]==="both"&&["victory","glory"].includes(a.id)));return items.length?'<p>Документы и справочные материалы по награде:</p>'+items.map(x=>'<p><a href="'+x[2]+'" target="_blank" rel="noopener noreferrer">'+x[1]+'</a></p>').join(""):'<p>Индивидуальные источники ещё подбираются.</p><p><a href="#sources">Общая библиография музея</a></p>';}
 function initSuvorovDemo(){
  const root=dContent.querySelector("[data-suv-demo]");if(!root)return;
- const photo=root.querySelector("[data-suv-photo]"),panel=root.querySelector("[data-suv-panel]"),viewer=root.querySelector("model-viewer"),status=root.querySelector("[data-suv-status]");
- root.querySelectorAll("[data-suv-mode]").forEach(b=>b.addEventListener("click",()=>{const on=b.dataset.suvMode==="3d";photo.hidden=on;panel.hidden=!on;root.querySelectorAll("[data-suv-mode]").forEach(t=>t.setAttribute("aria-pressed",String(t===b)));if(on&&!viewer.getAttribute("src")){viewer.setAttribute("src",root.dataset.modelSrc);if(!customElements.get("model-viewer"))status.textContent="Загрузка просмотрщика…";}}));
- viewer.addEventListener("load",()=>status.textContent="Вращайте пальцем или мышью; масштаб — щипком или колесом.");
- viewer.addEventListener("error",()=>status.textContent="Не удалось загрузить модель. Переключитесь на фото.");
+ const photo=root.querySelector("[data-suv-photo]"),panel=root.querySelector("[data-suv-panel]"),viewer=root.querySelector("model-viewer"),status=root.querySelector("[data-suv-status]"),buttons=[...root.querySelectorAll("[data-suv-mode]")];
+ const source=root.dataset.modelSrc,relief=source.startsWith("relief:");let url=null,version=0,active=false,timer=null;
+ function release(){version++;active=false;clearTimeout(timer);viewer.removeAttribute("src");if(url){URL.revokeObjectURL(url);url=null;}}
+ function cleanup(){release();observer.disconnect();dlg.removeEventListener("close",cleanup);}
+ const observer=new MutationObserver(()=>{if(!root.isConnected)cleanup();});observer.observe(dContent,{childList:true,subtree:true});dlg.addEventListener("close",cleanup,{once:true});
+ buttons.forEach(b=>b.addEventListener("click",async()=>{
+   const on=b.dataset.suvMode==="3d";photo.hidden=on;panel.hidden=!on;buttons.forEach(t=>t.setAttribute("aria-pressed",String(t===b)));
+   if(!on){release();return;}if(active)return;active=true;const token=++version;
+   status.textContent=relief?"Создание объёмной модели по фотографии…":"Загрузка модели…";
+   try{
+     if(relief){if(!window.MuseumRelief)throw Error("Генератор недоступен");const blob=await window.MuseumRelief.fromPhoto(source.slice(7));if(token!==version||!root.isConnected)return;url=URL.createObjectURL(blob);}
+     if(token!==version||!root.isConnected)return;
+     viewer.setAttribute("src",relief?url:source);
+     timer=setTimeout(()=>{if(token===version&&active&&!viewer.loaded)status.textContent="Загрузка не завершена. Можно вернуться к фото и повторить.";},20000);
+   }catch(e){if(token===version&&active){release();status.textContent="Модель недоступна. Вернитесь к фотографии и повторите попытку.";}}
+ }));
+ viewer.addEventListener("load",()=>{if(active){clearTimeout(timer);status.textContent="Вращайте пальцем или мышью; масштаб — щипком или колесом.";}});
+ viewer.addEventListener("error",()=>{if(active){release();status.textContent="Не удалось загрузить модель. Переключитесь на фото или повторите попытку.";}});
  root.querySelector("[data-suv-reset]").addEventListener("click",()=>{viewer.cameraOrbit="0deg 75deg 105%";viewer.fieldOfView="30deg";if(viewer.jumpCameraToGoal)viewer.jumpCameraToGoal();});
 }
 const awardModelSources = Object.freeze({
   "rf-suvorov-medal": "suvorov-model.glb",
   "gold-star": "gold-star-model-v3.glb",
-  hammer: "hammer-and-sickle-model.glb?v=a2cb319",
-  lenin: "order-of-lenin-model-v2.glb"
+  "hammer": "hammer-and-sickle-model.glb?v=a2cb319",
+  "lenin": "order-of-lenin-model-v2.glb",
+  "october": "october-revolution-model.glb",
+  "patriotic": "patriotic-war-first-class-1942.glb",
+  "labour-banner": "order-red-banner-labour.glb",
+  "friendship": "relief:friendship.jpg",
+  "honour": "relief:honour.jpg",
+  "mother": "relief:mother.jpg",
+  "maternal-glory": "relief:maternal-glory.jpg",
+  "personal-courage": "relief:personal-courage.jpg",
+  "red-banner": "relief:red-banner.jpg",
+  "red-star": "relief:red-star.jpg",
+  "victory": "relief:victory.jpg",
+  "glory": "relief:glory.jpg",
+  "suvorov": "relief:suvorov.jpg",
+  "kutuzov": "relief:kutuzov-transparent.webp",
+  "nevsky": "relief:nevsky.jpg",
+  "khmelnitsky": "relief:khmelnitsky.jpg",
+  "ushakov": "relief:ushakov.jpg",
+  "nakhimov": "relief:nakhimov.jpg",
+  "service": "relief:service.jpg",
+  "labour-glory": "relief:labour-glory.jpg"
 });
-function suvorovDemoHTML(a){return '<div data-suv-demo data-model-src="'+awardModelSources[a.id]+'"><div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px"><button type="button" class="btn ghost" data-suv-mode="photo" aria-pressed="true">Фото</button><button type="button" class="btn ghost" data-suv-mode="3d" aria-pressed="false">3D-модель</button></div><div data-suv-photo><div class="d-emb ph" style="--pbg:'+a.photoBg+'"><img src="'+a.photo+'" alt="'+a.name+'"></div><span class="zoom-hint">Нажмите на фото, чтобы увеличить</span></div><div data-suv-panel hidden><model-viewer alt="Объёмная реконструкция награды" camera-controls touch-action="none" camera-orbit="0deg 75deg 105%" field-of-view="30deg" shadow-intensity="1" style="width:100%;height:340px;background:radial-gradient(ellipse,#38332a,#171719);border-radius:14px"></model-viewer><button type="button" class="btn ghost" data-suv-reset>Сбросить</button><span class="zoom-hint" data-suv-status>Загрузка модели…</span><span class="zoom-hint">Приблизительная 3D-реконструкция по фотографиям. Точность рельефа не подтверждена.</span></div></div>';}
+function suvorovDemoHTML(a){return '<div data-suv-demo data-model-src="'+awardModelSources[a.id]+'"><div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px"><button type="button" class="btn ghost" data-suv-mode="photo" aria-pressed="true">Фото</button><button type="button" class="btn ghost" data-suv-mode="3d" aria-pressed="false">3D-модель</button></div><div data-suv-photo><div class="d-emb ph" style="--pbg:'+a.photoBg+'"><img src="'+a.photo+'" alt="'+a.name+'"></div><span class="zoom-hint">Нажмите на фото, чтобы увеличить</span></div><div data-suv-panel hidden><model-viewer alt="Объёмная реконструкция награды" camera-controls touch-action="none" camera-orbit="0deg 75deg 105%" field-of-view="30deg" shadow-intensity="1" style="width:100%;height:340px;background:radial-gradient(ellipse,#38332a,#171719);border-radius:14px"></model-viewer><button type="button" class="btn ghost" data-suv-reset>Сбросить</button><span class="zoom-hint" data-suv-status>Загрузка модели…</span><span class="zoom-hint">'+(awardModelSources[a.id].startsWith("relief:")?"Объёмная модель по одной фотографии: контур и лицевая текстура, условные толщина и оборот. Это не точная музейная реконструкция.":"Приблизительная 3D-реконструкция по фотографиям. Точность рельефа не подтверждена.")+'</span></div></div>';}
 function openAward(id){
   const a=byId[id]; if(!a) return;
   if(audBtn&&dContent.contains(audBtn)) stopRec();
