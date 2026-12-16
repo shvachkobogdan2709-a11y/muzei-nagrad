@@ -139,14 +139,39 @@
       mesh(pos,idx,gold);
     }
     for(const y of [.205,.285,.365,.445,.525,.605])button(.014,y,surface(y,.014)+.003,.0095);
-    // Lower pocket flaps follow the curved cloth instead of floating above the chest.
+    // Conform the complete pocket surface to the curved tunic, not just its corners.
+    function fittedPatch(outline,zAt,material,segments=8){
+      const center=outline.reduce((v,p)=>[v[0]+p[0]/outline.length,v[1]+p[1]/outline.length],[0,0]);
+      const pos=[],idx=[];
+      for(let k=0;k<outline.length;k++){
+        const a=outline[k],b=outline[(k+1)%outline.length],rows=[];
+        for(let i=0;i<=segments;i++){
+          const row=[];for(let j=0;j<=segments-i;j++){
+            const u=i/segments,v=j/segments;
+            const x=center[0]+u*(a[0]-center[0])+v*(b[0]-center[0]);
+            const y=center[1]+u*(a[1]-center[1])+v*(b[1]-center[1]);
+            row.push(pos.length/3);pos.push(x,y,zAt(x,y));
+          }rows.push(row);
+        }
+        for(let i=0;i<segments;i++)for(let j=0;j<segments-i;j++){
+          idx.push(rows[i][j],rows[i+1][j],rows[i][j+1]);
+          if(j<segments-i-1)idx.push(rows[i+1][j],rows[i+1][j+1],rows[i][j+1]);
+        }
+      }
+      // Orient every triangle toward the viewer (+Z) for consistent cloth shading.
+      for(let i=0;i<idx.length;i+=3){
+        const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3;
+        if((pos[b]-pos[a])*(pos[c+1]-pos[a+1])-(pos[b+1]-pos[a+1])*(pos[c]-pos[a])<0)
+          [idx[i+1],idx[i+2]]=[idx[i+2],idx[i+1]];
+      }
+      mesh(pos,idx,material);
+    }
     for(const s of [-1,1]){
-      const x0=s*.108,y0=.195,pos=[],idx=[];
-      const outline=[[-.039,.028],[.039,.028],[.037,-.018],[.026,-.024],[-.026,-.024],[-.037,-.018]];
-      pos.push(x0,y0,surface(y0,x0)+.004);
-      for(const [dx,dy] of outline){const x=x0+dx,y=y0+dy;pos.push(x,y,surface(y,x)+.004);}
-      for(let i=0;i<outline.length;i++)idx.push(0,1+(i+1)%outline.length,1+i);
-      mesh(pos,idx,flap);
+      const x0=s*.108,y0=.195;
+      const shape=[[-.039,.028],[.039,.028],[.037,-.018],[.026,-.024],[-.026,-.024],[-.037,-.018]];
+      const outline=shape.map(([x,y])=>[x0+x,y0+y]);
+      fittedPatch(shape.map(([x,y])=>[x0+x*1.04,y0+y*1.05]),(x,y)=>surface(y,x)+.0018,edge);
+      fittedPatch(outline,(x,y)=>surface(y,x)+.0045,flap);
     }
     // Blank gold shoulder boards on the sloped shoulder surfaces (no rank stars).
     function board(s){
@@ -164,10 +189,15 @@
       }
     }
     board(-1);board(1);
-    // Simplified collar tabs based on the visible pale gold tabs; no service emblem.
+    // Collar tabs follow the actual stand collar surface, eliminating clipping.
+    function collarFront(x,y){
+      const t=Math.max(0,Math.min(1,(y-.650)/.038));
+      const w=.061-.004*t,depth=.055-.004*t;
+      return -.010+depth*Math.pow(Math.max(0,1-Math.pow(Math.min(1,Math.abs(x)/w),2/.85)),.85/2);
+    }
     for(const s of [-1,1]){
-      const p=[s*.017,.674,.042,s*.039,.678,.034,s*.045,.647,.034,s*.024,.646,.045];
-      mesh(p,[0,1,2,0,2,3],goldTrim);
+      const outline=[[s*.017,.674],[s*.039,.678],[s*.043,.652],[s*.024,.649]];
+      fittedPatch(outline,(x,y)=>collarFront(x,y)+.0028,goldTrim);
     }
     // Discreet museum support, rather than a human head or trousers.
     rings([[-.075,0,0,.135,.093],[-.065,0,0,.135,.093],[-.057,0,0,.12,.08]],dark,1,64);
