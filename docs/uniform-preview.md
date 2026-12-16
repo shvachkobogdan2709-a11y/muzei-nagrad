@@ -1,0 +1,3 @@
+# Uniform preview MVP
+
+A procedural 3D dark olive neutral museum jacket, no rank or service insignia. Fifteen supported RF chest awards are composed at runtime from their existing GLBs and the jacket GLB, using the existing model-viewer. One award at a time. Two heights distinguish special distinctions and suspended decorations; general reference: Presidential Decree No. 1099, https://minjust.gov.ru/ru/documents/7992/ . This is not a certified uniform or precise wear diagram. Placement, dimensions and garment are approximate. Complex chains, stars, sashes, Mother Heroine and departmental awards are excluded from this first MVP. No source award file changed. Existing Photo and 3D modes preserved. Browser check and visual review pending; do not merge without approval.
