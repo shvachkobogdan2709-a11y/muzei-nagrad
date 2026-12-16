@@ -29,9 +29,29 @@
     if(!response.ok) throw Error("Model HTTP "+response.status);
     return parse(await response.arrayBuffer(),response.url||url);
   }
+  // Keep the decorative shirt and tie just above the solid torso surface.
+  // The original geometry crossed the torso between its mesh rings.
+  function correctJacketFront(model) {
+    const {g,bin}=model;
+    const offsets={"Ivory shirt":.022,"Tie":.026};
+    const view=new DataView(bin.buffer,bin.byteOffset,bin.byteLength);
+    const moved=new Set();
+    for(const mesh of g.meshes||[])for(const p of mesh.primitives||[]){
+      const dz=offsets[g.materials?.[p.material]?.name];
+      const index=p.attributes.POSITION;
+      if(!dz||moved.has(index))continue;
+      const a=g.accessors[index],v=g.bufferViews[a.bufferView];
+      if(a.componentType!==5126||a.type!=="VEC3"||a.sparse)throw Error("Unexpected jacket geometry");
+      const stride=v.byteStride||12,base=(v.byteOffset||0)+(a.byteOffset||0);
+      for(let i=0;i<a.count;i++){const z=base+i*stride+8;view.setFloat32(z,view.getFloat32(z,true)+dz,true);}
+      if(a.min)a.min[2]+=dz;if(a.max)a.max[2]+=dz;
+      moved.add(index);
+    }
+    return model;
+  }
   let jacketPromise;
   function getJacket() {
-    if(!jacketPromise) jacketPromise=load(jacketURL).catch(e=>{jacketPromise=null;throw e;});
+    if(!jacketPromise) jacketPromise=load(jacketURL).then(correctJacketFront).catch(e=>{jacketPromise=null;throw e;});
     return jacketPromise;
   }
   function positionBounds(g) {
