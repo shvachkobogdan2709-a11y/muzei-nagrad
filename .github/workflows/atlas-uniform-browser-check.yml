@@ -1,0 +1,61 @@
+name: 3D jacket preview check
+on:
+  push:
+    branches: [atlas-uniform-browser-check]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Test uniform mode and existing viewers
+        shell: bash
+        run: |
+          python3 -m http.server 8765 > /tmp/atlas-http.log 2>&1 &
+          mkdir -p screenshots
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          const browser = await chromium.launch({args:['--enable-unsafe-swiftshader']});
+          try {
+            const page = await browser.newPage({viewport:{width:430,height:900},isMobile:true,hasTouch:true,deviceScaleFactor:1});
+            await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
+            await page.waitForFunction(()=>typeof openAward==='function' && window.AtlasUniform && customElements.get('model-viewer'),{},{timeout:20000});
+            const ids=await page.evaluate(()=>AtlasUniform.supported);
+            if(ids.length!==15)throw Error('Incorrect supported count');
+            for(const id of ids){
+              await page.evaluate(id=>openAward(id),id);
+              const root=page.locator('[data-suv-demo]');
+              await root.locator('[data-uniform-mode]').click();
+              await page.waitForFunction(()=>document.querySelector('[data-uniform-viewer]')?.loaded,{},{timeout:20000});
+              const dimensions=await page.evaluate(()=>{const d=document.querySelector('[data-uniform-viewer]').getDimensions();return [d.x,d.y,d.z]});
+              if(dimensions[0]<.5||dimensions[1]<.7||dimensions[2]<.15)throw Error('Unexpected dimensions: '+dimensions);
+              await root.locator('[data-uniform-closeup]').click();
+              await root.locator('[data-uniform-reset]').click();
+              if(id==='rf-hero'||id==='rf-otvaga'){
+                await page.waitForTimeout(500);
+                await root.locator('[data-uniform-viewer]').screenshot({path:'screenshots/'+id+'.png'});
+              }
+              await root.locator('[data-suv-mode="photo"]').click();
+              if(await root.locator('[data-uniform-panel]').isVisible())throw Error('Uniform panel stays visible');
+              await root.locator('[data-suv-mode="3d"]').click();
+              await page.waitForFunction(()=>document.querySelector('[data-suv-panel] model-viewer')?.loaded,{},{timeout:20000});
+              console.log('PASS '+id+' '+dimensions.join(','));
+            }
+            await page.evaluate(()=>openAward('rf-andrew'));
+            if(await page.locator('[data-uniform-mode]').count())throw Error('Unsupported award has uniform mode');
+            console.log('PASS unsupported award');
+            await page.close();
+          } finally {await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: uniform-preview-screenshots
+          path: screenshots/

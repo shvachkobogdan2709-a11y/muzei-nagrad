@@ -572,6 +572,7 @@ dialog{border-radius:12px;background:#16161b}
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js"></script>
 <style>main > .mp-hidden{display:none!important}</style>
 <link rel="stylesheet" href="hall-design.css">
+<script defer src="assets/atlas-uniform-v1.js"></script>
 </head>
 <body>
 <header class="top">
@@ -2029,7 +2030,7 @@ const awardModelSources = Object.freeze({
   "rf-bravery": "models/rf/rf-bravery-relief-v1.glb",
   "rf-fellowship": "models/rf/rf-fellowship-relief-v1.glb"
 });
-function suvorovDemoHTML(a){return '<div data-suv-demo data-model-src="'+awardModelSources[a.id]+'"><div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px"><button type="button" class="btn ghost" data-suv-mode="photo" aria-pressed="true">Фото</button><button type="button" class="btn ghost" data-suv-mode="3d" aria-pressed="false">3D-модель</button></div><div data-suv-photo><div class="d-emb ph" style="--pbg:'+(a.photoBg||"#17171c")+'"><img src="'+a.photo+'" alt="'+a.name+'"></div><span class="zoom-hint">Нажмите на фото, чтобы увеличить</span></div><div data-suv-panel hidden><model-viewer alt="Объёмная реконструкция награды" camera-controls touch-action="none" camera-orbit="0deg 75deg 105%" field-of-view="30deg" shadow-intensity="1" style="width:100%;height:340px;background:radial-gradient(ellipse,#38332a,#171719);border-radius:14px"></model-viewer><button type="button" class="btn ghost" data-suv-reset>Сбросить</button><span class="zoom-hint" data-suv-status>Загрузка модели…</span><span class="zoom-hint">'+(a.id==="border"?"Приблизительная фотомодель по архивному снимку и фото оборотной стороны; объём и крепление условны. Не музейный скан. Текстуры загружаются с Wikimedia Commons.":awardModelSources[a.id].endsWith("-relief-v1.glb")?"Рельефная фотомодель: лицевая текстура на объёмном рельефе; крепление смоделировано условно. Не музейный скан.":awardModelSources[a.id].startsWith("models/ussr/")?"Фотомодель: лицевая фотография на объёмном контуре. Толщина, рельеф и оборотная сторона условны.":"Приблизительная 3D-реконструкция по фотографиям. Точность рельефа не подтверждена.")+'</span></div></div>';}
+function suvorovDemoHTML(a){return '<div data-suv-demo data-award-id="'+a.id+'" data-model-src="'+awardModelSources[a.id]+'"><div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px"><button type="button" class="btn ghost" data-suv-mode="photo" aria-pressed="true">Фото</button><button type="button" class="btn ghost" data-suv-mode="3d" aria-pressed="false">3D-модель</button></div><div data-suv-photo><div class="d-emb ph" style="--pbg:'+(a.photoBg||"#17171c")+'"><img src="'+a.photo+'" alt="'+a.name+'"></div><span class="zoom-hint">Нажмите на фото, чтобы увеличить</span></div><div data-suv-panel hidden><model-viewer alt="Объёмная реконструкция награды" camera-controls touch-action="none" camera-orbit="0deg 75deg 105%" field-of-view="30deg" shadow-intensity="1" style="width:100%;height:340px;background:radial-gradient(ellipse,#38332a,#171719);border-radius:14px"></model-viewer><button type="button" class="btn ghost" data-suv-reset>Сбросить</button><span class="zoom-hint" data-suv-status>Загрузка модели…</span><span class="zoom-hint">'+(a.id==="border"?"Приблизительная фотомодель по архивному снимку и фото оборотной стороны; объём и крепление условны. Не музейный скан. Текстуры загружаются с Wikimedia Commons.":awardModelSources[a.id].endsWith("-relief-v1.glb")?"Рельефная фотомодель: лицевая текстура на объёмном рельефе; крепление смоделировано условно. Не музейный скан.":awardModelSources[a.id].startsWith("models/ussr/")?"Фотомодель: лицевая фотография на объёмном контуре. Толщина, рельеф и оборотная сторона условны.":"Приблизительная 3D-реконструкция по фотографиям. Точность рельефа не подтверждена.")+'</span></div></div>';}
 function openAward(id){
   const a=byId[id]; if(!a) return;
   if(audBtn&&dContent.contains(audBtn)) stopRec();
@@ -2070,6 +2071,7 @@ function openAward(id){
       <button class="btn ghost" type="button" data-open="${next.id}">${next.name.length>26?"Дальше":next.name} →</button>
     </div>`;
   initSuvorovDemo();
+  const uniformRoot=dContent.querySelector("[data-suv-demo]"); if(uniformRoot)window.AtlasUniform?.attach(uniformRoot);
   if(!dlg.open){ try{dlg.showModal();}catch(e){dlg.setAttribute("open","");} }
   dlg.scrollTop=0;
   markSeen(id);
