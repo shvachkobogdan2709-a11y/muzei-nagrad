@@ -84,27 +84,31 @@
       mesh(pos,idx,material);
     }
     const body=[
-      [.035,0,0,.203,.127],[.075,0,0,.209,.132],[.16,0,0,.202,.128],
-      [.26,0,0,.185,.126],[.34,0,0,.185,.133],[.43,0,0,.205,.145],
-      [.50,0,0,.215,.145],[.55,0,0,.220,.129],[.58,0,-.006,.210,.104],
-      [.61,0,-.012,.160,.078],[.637,0,-.010,.073,.060],[.646,0,-.010,.058,.050]
+      [.035,0,-.009,.181,.093],[.075,0,-.010,.182,.095],[.16,0,-.012,.171,.089],
+      [.24,0,-.015,.158,.085],[.30,0,-.015,.156,.086],[.36,0,-.011,.166,.092],
+      [.43,0,-.006,.182,.104],[.49,0,-.004,.194,.110],[.535,0,-.005,.201,.106],
+      [.565,0,-.009,.203,.096],[.585,0,-.012,.197,.082],
+      [.606,0,-.015,.160,.067],[.626,0,-.013,.105,.055],
+      [.637,0,-.010,.073,.051],[.646,0,-.010,.058,.047]
     ];
-    rings(body,wool,.64,80);
+    rings(body,wool,.79,80);
     function surface(y,x=0){
       let i=1;while(i<body.length-1&&body[i][0]<y)i++;
       const a=body[i-1],b=body[i],t=Math.max(0,Math.min(1,(y-a[0])/(b[0]-a[0])));
       const w=a[3]+(b[3]-a[3])*t,d=a[4]+(b[4]-a[4])*t,z=a[2]+(b[2]-a[2])*t;
-      return z+d*Math.pow(Math.max(0,1-Math.pow(Math.min(1,Math.abs(x)/w),2/.64)),.64/2);
+      return z+d*Math.pow(Math.max(0,1-Math.pow(Math.min(1,Math.abs(x)/w),2/.79)),.79/2);
     }
     // Slightly outward sleeves with shoulder caps and narrow cuff bands.
     for(const s of [-1,1]){
-      const arm=[[.065,s*.322,-.009,.055,.064],[.10,s*.312,-.008,.058,.068],
-        [.19,s*.293,-.006,.062,.074],[.30,s*.270,-.002,.067,.080],
-        [.40,s*.252,0,.078,.088],[.49,s*.238,0,.087,.093],
-        [.55,s*.224,-.004,.081,.087],[.585,s*.211,-.009,.056,.065],[.60,s*.198,-.010,.022,.035]];
+      const arm=[[.065,s*.243,-.013,.043,.046],[.10,s*.242,-.013,.045,.049],
+        [.17,s*.240,-.012,.047,.052],[.24,s*.235,-.011,.048,.054],
+        [.32,s*.232,-.009,.051,.056],[.40,s*.230,-.007,.056,.061],
+        [.48,s*.229,-.009,.061,.067],[.535,s*.222,-.012,.063,.065],
+        [.565,s*.210,-.012,.057,.057],[.585,s*.197,-.012,.044,.045],
+        [.603,s*.183,-.014,.020,.027]];
       rings(arm,wool,.86,48);
-      rings([[.065,s*.322,-.009,.056,.065],[.102,s*.312,-.008,.059,.069]],flap,.86,48);
-      rings([[.100,s*.312,-.008,.0595,.0695],[.103,s*.312,-.008,.0595,.0695]],red,.86,48,false);
+      rings([[.065,s*.243,-.013,.044,.047],[.102,s*.242,-.013,.046,.050]],flap,.86,48);
+      rings([[.100,s*.242,-.013,.0465,.0505],[.103,s*.242,-.013,.0465,.0505]],red,.86,48,false);
     }
     // High stand collar, dark inner opening, red edge at the top.
     rings([[.621,0,-.010,.066,.059],[.650,0,-.010,.061,.055],[.688,0,-.010,.057,.051]],flap,.85,64,false);
@@ -133,8 +137,8 @@
     for(const y of [.205,.284,.363,.442,.521,.605])button(.014,y,surface(y,.014)+.003,.0095);
     // Lower pocket flaps follow the curved cloth instead of floating above the chest.
     for(const s of [-1,1]){
-      const x0=s*.125,y0=.235,pos=[],idx=[];
-      const outline=[[-.055,.019],[.055,.019],[.053,-.017],[.038,-.023],[-.038,-.023],[-.053,-.017]];
+      const x0=s*.105,y0=.235,pos=[],idx=[];
+      const outline=[[-.045,.019],[.045,.019],[.043,-.017],[.032,-.023],[-.032,-.023],[-.043,-.017]];
       pos.push(x0,y0,surface(y0,x0)+.004);
       for(const [dx,dy] of outline){const x=x0+dx,y=y0+dy;pos.push(x,y,surface(y,x)+.004);}
       for(let i=0;i<outline.length;i++)idx.push(0,1+(i+1)%outline.length,1+i);
@@ -142,7 +146,7 @@
     }
     // Blank gold shoulder boards on the sloped shoulder surfaces (no rank stars).
     function board(s){
-      const pts=[[s*.071,.642,-.033],[s*.188,.596,-.039],[s*.207,.592,-.020],[s*.207,.592,.038],[s*.188,.596,.049],[s*.071,.642,.032]];
+      const pts=[[s*.071,.643,-.035],[s*.177,.608,-.041],[s*.199,.593,-.022],[s*.199,.593,.025],[s*.177,.608,.041],[s*.071,.643,.029]];
       const pos=[],idx=[],N=pts.length;
       for(const h of [0,.007])for(const [x,y,z] of pts)pos.push(x,y+h,z);
       for(let i=1;i<N-1;i++)idx.push(N,N+i,N+i+1);
@@ -167,7 +171,7 @@
     const bin=new Uint8Array(align4(byteLength));for(const c of chunks)bin.set(c.bytes,c.offset);
     const g={asset:{version:"2.0",generator:"Atlas reference parade tunic"},scene:0,scenes:[{nodes:[0]}],
       nodes:[{name:"Parade tunic",mesh:0}],meshes:[{primitives}],materials,accessors,bufferViews,buffers:[{byteLength:bin.length}]};
-    return {g,bin,url:jacketURL};
+    return {g,bin,url:jacketURL,surface};
   }
   let jacketPromise;
   function getJacket() {
@@ -223,7 +227,14 @@
     for(const k of keys)a[k].push(...(b[k]||[]));
     const roots=b.scenes?.[b.scene??0]?.nodes;
     if(!roots?.length)throw Error("Missing award scene");
-    const node=a.nodes.push({name:"Selected award",children:roots.map(i=>i+offsets.nodes),scale:[scale,scale,scale],translation:[.142-(lo[0]+hi[0])*scale/2,placement.top-hi[1]*scale,.153-lo[2]*scale]})-1;
+    const chestX=.108;
+    // Place the model near the actual revised chest, not at the former fixed depth.
+    const bottom=placement.top-(hi[1]-lo[1])*scale;
+    let chestZ=-Infinity;
+    for(let i=0;i<=12;i++)for(const dx of [-.5,0,.5]){
+      chestZ=Math.max(chestZ,jacket.surface(bottom+(placement.top-bottom)*i/12,chestX+dx*(hi[0]-lo[0])*scale));
+    }
+    const node=a.nodes.push({name:"Selected award",children:roots.map(i=>i+offsets.nodes),scale:[scale,scale,scale],translation:[chestX-(lo[0]+hi[0])*scale/2,placement.top-hi[1]*scale,chestZ+.002-lo[2]*scale]})-1;
     a.scenes[a.scene??0].nodes.push(node);a.buffers=[{byteLength:bin.length}];
     a.asset={version:"2.0",generator:"Atlas museum jacket demo"};
     for(const k of keys)if(!a[k].length)delete a[k];
@@ -248,7 +259,7 @@
     const closeup=panel.querySelector("[data-uniform-closeup]"),reset=panel.querySelector("[data-uniform-reset]");
     closeup.disabled=true;reset.disabled=true;
     function setView(detail){
-      viewer.cameraTarget=detail?("0.142m "+(placement.top-placement.height/2)+"m 0.15m"):"0m 0.32m 0m";
+      viewer.cameraTarget=detail?("0.108m "+(placement.top-placement.height/2)+"m 0.10m"):"0m 0.32m 0m";
       viewer.cameraOrbit=detail?"0deg 85deg 65%":"0deg 85deg 115%";
       viewer.fieldOfView=detail?"18deg":"30deg";viewer.jumpCameraToGoal?.();
     }
