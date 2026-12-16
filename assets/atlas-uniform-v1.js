@@ -29,68 +29,149 @@
     if(!response.ok) throw Error("Model HTTP "+response.status);
     return parse(await response.arrayBuffer(),response.url||url);
   }
-  // Museum service-jacket revision: tailored profile and readable garment details.
-  // Keep award source meshes unchanged; adjust only the demonstration garment.
-  function correctJacketFront(model) {
-    const {g,bin}=model;
-    const palette={
-      "Wool dark olive":[.044,.066,.037,1],
-      "Collar and lapels":[.055,.078,.043,1],
-      "Seams and pockets":[.033,.048,.027,1],
-      "Wool highlights":[.063,.087,.044,1],
-      "Antique brass":[.62,.42,.15,1],
-      "Ivory shirt":[.86,.85,.79,1],
-      "Tie":[.016,.027,.014,1],
-      "Mannequin":[.115,.098,.081,1]
+  // Parade tunic reconstruction from the supplied front, back and three-quarter photographs.
+  // Stylized museum model: no inferred rank, branch insignia or exact tailoring certification.
+  function buildParadeJacket() {
+    const materials=[],primitives=[],accessors=[],bufferViews=[],chunks=[];
+    let byteLength=0;
+    const mat=(name,color,metallicFactor=0,roughnessFactor=.88)=>{
+      materials.push({name,doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[...color,1],metallicFactor,roughnessFactor}});
+      return materials.length-1;
     };
-    for(const m of g.materials||[]){
-      if(palette[m.name])m.pbrMetallicRoughness.baseColorFactor=palette[m.name];
-      if(m.name==="Antique brass"){m.pbrMetallicRoughness.metallicFactor=.48;m.pbrMetallicRoughness.roughnessFactor=.48;}
+    const wool=mat("Blue green parade wool",[.025,.087,.111]);
+    const edge=mat("Wool seam",[.017,.057,.073]);
+    const flap=mat("Pocket and stand collar wool",[.029,.095,.12]);
+    const red=mat("Burgundy piping",[.26,.025,.039]);
+    const gold=mat("Gold buttons and shoulder boards",[.72,.47,.12],.55,.46);
+    const goldTrim=mat("Gold braid",[.88,.65,.25],.4,.62);
+    const dark=mat("Interior and display support",[.014,.018,.02]);
+    function pack(data,target){
+      const offset=align4(byteLength),bytes=new Uint8Array(data.buffer,data.byteOffset,data.byteLength);
+      const ix=bufferViews.push({buffer:0,byteOffset:offset,byteLength:bytes.length,target})-1;
+      chunks.push({offset,bytes});byteLength=offset+bytes.length;return ix;
     }
-    const view=new DataView(bin.buffer,bin.byteOffset,bin.byteLength);
-    const moved=new Set();
-    const bump=(y,c,w)=>Math.exp(-Math.pow((y-c)/w,2));
-    const profile=[[.03,.115],[.1,.12],[.2,.122],[.3,.127],[.39,.135],[.47,.139],[.53,.13],[.58,.103],[.615,.074],[.645,.049]];
-    function front(y){
-      for(let i=1;i<profile.length;i++)if(y<=profile[i][0]){
-        const [y0,z0]=profile[i-1],[y1,z1]=profile[i];return z0+(z1-z0)*Math.max(0,(y-y0)/(y1-y0));
-      }return .049;
-    }
-    for(const mesh of g.meshes||[])for(const p of mesh.primitives||[]){
-      const name=g.materials?.[p.material]?.name,index=p.attributes.POSITION;
-      if(moved.has(index))continue;
-      const a=g.accessors[index],v=g.bufferViews[a.bufferView];
-      if(a.componentType!==5126||a.type!=="VEC3"||a.sparse)throw Error("Unexpected jacket geometry");
-      const stride=v.byteStride||12,base=(v.byteOffset||0)+(a.byteOffset||0);
-      const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
-      for(let i=0;i<a.count;i++){
-        const off=base+i*stride;
-        let x=view.getFloat32(off,true),y=view.getFloat32(off+4,true),z=view.getFloat32(off+8,true);
-        if(name==="Ivory shirt")z+=.022;
-        if(name==="Tie")z+=.027;
-        if(name==="Antique brass"&&Math.abs(x)<.012&&y>.09&&y<.43&&z>.07){
-          // Move each centre button forward as a unit, preserving its relief.
-          const center=[.10,.17,.245,.315,.385].reduce((a,b)=>Math.abs(b-y)<Math.abs(a-y)?b:a);
-          z+=Math.max(.011,front(center)-.106+.013);
-        }
-        if(name==="Wool highlights"&&z>.09)z+=.004;
-        if(name!=="Mannequin"&&name!=="Display stand"){
-          const side=Math.min(1,Math.max(0,(Math.abs(x)-.10)/.12));
-          // Broader structured shoulders, straighter sleeves, fitted waist.
-          const gain=1+.075*bump(y,.568,.072)*side-.065*bump(y,.29,.15)-.035*bump(y,.09,.13)*side;
-          x*=gain;
-          y+=.018*bump(y,.57,.055)*side;
-        }
-        const pt=[x,y,z];
-        for(let k=0;k<3;k++){view.setFloat32(off+k*4,pt[k],true);lo[k]=Math.min(lo[k],pt[k]);hi[k]=Math.max(hi[k],pt[k]);}
+    function mesh(pos,idx,material){
+      const normals=new Float32Array(pos.length),lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+      for(let i=0;i<pos.length;i+=3)for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],pos[i+k]);hi[k]=Math.max(hi[k],pos[i+k]);}
+      for(let i=0;i<idx.length;i+=3){
+        const a=idx[i]*3,b=idx[i+1]*3,c=idx[i+2]*3;
+        const u=[pos[b]-pos[a],pos[b+1]-pos[a+1],pos[b+2]-pos[a+2]],v=[pos[c]-pos[a],pos[c+1]-pos[a+1],pos[c+2]-pos[a+2]];
+        const n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
+        for(const j of [a,b,c])for(let k=0;k<3;k++)normals[j+k]+=n[k];
       }
-      a.min=lo;a.max=hi;moved.add(index);
+      for(let i=0;i<normals.length;i+=3){const n=Math.hypot(normals[i],normals[i+1],normals[i+2])||1;for(let k=0;k<3;k++)normals[i+k]/=n;}
+      const p=accessors.push({bufferView:pack(new Float32Array(pos),34962),componentType:5126,count:pos.length/3,type:"VEC3",min:lo,max:hi})-1;
+      const n=accessors.push({bufferView:pack(normals,34962),componentType:5126,count:pos.length/3,type:"VEC3"})-1;
+      const ind=accessors.push({bufferView:pack(new Uint16Array(idx),34963),componentType:5123,count:idx.length,type:"SCALAR"})-1;
+      primitives.push({attributes:{POSITION:p,NORMAL:n},indices:ind,material});
     }
-    return model;
+    // Rings: [height, centre X, centre Z, half width, half depth].
+    function rings(rows,material,power=1,segments=64,caps=true){
+      const pos=[],idx=[],sp=(v)=>Math.sign(v)*Math.pow(Math.abs(v),power);
+      for(const [y,x,z,w,d] of rows)for(let i=0;i<segments;i++){
+        const t=i*2*Math.PI/segments;
+        pos.push(x+w*sp(Math.cos(t)),y,z+d*sp(Math.sin(t)));
+      }
+      for(let j=0;j<rows.length-1;j++)for(let i=0;i<segments;i++){
+        const a=j*segments+i,b=j*segments+(i+1)%segments,c=a+segments,d=b+segments;
+        idx.push(a,c,b,b,c,d);
+      }
+      if(caps){
+        const bot=pos.length/3;pos.push(rows[0][1],rows[0][0],rows[0][2]);
+        const end=rows.length-1,top=pos.length/3;pos.push(rows[end][1],rows[end][0],rows[end][2]);
+        for(let i=0;i<segments;i++){const j=(i+1)%segments;idx.push(bot,i,j,top,end*segments+j,end*segments+i);}
+      }
+      mesh(pos,idx,material);
+    }
+    const body=[
+      [.035,0,0,.203,.127],[.075,0,0,.209,.132],[.16,0,0,.202,.128],
+      [.26,0,0,.185,.126],[.34,0,0,.185,.133],[.43,0,0,.205,.145],
+      [.50,0,0,.215,.145],[.55,0,0,.220,.129],[.58,0,-.006,.210,.104],
+      [.61,0,-.012,.160,.078],[.637,0,-.010,.073,.060],[.646,0,-.010,.058,.050]
+    ];
+    rings(body,wool,.64,80);
+    function surface(y,x=0){
+      let i=1;while(i<body.length-1&&body[i][0]<y)i++;
+      const a=body[i-1],b=body[i],t=Math.max(0,Math.min(1,(y-a[0])/(b[0]-a[0])));
+      const w=a[3]+(b[3]-a[3])*t,d=a[4]+(b[4]-a[4])*t,z=a[2]+(b[2]-a[2])*t;
+      return z+d*Math.pow(Math.max(0,1-Math.pow(Math.min(1,Math.abs(x)/w),2/.64)),.64/2);
+    }
+    // Slightly outward sleeves with shoulder caps and narrow cuff bands.
+    for(const s of [-1,1]){
+      const arm=[[.065,s*.322,-.009,.055,.064],[.10,s*.312,-.008,.058,.068],
+        [.19,s*.293,-.006,.062,.074],[.30,s*.270,-.002,.067,.080],
+        [.40,s*.252,0,.078,.088],[.49,s*.238,0,.087,.093],
+        [.55,s*.224,-.004,.081,.087],[.585,s*.211,-.009,.056,.065],[.60,s*.198,-.010,.022,.035]];
+      rings(arm,wool,.86,48);
+      rings([[.065,s*.322,-.009,.056,.065],[.102,s*.312,-.008,.059,.069]],flap,.86,48);
+      rings([[.100,s*.312,-.008,.0595,.0695],[.103,s*.312,-.008,.0595,.0695]],red,.86,48,false);
+    }
+    // High stand collar, dark inner opening, red edge at the top.
+    rings([[.621,0,-.010,.066,.059],[.650,0,-.010,.061,.055],[.688,0,-.010,.057,.051]],flap,.85,64,false);
+    rings([[.680,0,-.010,.054,.048],[.690,0,-.010,.057,.051]],red,.85,64,false);
+    rings([[.637,0,-.010,.047,.041],[.686,0,-.010,.052,.045]],dark,.9,64);
+    // Closed front seam and narrow red piping. Use continuous geometry rather than a texture.
+    function frontRibbon(x,y0,y1,width,depth,material){
+      const pos=[],idx=[],steps=80;
+      for(let i=0;i<=steps;i++){
+        const y=y0+(y1-y0)*i/steps;
+        for(const dx of [-width/2,width/2])pos.push(x+dx,y,surface(y,x+dx)+depth);
+        if(i){const a=(i-1)*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
+      }mesh(pos,idx,material);
+    }
+    frontRibbon(-.009,.037,.643,.003,.0015,red);
+    // Six brass buttons with convex faces and a narrow rim.
+    function button(x,y,z,r){
+      const pos=[x,y,z+.006],idx=[],N=40;
+      for(const [rr,zz] of [[r*.68,z+.005],[r,z+.0015],[r,z-.001]]){
+        for(let i=0;i<N;i++){const t=2*Math.PI*i/N;pos.push(x+rr*Math.cos(t),y+rr*Math.sin(t),zz);}
+      }
+      for(let i=0;i<N;i++){const j=(i+1)%N;idx.push(0,1+i,1+j);
+        for(let k=0;k<2;k++){const a=1+k*N+i,b=1+k*N+j,c=a+N,d=b+N;idx.push(a,c,b,b,c,d);}}
+      mesh(pos,idx,gold);
+    }
+    for(const y of [.205,.284,.363,.442,.521,.605])button(.014,y,surface(y,.014)+.003,.0095);
+    // Lower pocket flaps follow the curved cloth instead of floating above the chest.
+    for(const s of [-1,1]){
+      const x0=s*.125,y0=.235,pos=[],idx=[];
+      const outline=[[-.055,.019],[.055,.019],[.053,-.017],[.038,-.023],[-.038,-.023],[-.053,-.017]];
+      pos.push(x0,y0,surface(y0,x0)+.004);
+      for(const [dx,dy] of outline){const x=x0+dx,y=y0+dy;pos.push(x,y,surface(y,x)+.004);}
+      for(let i=0;i<outline.length;i++)idx.push(0,1+(i+1)%outline.length,1+i);
+      mesh(pos,idx,flap);
+    }
+    // Blank gold shoulder boards on the sloped shoulder surfaces (no rank stars).
+    function board(s){
+      const pts=[[s*.071,.642,-.033],[s*.188,.596,-.039],[s*.207,.592,-.020],[s*.207,.592,.038],[s*.188,.596,.049],[s*.071,.642,.032]];
+      const pos=[],idx=[],N=pts.length;
+      for(const h of [0,.007])for(const [x,y,z] of pts)pos.push(x,y+h,z);
+      for(let i=1;i<N-1;i++)idx.push(N,N+i,N+i+1);
+      for(let i=0;i<N;i++){const j=(i+1)%N;idx.push(i,j,N+i,j,N+j,N+i);}
+      mesh(pos,idx,gold);
+      // Narrow raised edging on the two long sides.
+      for(const side of [0,1]){
+        const a=pts[side?5:0],b=pts[side?4:1],p=[];
+        for(const v of [a,b]){p.push(v[0],v[1]+.008,v[2]-.002,v[0],v[1]+.008,v[2]+.002);}
+        mesh(p,[0,1,2,1,3,2],goldTrim);
+      }
+    }
+    board(-1);board(1);
+    // Simplified collar tabs based on the visible pale gold tabs; no service emblem.
+    for(const s of [-1,1]){
+      const p=[s*.017,.674,.042,s*.039,.678,.034,s*.045,.647,.034,s*.024,.646,.045];
+      mesh(p,[0,1,2,0,2,3],goldTrim);
+    }
+    // Discreet museum support, rather than a human head or trousers.
+    rings([[-.055,0,0,.145,.105],[-.045,0,0,.145,.105],[-.037,0,0,.13,.09]],dark,1,64);
+    rings([[-.037,0,0,.035,.035],[.055,0,0,.035,.035]],dark,1,40);
+    const bin=new Uint8Array(align4(byteLength));for(const c of chunks)bin.set(c.bytes,c.offset);
+    const g={asset:{version:"2.0",generator:"Atlas reference parade tunic"},scene:0,scenes:[{nodes:[0]}],
+      nodes:[{name:"Parade tunic",mesh:0}],meshes:[{primitives}],materials,accessors,bufferViews,buffers:[{byteLength:bin.length}]};
+    return {g,bin,url:jacketURL};
   }
   let jacketPromise;
   function getJacket() {
-    if(!jacketPromise) jacketPromise=load(jacketURL).then(correctJacketFront).catch(e=>{jacketPromise=null;throw e;});
+    if(!jacketPromise) jacketPromise=Promise.resolve().then(buildParadeJacket).catch(e=>{jacketPromise=null;throw e;});
     return jacketPromise;
   }
   function positionBounds(g) {
@@ -142,7 +223,7 @@
     for(const k of keys)a[k].push(...(b[k]||[]));
     const roots=b.scenes?.[b.scene??0]?.nodes;
     if(!roots?.length)throw Error("Missing award scene");
-    const node=a.nodes.push({name:"Selected award",children:roots.map(i=>i+offsets.nodes),scale:[scale,scale,scale],translation:[.142-(lo[0]+hi[0])*scale/2,placement.top-hi[1]*scale,.150-lo[2]*scale]})-1;
+    const node=a.nodes.push({name:"Selected award",children:roots.map(i=>i+offsets.nodes),scale:[scale,scale,scale],translation:[.142-(lo[0]+hi[0])*scale/2,placement.top-hi[1]*scale,.153-lo[2]*scale]})-1;
     a.scenes[a.scene??0].nodes.push(node);a.buffers=[{byteLength:bin.length}];
     a.asset={version:"2.0",generator:"Atlas museum jacket demo"};
     for(const k of keys)if(!a[k].length)delete a[k];
@@ -160,7 +241,7 @@
     const button=document.createElement("button");button.type="button";button.className="btn ghost";button.dataset.uniformMode="";button.setAttribute("aria-pressed","false");button.textContent="На кителе";
     const bar=modeButtons[0].parentElement;bar.style.flexWrap="wrap";bar.append(button);
     const panel=document.createElement("div");panel.hidden=true;panel.dataset.uniformPanel="";
-    panel.innerHTML='<model-viewer data-uniform-viewer alt="Объёмный демонстрационный китель с выбранной наградой" camera-controls touch-action="pan-y" camera-orbit="0deg 85deg 115%" camera-target="0m 0.32m 0m" field-of-view="30deg" shadow-intensity="1" interaction-prompt="none" style="width:100%;height:400px;max-height:62vh;background:radial-gradient(ellipse,#38332a,#171719);border-radius:14px"></model-viewer><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" class="btn ghost" data-uniform-reset>Сбросить вид</button><button type="button" class="btn ghost" data-uniform-closeup>Приблизить награду</button></div><span class="zoom-hint" data-uniform-status role="status" aria-live="polite">Загрузка кителя…</span><p class="zoom-hint">Условный музейный китель без знаков звания. Положение и масштаб одной награды ориентировочные; не руководство по ношению формы.</p>';
+    panel.innerHTML='<model-viewer data-uniform-viewer alt="Объёмный демонстрационный китель с выбранной наградой" camera-controls touch-action="pan-y" camera-orbit="0deg 85deg 115%" camera-target="0m 0.32m 0m" field-of-view="30deg" shadow-intensity="1" interaction-prompt="none" style="width:100%;height:400px;max-height:62vh;background:radial-gradient(ellipse,#38332a,#171719);border-radius:14px"></model-viewer><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" class="btn ghost" data-uniform-reset>Сбросить вид</button><button type="button" class="btn ghost" data-uniform-closeup>Приблизить награду</button></div><span class="zoom-hint" data-uniform-status role="status" aria-live="polite">Загрузка кителя…</span><p class="zoom-hint">Музейная реконструкция парадного кителя по фотографии, без обозначения звания. Положение и масштаб одной награды ориентировочные; не руководство по ношению формы.</p>';
     root.append(panel);
     const viewer=panel.querySelector("[data-uniform-viewer]"),status=panel.querySelector("[data-uniform-status]");
     let url=null,pending=false,disposed=false;
