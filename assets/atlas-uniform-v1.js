@@ -1,7 +1,49 @@
 /* Atlas: single-award 3D jacket demonstration. No additional rendering library. */
 (() => {
   "use strict";
+  // Soviet sides based on the 1980 rules; one award shown at a time.
   const config = Object.freeze({
+    "gold-star": {top:.555,height:.051,soviet:true,x:.118},
+    "hammer": {top:.555,height:.051,soviet:true,x:.118},
+    "lenin": {top:.478,height:.082,soviet:true,x:.118},
+    "october": {top:.478,height:.082,soviet:true,x:.118},
+    "labour-banner": {top:.478,height:.082,soviet:true,x:.118},
+    "glory": {top:.478,height:.082,soviet:true,x:.118},
+    "red-banner": {top:.478,height:.082,soviet:true,x:.118},
+    "honour": {top:.478,height:.082,soviet:true,x:.118},
+    "friendship": {top:.478,height:.082,soviet:true,x:.118},
+    "personal-courage": {top:.478,height:.082,soviet:true,x:.118},
+    "courage": {top:.478,height:.082,soviet:true,x:.118},
+    "merit": {top:.478,height:.082,soviet:true,x:.118},
+    "partisan": {top:.478,height:.082,soviet:true,x:.118},
+    "victory-medal": {top:.478,height:.082,soviet:true,x:.118},
+    "berlin": {top:.478,height:.082,soviet:true,x:.118},
+    "koenigsberg": {top:.478,height:.082,soviet:true,x:.118},
+    "japan": {top:.478,height:.082,soviet:true,x:.118},
+    "twenty": {top:.478,height:.082,soviet:true,x:.118},
+    "leningrad": {top:.478,height:.082,soviet:true,x:.118},
+    "stalingrad": {top:.478,height:.082,soviet:true,x:.118},
+    "sevastopol": {top:.478,height:.082,soviet:true,x:.118},
+    "odessa": {top:.478,height:.082,soviet:true,x:.118},
+    "kiev": {top:.478,height:.082,soviet:true,x:.118},
+    "labour-valor": {top:.478,height:.082,soviet:true,x:.118},
+    "labour-distinction": {top:.478,height:.082,soviet:true,x:.118},
+    "home-front": {top:.478,height:.082,soviet:true,x:.118},
+    "virgin": {top:.478,height:.082,soviet:true,x:.118},
+    "drowning": {top:.478,height:.082,soviet:true,x:.118},
+    "veteran": {top:.478,height:.082,soviet:true,x:.118},
+    "labour-glory": {top:.478,height:.082,soviet:true,x:.118},
+    "arctic": {top:.478,height:.082,soviet:true,x:.118},
+    "moscow": {top:.478,height:.082,soviet:true,x:.118},
+    "caucasus": {top:.478,height:.082,soviet:true,x:.118},
+    "border": {top:.478,height:.082,soviet:true,x:.118},
+    "patriotic": {top:.475,height:.052,soviet:true,x:-.118},
+    "red-star": {top:.475,height:.052,soviet:true,x:-.118},
+    "nevsky": {top:.475,height:.052,soviet:true,x:-.118},
+    "suvorov": {top:.475,height:.052,soviet:true,x:-.118},
+    "khmelnitsky": {top:.475,height:.052,soviet:true,x:-.118},
+    "kutuzov": {top:.475,height:.052,soviet:true,x:-.118},
+    "service": {top:.475,height:.052,soviet:true,x:-.118},
     "rf-hero": {top:.565,height:.057}, "rf-hero-labour": {top:.565,height:.062},
     "rf-suvorov-medal": {top:.505,height:.088}, "rf-otvaga": {top:.505,height:.088},
     "rf-pushkin": {top:.505,height:.088}, "rf-luka": {top:.505,height:.088},
@@ -31,17 +73,19 @@
   }
   // Parade tunic reconstruction from the supplied front, back and three-quarter photographs.
   // Stylized museum model: no inferred rank, branch insignia or exact tailoring certification.
-  function buildParadeJacket() {
+  function buildParadeJacket(soviet=false) {
     const materials=[],primitives=[],accessors=[],bufferViews=[],chunks=[];
     let byteLength=0;
     const mat=(name,color,metallicFactor=0,roughnessFactor=.88)=>{
       materials.push({name,doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[...color,1],metallicFactor,roughnessFactor}});
       return materials.length-1;
     };
-    const wool=mat("Blue green parade wool",[.025,.087,.111]);
-    const edge=mat("Wool seam",[.017,.057,.073]);
-    const flap=mat("Pocket and stand collar wool",[.029,.095,.12]);
-    const red=mat("Burgundy piping",[.26,.025,.039]);
+    const wool=mat(soviet?"Olive brown Soviet wool":"Blue green parade wool",soviet?[.105,.075,.045]:[.025,.087,.111]);
+    const edge=mat("Wool seam",soviet?[.068,.047,.029]:[.017,.057,.073]);
+    const flap=mat("Pocket and collar wool",soviet?[.114,.082,.050]:[.029,.095,.12]);
+    const red=mat("Piping",soviet?[.025,.25,.36]:[.26,.025,.039]);
+    const shirt=mat("White shirt",[.82,.82,.78]);
+    const tie=mat("Black tie",[.017,.019,.020]);
     const gold=mat("Gold buttons and shoulder boards",[.72,.47,.12],.55,.46);
     const goldTrim=mat("Gold braid",[.88,.65,.25],.4,.62);
     const dark=mat("Interior and display support",[.014,.018,.02]);
@@ -112,12 +156,18 @@
         [.592,s*.179,-.014,.032,.038],[.605,s*.163,-.015,.014,.021]];
       rings(arm,wool,.86,48);
       rings([[.015,s*.242,-.010,.042,.047],[.045,s*.241,-.011,.043,.048],[.095,s*.238,-.012,.044,.050]],flap,.86,48);
-      rings([[.092,s*.238,-.012,.0445,.0505],[.095,s*.238,-.012,.0445,.0505]],red,.86,48,false);
+      if(!soviet)rings([[.092,s*.238,-.012,.0445,.0505],[.095,s*.238,-.012,.0445,.0505]],red,.86,48,false);
+      else rings([[.005,s*.242,-.010,.041,.046],[.017,s*.242,-.010,.042,.047]],shirt,.86,48);
     }
-    // High stand collar, dark inner opening, red edge at the top.
+    // The Russian stand collar and the Soviet open-collar variant are distinct.
+    if(!soviet){
     rings([[.621,0,-.010,.066,.059],[.650,0,-.010,.061,.055],[.688,0,-.010,.057,.051]],flap,.85,64,false);
     rings([[.680,0,-.010,.054,.048],[.690,0,-.010,.057,.051]],red,.85,64,false);
     rings([[.637,0,-.010,.047,.041],[.686,0,-.010,.052,.045]],dark,.9,64);
+    }else{
+      rings([[.632,0,-.010,.065,.055],[.650,0,-.010,.060,.051],[.663,0,-.010,.052,.045]],shirt,.88,64,false);
+      rings([[.638,0,-.010,.042,.037],[.662,0,-.010,.047,.041]],dark,.9,64);
+    }
     // Closed front seam and narrow red piping. Use continuous geometry rather than a texture.
     function frontRibbon(x,y0,y1,width,depth,material){
       const pos=[],idx=[],steps=80;
@@ -127,7 +177,8 @@
         if(i){const a=(i-1)*2;idx.push(a,a+1,a+2,a+1,a+3,a+2);}
       }mesh(pos,idx,material);
     }
-    frontRibbon(-.009,-.014,.643,.0025,.0017,red);
+    if(!soviet)frontRibbon(-.009,-.014,.643,.0025,.0017,red);
+    else frontRibbon(-.012,-.014,.385,.0035,.0018,edge);
     // Six brass buttons with convex faces and a narrow rim.
     function button(x,y,z,r){
       const pos=[x,y,z+.006],idx=[],N=40;
@@ -138,7 +189,7 @@
         for(let k=0;k<2;k++){const a=1+k*N+i,b=1+k*N+j,c=a+N,d=b+N;idx.push(a,c,b,b,c,d);}}
       mesh(pos,idx,gold);
     }
-    for(const y of [.205,.285,.365,.445,.525,.605])button(.014,y,surface(y,.014)+.003,.0095);
+    for(const y of (soviet?[.175,.245,.315,.385]:[.205,.285,.365,.445,.525,.605]))button(.014,y,surface(y,.014)+.003,.0095);
     // Conform the complete pocket surface to the curved tunic, not just its corners.
     function fittedPatch(outline,zAt,material,segments=8){
       const center=outline.reduce((v,p)=>[v[0]+p[0]/outline.length,v[1]+p[1]/outline.length],[0,0]);
@@ -173,6 +224,27 @@
       fittedPatch(shape.map(([x,y])=>[x0+x*1.04,y0+y*1.05]),(x,y)=>surface(y,x)+.0018,edge);
       fittedPatch(outline,(x,y)=>surface(y,x)+.0045,flap);
     }
+    if(soviet){
+      // Open V of the shirt, tie and shaped lapels. Each patch follows the chest.
+      const z=(x,y)=>surface(y,x);
+      fittedPatch([[-.068,.638],[.068,.638],[.077,.566],[0,.382],[-.077,.566]],(x,y)=>z(x,y)+.0035,shirt,14);
+      fittedPatch([[-.021,.602],[0,.615],[.021,.602],[.010,.576],[-.010,.576]],(x,y)=>z(x,y)+.007,tie);
+      fittedPatch([[-.010,.579],[.010,.579],[.023,.475],[0,.410],[-.023,.475]],(x,y)=>z(x,y)+.0065,tie,12);
+      for(const s of [-1,1]){
+        fittedPatch([[s*.048,.637],[s*.078,.631],[s*.112,.551],[s*.096,.523],[s*.111,.504],[0,.379],[s*.039,.471],[s*.059,.559]],(x,y)=>z(x,y)+.009,edge,12);
+        fittedPatch([[s*.049,.635],[s*.075,.629],[s*.108,.551],[s*.091,.522],[s*.106,.504],[s*.002,.386],[s*.041,.475],[s*.061,.560]],(x,y)=>z(x,y)+.012,flap,12);
+        fittedPatch([[s*.070,.617],[s*.086,.608],[s*.106,.565],[s*.088,.553]],(x,y)=>z(x,y)+.016,red,8);
+        fittedPatch([[s*.080,.597],[s*.094,.594],[s*.089,.587]],(x,y)=>z(x,y)+.018,goldTrim,4);
+        fittedPatch([[s*.018,.632],[s*.049,.637],[s*.063,.593],[s*.021,.605]],(x,y)=>z(x,y)+.008,shirt,8);
+      }
+      // Rear center seam and short vent visible in the reference.
+      const pos=[],idx=[];
+      for(let i=0;i<=36;i++){
+        const y=-.013+i*.655/36;for(const x of [-.0012,.0012])pos.push(x,y,-surface(y,x)-.020-.0015);
+        if(i){const a=(i-1)*2;idx.push(a,a+2,a+1,a+1,a+2,a+3);}
+      }
+      mesh(pos,idx,edge);
+    }
     // Blank gold shoulder boards on the sloped shoulder surfaces (no rank stars).
     function board(s){
       const pts=[[s*.071,.641,-.029],[s*.160,.611,-.032],[s*.187,.586,-.020],[s*.187,.586,.020],[s*.160,.611,.032],[s*.071,.641,.026]];
@@ -180,12 +252,12 @@
       for(const h of [0,.007])for(const [x,y,z] of pts)pos.push(x,y+h,z);
       for(let i=1;i<N-1;i++)idx.push(N,N+i,N+i+1);
       for(let i=0;i<N;i++){const j=(i+1)%N;idx.push(i,j,N+i,j,N+j,N+i);}
-      mesh(pos,idx,gold);
+      mesh(pos,idx,soviet?flap:gold);
       // Narrow raised edging on the two long sides.
       for(const side of [0,1]){
         const a=pts[side?5:0],b=pts[side?4:1],p=[];
         for(const v of [a,b]){p.push(v[0],v[1]+.008,v[2]-.002,v[0],v[1]+.008,v[2]+.002);}
-        mesh(p,[0,1,2,1,3,2],goldTrim);
+        mesh(p,[0,1,2,1,3,2],soviet?red:goldTrim);
       }
     }
     board(-1);board(1);
@@ -195,7 +267,7 @@
       const w=.061-.004*t,depth=.055-.004*t;
       return -.010+depth*Math.pow(Math.max(0,1-Math.pow(Math.min(1,Math.abs(x)/w),2/.85)),.85/2);
     }
-    for(const s of [-1,1]){
+    if(!soviet)for(const s of [-1,1]){
       const outline=[[s*.017,.674],[s*.039,.678],[s*.043,.652],[s*.024,.649]];
       fittedPatch(outline,(x,y)=>collarFront(x,y)+.0028,goldTrim);
     }
@@ -205,12 +277,12 @@
     const bin=new Uint8Array(align4(byteLength));for(const c of chunks)bin.set(c.bytes,c.offset);
     const g={asset:{version:"2.0",generator:"Atlas reference parade tunic"},scene:0,scenes:[{nodes:[0]}],
       nodes:[{name:"Parade tunic",mesh:0}],meshes:[{primitives}],materials,accessors,bufferViews,buffers:[{byteLength:bin.length}]};
-    return {g,bin,url:jacketURL,surface};
+    return {g,bin,url:jacketURL,surface:(y,x)=>surface(y,x)+(soviet&&y>.38&&Math.abs(x)<.115?.014:0)};
   }
-  let jacketPromise;
-  function getJacket() {
-    if(!jacketPromise) jacketPromise=Promise.resolve().then(buildParadeJacket).catch(e=>{jacketPromise=null;throw e;});
-    return jacketPromise;
+  const jacketPromises=new Map();
+  function getJacket(soviet=false) {
+    if(!jacketPromises.has(soviet))jacketPromises.set(soviet,Promise.resolve().then(()=>buildParadeJacket(soviet)).catch(e=>{jacketPromises.delete(soviet);throw e;}));
+    return jacketPromises.get(soviet);
   }
   function positionBounds(g) {
     const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
@@ -261,7 +333,7 @@
     for(const k of keys)a[k].push(...(b[k]||[]));
     const roots=b.scenes?.[b.scene??0]?.nodes;
     if(!roots?.length)throw Error("Missing award scene");
-    const chestX=.108;
+    const chestX=placement.x??.108;
     // Place the model near the actual revised chest, not at the former fixed depth.
     const bottom=placement.top-(hi[1]-lo[1])*scale;
     let chestZ=-Infinity;
@@ -287,13 +359,14 @@
     const bar=modeButtons[0].parentElement;bar.style.flexWrap="wrap";bar.append(button);
     const panel=document.createElement("div");panel.hidden=true;panel.dataset.uniformPanel="";
     panel.innerHTML='<model-viewer data-uniform-viewer alt="Объёмный демонстрационный китель с выбранной наградой" camera-controls touch-action="pan-y" camera-orbit="0deg 85deg 115%" camera-target="0m 0.32m 0m" field-of-view="30deg" shadow-intensity="1" interaction-prompt="none" style="width:100%;height:400px;max-height:62vh;background:radial-gradient(ellipse,#38332a,#171719);border-radius:14px"></model-viewer><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" class="btn ghost" data-uniform-reset>Сбросить вид</button><button type="button" class="btn ghost" data-uniform-closeup>Приблизить награду</button></div><span class="zoom-hint" data-uniform-status role="status" aria-live="polite">Загрузка кителя…</span><p class="zoom-hint">Музейная реконструкция парадного кителя по фотографии, без обозначения звания. Положение и масштаб одной награды ориентировочные; не руководство по ношению формы.</p>';
+    if(placement.soviet)panel.innerHTML=panel.innerHTML.replace("Музейная реконструкция парадного кителя по фотографии, без обозначения звания.","Музейная реконструкция советского офицерского кителя по фотографиям, без обозначения звания. Сторона ношения по правилам СССР 1980 года; показ одного знака.");
     root.append(panel);
     const viewer=panel.querySelector("[data-uniform-viewer]"),status=panel.querySelector("[data-uniform-status]");
     let url=null,pending=false,disposed=false;
     const closeup=panel.querySelector("[data-uniform-closeup]"),reset=panel.querySelector("[data-uniform-reset]");
     closeup.disabled=true;reset.disabled=true;
     function setView(detail){
-      viewer.cameraTarget=detail?("0.108m "+(placement.top-placement.height/2)+"m 0.10m"):"0m 0.32m 0m";
+      viewer.cameraTarget=detail?((placement.x??.108)+"m "+(placement.top-placement.height/2)+"m 0.10m"):"0m 0.32m 0m";
       viewer.cameraOrbit=detail?"0deg 85deg 65%":"0deg 85deg 115%";
       viewer.fieldOfView=detail?"18deg":"30deg";viewer.jumpCameraToGoal?.();
     }
@@ -307,7 +380,7 @@
       if(url||pending)return;
       pending=true;status.textContent="Загрузка кителя и награды…";
       try{
-        const [j,a]=await Promise.all([getJacket(),load(new URL(root.dataset.modelSrc,document.baseURI).href)]);
+        const [j,a]=await Promise.all([getJacket(Boolean(placement.soviet)),load(new URL(root.dataset.modelSrc,document.baseURI).href)]);
         const blob=compose(j,a,placement);if(disposed||!root.isConnected)return;
         url=URL.createObjectURL(blob);viewer.setAttribute("src",url);
       }catch(e){if(!disposed)status.textContent="Не удалось загрузить китель. Нажмите «На кителе» для повтора.";console.warn("Atlas uniform",e);}

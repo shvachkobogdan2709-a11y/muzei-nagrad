@@ -7,7 +7,7 @@ permissions:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -28,7 +28,7 @@ jobs:
             await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
             await page.waitForFunction(()=>typeof openAward==='function' && window.AtlasUniform && customElements.get('model-viewer'),{},{timeout:20000});
             const ids=await page.evaluate(()=>AtlasUniform.supported);
-            if(ids.length!==15)throw Error('Incorrect supported count');
+            if(ids.length!==56)throw Error('Incorrect supported count');
             for(const id of ids){
               await page.evaluate(id=>openAward(id),id);
               const root=page.locator('[data-suv-demo]');
@@ -38,7 +38,7 @@ jobs:
               if(dimensions[0]<.5||dimensions[1]<.7||dimensions[2]<.15)throw Error('Unexpected dimensions: '+dimensions);
               await root.locator('[data-uniform-closeup]').click();
               await root.locator('[data-uniform-reset]').click();
-              if(id==='rf-hero'||id==='rf-otvaga'){
+              if(['rf-hero','rf-otvaga','gold-star','red-star','courage','patriotic'].includes(id)){
                 await page.waitForTimeout(500);
                 await root.locator('[data-uniform-viewer]').screenshot({path:'screenshots/'+id+'.png'});
               }
