@@ -29,23 +29,62 @@
     if(!response.ok) throw Error("Model HTTP "+response.status);
     return parse(await response.arrayBuffer(),response.url||url);
   }
-  // Keep the decorative shirt and tie just above the solid torso surface.
-  // The original geometry crossed the torso between its mesh rings.
+  // Museum service-jacket revision: tailored profile and readable garment details.
+  // Keep award source meshes unchanged; adjust only the demonstration garment.
   function correctJacketFront(model) {
     const {g,bin}=model;
-    const offsets={"Ivory shirt":.022,"Tie":.026};
+    const palette={
+      "Wool dark olive":[.044,.066,.037,1],
+      "Collar and lapels":[.055,.078,.043,1],
+      "Seams and pockets":[.033,.048,.027,1],
+      "Wool highlights":[.063,.087,.044,1],
+      "Antique brass":[.62,.42,.15,1],
+      "Ivory shirt":[.86,.85,.79,1],
+      "Tie":[.016,.027,.014,1],
+      "Mannequin":[.115,.098,.081,1]
+    };
+    for(const m of g.materials||[]){
+      if(palette[m.name])m.pbrMetallicRoughness.baseColorFactor=palette[m.name];
+      if(m.name==="Antique brass"){m.pbrMetallicRoughness.metallicFactor=.48;m.pbrMetallicRoughness.roughnessFactor=.48;}
+    }
     const view=new DataView(bin.buffer,bin.byteOffset,bin.byteLength);
     const moved=new Set();
+    const bump=(y,c,w)=>Math.exp(-Math.pow((y-c)/w,2));
+    const profile=[[.03,.115],[.1,.12],[.2,.122],[.3,.127],[.39,.135],[.47,.139],[.53,.13],[.58,.103],[.615,.074],[.645,.049]];
+    function front(y){
+      for(let i=1;i<profile.length;i++)if(y<=profile[i][0]){
+        const [y0,z0]=profile[i-1],[y1,z1]=profile[i];return z0+(z1-z0)*Math.max(0,(y-y0)/(y1-y0));
+      }return .049;
+    }
     for(const mesh of g.meshes||[])for(const p of mesh.primitives||[]){
-      const dz=offsets[g.materials?.[p.material]?.name];
-      const index=p.attributes.POSITION;
-      if(!dz||moved.has(index))continue;
+      const name=g.materials?.[p.material]?.name,index=p.attributes.POSITION;
+      if(moved.has(index))continue;
       const a=g.accessors[index],v=g.bufferViews[a.bufferView];
       if(a.componentType!==5126||a.type!=="VEC3"||a.sparse)throw Error("Unexpected jacket geometry");
       const stride=v.byteStride||12,base=(v.byteOffset||0)+(a.byteOffset||0);
-      for(let i=0;i<a.count;i++){const z=base+i*stride+8;view.setFloat32(z,view.getFloat32(z,true)+dz,true);}
-      if(a.min)a.min[2]+=dz;if(a.max)a.max[2]+=dz;
-      moved.add(index);
+      const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+      for(let i=0;i<a.count;i++){
+        const off=base+i*stride;
+        let x=view.getFloat32(off,true),y=view.getFloat32(off+4,true),z=view.getFloat32(off+8,true);
+        if(name==="Ivory shirt")z+=.022;
+        if(name==="Tie")z+=.027;
+        if(name==="Antique brass"&&Math.abs(x)<.012&&y>.09&&y<.43&&z>.07){
+          // Move each centre button forward as a unit, preserving its relief.
+          const center=[.10,.17,.245,.315,.385].reduce((a,b)=>Math.abs(b-y)<Math.abs(a-y)?b:a);
+          z+=Math.max(.011,front(center)-.106+.013);
+        }
+        if(name==="Wool highlights"&&z>.09)z+=.004;
+        if(name!=="Mannequin"&&name!=="Display stand"){
+          const side=Math.min(1,Math.max(0,(Math.abs(x)-.10)/.12));
+          // Broader structured shoulders, straighter sleeves, fitted waist.
+          const gain=1+.075*bump(y,.568,.072)*side-.065*bump(y,.29,.15)-.035*bump(y,.09,.13)*side;
+          x*=gain;
+          y+=.018*bump(y,.57,.055)*side;
+        }
+        const pt=[x,y,z];
+        for(let k=0;k<3;k++){view.setFloat32(off+k*4,pt[k],true);lo[k]=Math.min(lo[k],pt[k]);hi[k]=Math.max(hi[k],pt[k]);}
+      }
+      a.min=lo;a.max=hi;moved.add(index);
     }
     return model;
   }
