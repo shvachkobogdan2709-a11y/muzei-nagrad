@@ -548,6 +548,9 @@ dialog{border-radius:12px;background:#16161b}
 .g-head{background:linear-gradient(135deg,#a3222a,#4A0E12)}
 @media (max-width:440px){.brand-t small{font-size:11.5px}.brand-t b{font-size:17px}}
 @media (max-width:370px){.brand-t b{font-size:15.5px}.brand-t small{font-size:10.5px}}
+#halls .imperial-fitting{display:none}
+body[data-era="empire"] #halls .imperial-fitting{display:block;margin:16px 0}
+#halls .imperial-fitting .btn{max-width:100%;white-space:normal;text-align:center}
 </style>
 
 <style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
@@ -611,7 +614,6 @@ dialog{border-radius:12px;background:#16161b}
       <p class="hero-sub">История. Подвиг. Память.</p>
       <p>Музей школы № 6 посёлка Рефтинский — ордена и медали Российской империи, СССР и современной России, рассказы о героях и память о наших земляках — участниках СВО.</p>
       <div class="hero-actions">
-        <a class="btn ghost" href="imperial.html?v=1">Примерить ордена Российской империи</a>
         <a class="btn" href="#halls">Войти в залы <svg viewBox="0 0 24 24" width="16" height="16"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></a>
         <button class="btn link" id="randomBtn" type="button">Случайный экспонат</button>
       </div>
@@ -660,6 +662,9 @@ dialog{border-radius:12px;background:#16161b}
   <div id="halls">
 <div class="hall-intro"><span class="eyebrow">История · Награды · Люди</span><h1>Залы музея</h1><p>Тематические экспозиции, посвящённые государственным наградам разных исторических эпох.</p></div>
     <div class="eras" id="eras" role="tablist" aria-label="Эпохи"></div>
+    <div class="imperial-fitting">
+        <a class="btn ghost" href="imperial.html?v=1">Примерить ордена Российской империи</a>
+    </div>
     <h2 class="hall-subtitle">Разделы зала</h2>
 <div class="toolbar">
       <div class="chips" id="chips" role="group" aria-label="Фильтр по залам"></div>
