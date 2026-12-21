@@ -32,7 +32,9 @@ jobs:
               await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());
               await page.addInitScript(()=>localStorage.setItem('guide-voice','off'));
               await page.goto('http://127.0.0.1:8765/'+name+'.html',{waitUntil:'domcontentloaded'});
-              await page.locator('#guideBtn').click();
+              if(await page.locator('#heroGuide').isVisible()) await page.locator('#heroGuide').click();
+              else if(await page.locator('#navGuide').isVisible()) await page.locator('#navGuide').click();
+              else await page.locator('#guideBtn').click();
               await page.waitForFunction(()=>document.querySelector('.g-portrait img')?.naturalWidth>0);
               await page.waitForFunction(()=>document.querySelector('#guide')?.dataset.robotState==='idle');
               const rect=await page.locator('#guide').boundingBox();
