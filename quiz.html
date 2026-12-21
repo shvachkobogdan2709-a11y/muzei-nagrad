@@ -311,7 +311,7 @@ dd{margin:0}
 /* режимы Нейрогида */
 .g-modes{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);background:var(--panel)}
 .g-modes::-webkit-scrollbar{display:none}
-.g-mode{flex:none;font:500 12.5px var(--body);color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:6px 11px;cursor:pointer;white-space:nowrap}
+.g-mode-link,.g-mode{flex:none;font:500 12.5px var(--body);color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:999px;padding:6px 11px;cursor:pointer;white-space:nowrap}
 .g-mode[aria-pressed="true"]{background:var(--enamel);border-color:#c4454b;color:#fff}
 .g-sec{margin:8px 0 0}
 .g-sec b.k{display:block;font:600 11px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
@@ -321,6 +321,10 @@ dd{margin:0}
 .g-ref tr+tr th,.g-ref tr+tr td{border-top:1px solid var(--line)}
 .g-src{margin:10px 0 0;padding-top:8px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted)}
 .g-src::before{content:"✓ ";color:var(--gold)}
+.g-exhibit{display:block;width:100%;height:124px;object-fit:contain;background:#faf9f6;border-radius:9px;margin:10px 0}
+#gReturn[hidden]{display:none}
+#gReturn{margin:10px 0 0 12px;min-height:38px}
+#gRoutes{color:var(--gold);border-color:var(--gold-dim);font-weight:700}
 .g-nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .g-nav button{font:600 13px var(--body);border-radius:8px;padding:7px 12px;cursor:pointer;border:1px solid var(--gold-dim);background:transparent;color:var(--gold)}
 .g-nav button.pri{background:var(--gold);border-color:var(--gold);color:#22140a}
@@ -745,6 +749,7 @@ body[data-era="empire"] #halls .imperial-fitting{display:block;margin:16px 0}
     <button class="g-x" id="gClose" type="button" aria-label="Закрыть Нейрогида">×</button>
   </header>
   <div class="g-modes" id="gModes" role="group" aria-label="Режим экскурсии">
+    <button type="button" id="gRoutes" class="g-mode-link">Маршруты</button>
     <button type="button" class="g-mode" data-mode="short">Короткая экскурсия</button>
     <button type="button" class="g-mode" data-mode="full">Подробная экскурсия</button>
     <button type="button" class="g-mode" data-mode="kid">Объясни школьнику</button>
@@ -762,7 +767,7 @@ body[data-era="empire"] #halls .imperial-fitting{display:block;margin:16px 0}
 
 <dialog id="dlg" aria-labelledby="dTitle">
   <button class="x" id="dClose" type="button" aria-label="Закрыть">×</button>
-  <div id="dContent"></div>
+  <button type="button" class="btn ghost" id="gReturn" hidden>← К нейрогиду</button><div id="dContent"></div>
 </dialog>
 
 <dialog id="qrDlg" class="qr-dlg" aria-labelledby="qrTitle">
@@ -3856,8 +3861,19 @@ function finishBot(d,auto){
 window.museumStopSpeak=()=>{ if(TTS) TTS.cancel(); if(playing){ playing.classList.remove("playing"); playing=null; } };
 function ask(text){
   if(!text.trim()) return;
+  const cmd=norm(text);
+  if(/^(маршруты|выбрать маршрут|начать экскурсию|покажи маршруты)$/.test(cmd)){showMenu();return;}
+  if(activeTheme&&/^(дальше|далее|назад|продолжить экскурсию)$/.test(cmd)){
+    const pos=themePos+(cmd==="назад"?-1:cmd==="продолжить экскурсию"?0:1);
+    if(pos>=0&&pos<activeTheme.items.length) thematicStep(pos);
+    else finishBot(add(pos<0?"Это первая остановка.":"Это последняя остановка. "+routeButton(activeTheme.items.length,"Завершить"),"bot"),false);
+    return;
+  }
   stopSpeak(); add(esc(text),"me"); const t=add('<span class="g-typing"><i></i><i></i><i></i></span>',"bot");
-  setTimeout(()=>{ t.innerHTML=reply(text); finishBot(t,true); },380);
+  setTimeout(()=>{ const answer=reply(text); t.innerHTML=answer;
+    if(guideTopic&&answer.includes('data-open="'+guideTopic.id+'"')&&!answer.includes('data-guide-view')) t.insertAdjacentHTML("beforeend",exhibitViews(guideTopic));
+    if(activeTheme)t.insertAdjacentHTML("beforeend",'<div class="g-nav">'+routeButton(themePos,"Вернуться к остановке")+(themePos+1<activeTheme.items.length?routeButton(themePos+1,"Далее →",true):"")+'</div>');
+    finishBot(t,true); },380);
 }
 /* ---- голос: вопрос через микрофон (Chrome, Edge, Safari, Android) ---- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition, mic=document.getElementById("gMic");
@@ -3918,14 +3934,15 @@ function setMode(m,announce=true){
   finishBot(d,false);
 }
 function step(id){
+  activeTheme=null;
   const a=byId[id]; if(!a) return;
   stopSpeak(); markSeen(id); setTopic(a);
   const R=routeOrder(), pos=R.findIndex(x=>x.id===id)+1, nx=nextUnseen(id), hall=HALLS.find(h=>h.id===a.hall);
   let html=`<span class="g-step-h">${MODES[MODE==="ask"?"short":MODE]} · экспонат ${pos} из ${R.length} · ${esc(hall.name)}</span>`+modeText(a,MODE==="ask"?"short":MODE);
   if(a.audio&&(MODE==="short"||MODE==="ask")) html+=`<button type="button" class="g-rec" data-audio="${a.audio}" data-auto><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Рассказ экскурсовода</button>`;
   else if(a.audio) html+=`<button type="button" class="g-rec" data-audio="${a.audio}"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Рассказ экскурсовода</button>`;
-  html+=srcLine(a);
-  html+=`<div class="g-nav">${nx?`<button type="button" class="pri" data-step="${nx.id}">Дальше: ${esc(nx.name)} →</button>`:""}<button type="button" data-open="${a.id}">Открыть карточку</button></div>`;
+  html+=stopPanel(a,"")+srcLine(a);
+  html+=`<div class="g-nav">${nx?`<button type="button" class="pri" data-step="${nx.id}">Дальше: ${esc(nx.name)} →</button>`:""}<button type="button" data-routes>Маршруты</button></div>`;
   if(!nx) html+=`<p class="g-note">Это был последний неосмотренный экспонат — вы прошли весь музей! Проверьте себя в викторине.</p>`;
   const d=add(html,"bot"); finishBot(d,true);
 }
@@ -3936,7 +3953,7 @@ let started=false;
 function open(){
   G.panel.hidden=false; G.btn.setAttribute("aria-expanded","true"); G.btn.classList.add("on");
   if(!started){ started=true;
-    add(`<img class="g-hero" src="neurogid-full.jpg" alt="Нейрогид — робот-экскурсовод в пилотке">Здравствуйте! Я Нейрогид. Выберите режим вверху: короткая или подробная экскурсия, рассказ для школьника, историческая справка — или просто задайте вопрос. Я рассказываю только то, что есть в материалах экспозиции.`+
+    add(`<img class="g-hero" src="neurogid-full.jpg" alt="Нейрогид — робот-экскурсовод в пилотке">Здравствуйте! Я Нейрогид. Нажмите «Маршруты», чтобы рассмотреть награды в 3D и на форме. Или выберите режим вверху: короткая или подробная экскурсия, рассказ для школьника, историческая справка — или просто задайте вопрос. Я рассказываю только то, что есть в материалах экспозиции.`+
       (MODE==="ask"?`<div class="g-sugg">${SUGGEST.map(s=>`<button type="button" class="g-s">${esc(s)}</button>`).join("")}</div>`:tourOffer()),"bot");
     finishBot(G.log.lastElementChild,false); }
   setTimeout(()=>G.input.focus(),50);
@@ -3963,23 +3980,86 @@ const thematicTours=[
  {id:"civil",title:"Не только воинская слава",desc:"Трудовые, семейные и гражданские награды.",filter:a=>["state","labour","rf-medals"].includes(a.hall)||/мать.героин|герой труда/i.test(a.name)}
 ].map(t=>({...t,items:AWARDS.filter(t.filter).sort((a,b)=>a.year-b.year)}));
 let activeTheme=null,themePos=0;
+const showcase=[
+ ["lenin","Найдите профиль Ленина и обрамляющие его колосья. Поверните знак, чтобы рассмотреть рельеф."],
+ ["red-star","Что изображено в центре звезды? Увеличьте модель, затем посмотрите, на какой стороне кителя расположен орден."],
+ ["gold-star","Запомните цвет ленты. На следующей остановке сравним две «Золотые Звезды»."],
+ ["rf-hero","Сравните ленту с предыдущей. Вместо одноцветной красной ленты здесь три цвета российского флага."],
+ ["rf-courage","Рассмотрите форму креста и найдите герб в центре. Переключитесь на китель, чтобы увидеть размер знака на форме."],
+ ["rf-suvorov-medal","Рассмотрите профиль Суворова. Чем форма этой награды отличается от ордена Мужества на предыдущей остановке?"]
+];
+thematicTours.unshift({id:"models",title:"От ордена Ленина до медали Суворова",items:showcase.map(([id])=>byId[id]).filter(a=>a&&Object.hasOwn(awardModelSources,a.id))});
+function tourMenu(){
+ const resume=activeTheme?'<button type="button" class="pri" data-route="'+activeTheme.id+'" data-pos="'+themePos+'">Продолжить · '+esc(activeTheme.title)+' ('+(themePos+1)+'/'+activeTheme.items.length+')</button>':"";
+ return '<b>Выберите маршрут</b><p class="g-note">На каждой остановке можно задать вопрос или рассмотреть награду. Начните с короткой экскурсии по 3D-моделям.</p><div class="g-nav">'+resume+thematicTours.filter(t=>t.items.length).map(t=>'<button type="button" '+(t.id==="models"?'class="pri" ':'')+'data-route="'+t.id+'" data-pos="0">'+(t.id==="models"?"3D · ":"")+esc(t.title)+' · '+t.items.length+'</button>').join("")+'</div>';
+}
+function exhibitViews(a){
+ const model=Object.hasOwn(awardModelSources,a.id);
+ const uniform=model&&window.AtlasUniform?.supported.includes(a.id);
+ const button=(view,title)=>'<button type="button" data-guide-view="'+view+'" data-exhibit="'+esc(a.id)+'">'+title+'</button>';
+ return '<div class="g-nav">'+(model?button("3d","Вращать в 3D"):"")+(uniform?button("uniform","На кителе"):"")+button("card","Открыть карточку")+(eraOf(a)==="empire"?'<a class="g-link" href="imperial.html?v=1" target="_blank" rel="noopener">Примерка мундира ↗</a>':"")+'</div>';
+}
+function stopPanel(a,note){
+ return (a.photo?'<img class="g-exhibit" loading="lazy" src="'+esc(a.photo)+'" alt="'+esc(a.name)+'">':"")+(note?'<p class="g-note">'+esc(note)+'</p>':"")+exhibitViews(a);
+}
+function routeButton(pos,label,primary=false){
+ return '<button type="button" data-route="'+activeTheme.id+'" data-pos="'+pos+'"'+(primary?' class="pri"':'')+'>'+label+'</button>';
+}
+let returnToGuide=null;
+const returnBtn=document.getElementById("gReturn");
+returnBtn.addEventListener("click",closeDlg);
+dlg.addEventListener("close",()=>{
+ returnBtn.hidden=true;
+ if(returnToGuide){
+   const trigger=returnToGuide; returnToGuide=null;
+   if(!G.panel.hidden) trigger.focus({preventScroll:true});
+ }
+});
+function viewFromGuide(button){
+ const id=button.dataset.exhibit;
+ if(!byId[id]) return;
+ stopSpeak();
+ if(rec) rec.abort();
+ returnToGuide=button; returnBtn.hidden=false;
+ openAward(id);
+ const selector={uniform:"[data-uniform-mode]","3d":'[data-suv-mode="3d"]'}[button.dataset.guideView];
+ if(selector) dContent.querySelector(selector)?.click();
+ returnBtn.focus({preventScroll:true});
+}
+function showMenu(){
+ stopSpeak();
+ finishBot(add(tourMenu(),"bot"),false);
+}
+document.getElementById("gRoutes").addEventListener("click",showMenu);
 function thematicStep(pos){
  if(!activeTheme)return;
  const items=activeTheme.items;
- if(pos<0||pos>=items.length)return;
+ if(!Number.isInteger(pos)||pos<0||pos>=items.length)return;
  themePos=pos; const a=items[pos]; stopSpeak(); setTopic(a); markSeen(a.id);
  const mode=MODE==="ask"?"short":MODE;
  let html='<span class="g-step-h">'+esc(activeTheme.title)+' · '+(pos+1)+' из '+items.length+'</span>'+modeText(a,mode);
  if(a.audio)html+='<button type="button" class="g-rec" data-audio="'+esc(a.audio)+'"'+(mode==="short"?' data-auto':'')+'>Рассказ экскурсовода</button>';
- html+=srcLine(a)+'<div class="g-nav">'+(pos>0?'<button type="button" data-theme-pos="'+(pos-1)+'">Назад</button>':'')+'<button type="button" data-open="'+esc(a.id)+'">Открыть карточку</button>'+(pos+1<items.length?'<button type="button" class="pri" data-theme-pos="'+(pos+1)+'">Далее →</button>':'<button type="button" data-theme-end>Завершить экскурсию</button>')+'</div>';
- finishBot(add(html,"bot"),true);
+ const note=activeTheme.id==="models"?showcase.find(([id])=>id===a.id)[1]:"";
+ html+=stopPanel(a,note)+srcLine(a)+'<div class="g-nav">'+(pos?routeButton(pos-1,"← Назад"):"")+(pos+1<items.length?routeButton(pos+1,"Далее →",true):routeButton(items.length,"Завершить",true))+'<button type="button" data-routes>Маршруты</button></div>';
+ const message=add(html,"bot"); finishBot(message,true);
+ G.log.scrollTop-=Math.max(0,message.offsetHeight-G.log.clientHeight+28);
 }
-
 G.log.addEventListener("click",e=>{
- const b=e.target.closest("[data-theme-pos]");if(b){thematicStep(Number(b.dataset.themePos));return;}
- if(e.target.closest("[data-theme-end]")&&activeTheme){stopSpeak();finishBot(add('Экскурсия «'+esc(activeTheme.title)+'» завершена. <a href="#sources">Источники и документы</a>. <a href="#quiz" class="g-link" data-close>Перейти к общей викторине</a>.',"bot"),false);activeTheme=null;}
+ const view=e.target.closest("[data-guide-view]");
+ if(view){viewFromGuide(view);return;}
+ if(e.target.closest("[data-routes]")){showMenu();return;}
+ const button=e.target.closest("[data-route]");
+ if(!button)return;
+ const route=thematicTours.find(t=>t.id===button.dataset.route);
+ if(!route)return;
+ const pos=Number(button.dataset.pos);
+ if(pos===route.items.length){
+   stopSpeak(); activeTheme=null;
+   finishBot(add("Экскурсия «"+esc(route.title)+"» завершена. "+'<a href="quiz.html" class="g-link">Проверить себя</a><div class="g-nav"><button type="button" data-routes>Выбрать другой маршрут</button></div>',"bot"),false);
+   return;
+ }
+ activeTheme=route; thematicStep(pos);
 });
-
 window.museumGuideReply=reply;
 })();
 
