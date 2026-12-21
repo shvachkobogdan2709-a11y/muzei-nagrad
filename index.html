@@ -580,7 +580,7 @@ body[data-era="empire"] #halls .imperial-fitting{display:block;margin:16px 0}
 <style>main > .mp-hidden{display:none!important}</style>
 <link rel="stylesheet" href="hall-design.css">
 <script defer src="assets/atlas-uniform-v1.js?v=imperial1"></script>
-<link rel="stylesheet" href="assets/neuroguide-v2.css?v=1">
+<link rel="stylesheet" href="assets/neuroguide-v2.css?v=2">
 </head>
 <body>
 <header class="top">
@@ -3883,6 +3883,21 @@ function speechText(el){
     .replace(/≈\s*/g,"около ").replace(/№\s*/g,"номер ").replace(/(^|\s)ст\./g,"$1степени").replace(/[«»"]/g,"").replace(/(\d)\s*млн\.?/g,"$1 миллионов").replace(/(\d)\s*тыс\.?/g,"$1 тысяч").replace(/вкл\./g,"включая").replace(/\s+—\s+/g,", ").replace(/\s+([,.:])/g,"$1").replace(/\.{2,}/g,".").replace(/:(\S)/g,": $1").replace(/\s+/g," ").trim();
 }
 let neuralModule=null, neuralAudio=null, neuralUrl=null, speechRun=0, neuralQueue=Promise.resolve();
+let voiceWarmup=null;
+function loadNeural(){
+  return neuralModule=neuralModule||import("https://esm.sh/@mintplex-labs/piper-tts-web?bundle").catch(e=>{neuralModule=null;throw e;});
+}
+window.museumGuideWarmVoice=function(){
+  if(!voiceOn||navigator.connection?.saveData||voiceWarmup)return;
+  voiceWarmup=loadNeural().then(async tts=>{
+    if(typeof tts.download!=="function")return;
+    if(typeof tts.stored==="function"){
+      const models=await tts.stored();
+      if(models.includes("ru_RU-dmitri-medium"))return;
+    }
+    await tts.download("ru_RU-dmitri-medium");
+  }).catch(()=>{voiceWarmup=null;});
+};
 function clearNeural(){ngVoice("speech","idle");speechRun++;if(neuralAudio){neuralAudio.pause();neuralAudio=null;}if(neuralUrl){URL.revokeObjectURL(neuralUrl);neuralUrl=null;}}
 function stopSpeak(){clearNeural();if(TTS)TTS.cancel();window.museumStopRec?.();if(playing){playing.classList.remove("playing");playing=null;}}
 async function speak(msg){
@@ -3894,8 +3909,8 @@ async function speak(msg){
   const done=()=>{if(run!==speechRun)return;if(playing===btn&&btn){btn.classList.remove("playing");playing=null;}clearNeural();};
   try{
     if(btn)btn.title="Загрузка нейросетевого голоса Дмитрия";
-    neuralModule=neuralModule||import("https://esm.sh/@mintplex-labs/piper-tts-web?bundle").catch(e=>{neuralModule=null;throw e;});
-    const tts=await neuralModule;
+    const tts=await loadNeural();
+    if(voiceWarmup)await voiceWarmup;
     if(run!==speechRun)return;
     const job=neuralQueue.then(()=>run===speechRun?tts.predict({text,voiceId:"ru_RU-dmitri-medium"},p=>{if(btn&&run===speechRun&&p.total>0)btn.title="Загрузка голоса: "+Math.round(p.loaded/p.total*100)+"%";}):null);
     neuralQueue=job.catch(()=>{});
@@ -4219,6 +4234,6 @@ renderGrads(); document.body.dataset.era=era; renderEras(); renderChips(); rende
 </script>
 
 <script defer src="assets/guide-light.js?v=1"></script>
-<script defer src="assets/neuroguide-v2.js?v=1"></script>
+<script defer src="assets/neuroguide-v2.js?v=2"></script>
 </body>
 </html>

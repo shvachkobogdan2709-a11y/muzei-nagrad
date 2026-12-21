@@ -16,8 +16,10 @@
 #guide .g-hero{display:none}
 #guide .g-portrait-stage{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid #d6c5a4;background:linear-gradient(115deg,#f0e3ca,#fffaf0);flex:none;min-width:0}
 #guide .g-portrait{position:relative;overflow:hidden;width:52%;max-width:210px;aspect-ratio:3/2;border-radius:11px;border:1px solid #cdb98e;background:#e4d2b6;flex:none}
-#guide .g-portrait-art{position:absolute;inset:0;transform-origin:54% 70%;animation:ng-breathe 5s ease-in-out infinite}
+#guide .g-portrait-art{position:absolute;inset:0;transform:none}
 #guide .g-portrait-art img{display:block;width:100%;height:100%;object-fit:contain}
+#guide .g-hand-motion{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;display:block}
+#guide .g-hand-motion[hidden]{display:none}
 #guide .g-eye{position:absolute;display:block;width:4.1%;height:4.8%;border-radius:45%;background:#061016;opacity:0;box-shadow:0 0 3px 2px #061016;animation:ng-blink 6.2s ease-in-out infinite}
 #guide .g-eye.left{left:43.8%;top:28.0%;transform:rotate(-21deg)}
 #guide .g-eye.right{left:51.0%;top:24.4%;width:4.7%;transform:rotate(-13deg)}
@@ -27,17 +29,12 @@
 #guide .g-portrait-info p{font:12px/1.4 var(--body);margin:5px 0;color:#586a60}
 #guide .g-wave{height:22px;display:flex;gap:3px;align-items:center}
 #guide .g-wave i{height:4px;width:3px;background:#598478;border-radius:3px;transform-origin:center}
-#guide[data-robot-state="greet"] .g-portrait-art{animation:ng-greet 1.6s ease-in-out both}
-#guide[data-robot-state="speaking"] .g-portrait-art{animation:ng-speak 2.2s ease-in-out infinite}
 #guide[data-robot-state="speaking"] .g-portrait-glow,#guide[data-robot-state="listening"] .g-portrait-glow{animation:ng-glow 1.8s ease-in-out infinite}
 #guide[data-robot-state="speaking"] .g-wave i,#guide[data-robot-state="listening"] .g-wave i{height:17px;animation:ng-wave .65s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-95ms)}
 #guide[data-robot-state="thinking"] .g-wave i{height:9px;animation:ng-wave 1s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-135ms)}
 #guide .g-msg{animation:ng-message .2s ease-out both}
 #guide button:focus-visible,#guide input:focus-visible,#guideBtn:focus-visible{outline:3px solid #b48e4b;outline-offset:2px}
-@keyframes ng-breathe{0%,100%{transform:scale(1.018)}50%{transform:scale(1.035) translateY(-.5%)}}
 @keyframes ng-blink{0%,43%,47%,100%{opacity:0}44%,46%{opacity:1}}
-@keyframes ng-greet{0%,100%{transform:scale(1.025)}30%{transform:scale(1.07) rotate(-1.6deg)}65%{transform:scale(1.05) rotate(1deg)}}
-@keyframes ng-speak{0%,100%{transform:scale(1.025) rotate(-.35deg)}45%{transform:scale(1.045) rotate(.55deg)}}
 @keyframes ng-glow{0%,100%{opacity:.2}50%{opacity:.85}}
 @keyframes ng-wave{0%{transform:scaleY(.22)}100%{transform:scaleY(1)}}
 @keyframes ng-message{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
