@@ -324,6 +324,10 @@ dd{margin:0}
 .g-exhibit{display:block;width:100%;height:124px;object-fit:contain;background:#faf9f6;border-radius:9px;margin:10px 0}
 #gReturn[hidden]{display:none}
 #gReturn{margin:10px 0 0 12px;min-height:38px}
+#gAIInfo{padding:10px 14px;max-height:34%;overflow:auto;background:var(--panel-2);border-bottom:1px solid var(--line);font-size:13px;line-height:1.4}
+#gAIStatus{display:block;color:var(--gold);margin:5px 0}
+#gLocalAI,#gAIStart{border-color:var(--gold-dim);color:var(--gold)}
+#gLocalAI[hidden],#gAIInfo[hidden]{display:none}
 #gRoutes{color:var(--gold);border-color:var(--gold-dim);font-weight:700}
 .g-nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .g-nav button{font:600 13px var(--body);border-radius:8px;padding:7px 12px;cursor:pointer;border:1px solid var(--gold-dim);background:transparent;color:var(--gold)}
@@ -762,11 +766,16 @@ body[data-era="empire"] #halls .imperial-fitting{display:block;margin:16px 0}
   </header>
   <div class="g-modes" id="gModes" role="group" aria-label="Режим экскурсии">
     <button type="button" id="gRoutes" class="g-mode-link">Маршруты</button>
+    <button id="gLocalAI" type="button" class="g-mode-link" aria-controls="gAIInfo" hidden>ИИ-поиск</button>
     <button type="button" class="g-mode" data-mode="short">Короткая экскурсия</button>
     <button type="button" class="g-mode" data-mode="full">Подробная экскурсия</button>
     <button type="button" class="g-mode" data-mode="kid">Объясни школьнику</button>
     <button type="button" class="g-mode" data-mode="ref">Историческая справка</button>
     <button type="button" class="g-mode" data-mode="ask">Задай вопрос</button>
+  </div>
+  <div id="gAIInfo" hidden><b>Поиск по смыслу</b> находит фрагменты музейных карточек. Спросите, например, «Какой наградой первой отметили газету?»<br>Multilingual E5 работает на устройстве. Загрузка с Hugging Face и jsDelivr — около 160 МБ, лучше по Wi-Fi. Браузер может запросить файлы повторно.
+    <span id="gAIStatus" role="status"></span>
+    <button type="button" class="g-mode-link" id="gAIStart">Загрузить ИИ</button>
   </div>
   <div class="g-log" id="gLog" aria-live="polite"></div>
   <form class="g-form" id="gForm" autocomplete="off">
@@ -3901,9 +3910,33 @@ function finishBot(d,auto){
   if(auto&&voiceOn){ const r=d.querySelector(".g-rec[data-auto]"); if(r) r.click(); else speak(d); }
 }
 window.museumStopSpeak=()=>{ clearNeural(); if(TTS) TTS.cancel(); if(playing){ playing.classList.remove("playing"); playing=null; } };
+// Keep direct answers and comparisons. Use E5 for descriptive questions.
+function semanticAnswer(q,scores){
+ const kind=detectKind(q),era=detectEra(q);
+ const terms=[...new Set(stems(q.replace(/ружь[а-я]*/g,"винтовка").replace(/солдат[а-я]*/g,"красноармеец").replace(/справа/g,"правой стороне")))].filter(s=>s.length>=4);
+ const field=/из чего|материал|металл/.test(q)?"material":/выгляд|изображ|нарисован/.test(q)?"look":/за что|кому вруч/.test(q)?"statute":null;
+ const ranked=[];
+ for(const {id,key,score} of scores){
+   const a=byId[id];
+   if(!a||!a[key]||!inEra(a,era)||score<.79)continue;
+   if(kind==="order"&&/^медаль/i.test(a.name)||kind==="medal"&&/^орден/i.test(a.name))continue;
+   const body=stems(a[key]);
+   const hits=terms.filter(t=>body.some(x=>same(x,t))).length;
+   const weight=score+Math.min(hits,3)*.021+(field===key ? .018 : 0);
+   if(score>=.835||hits&&score>=.81)ranked.push({a,key,weight});
+ }
+ ranked.sort((x,y)=>y.weight-x.weight);
+ const best=ranked[0];
+ if(!best||best.weight<.841)return null;
+ const {a,key}=best;
+ setTopic(a);
+ const other=ranked.find(r=>r.a!==a&&r.weight>=best.weight-.009);
+ return '<span class="g-step-h">ИИ-поиск · фрагмент карточки</span><b>'+esc(a.name)+'</b> · '+esc(ERA_NAME[eraOf(a)])+'<p>'+esc(a[key])+'</p>'+chips([a])+srcLine(a)+(other?'<p class="g-note">Похожий экспонат</p>'+chips([other.a]):"");
+}
+let guideTurn=0;
 function ask(text){
   if(!text.trim()) return;
-  const cmd=norm(text);
+  const cmd=norm(text), turn=++guideTurn;
   if(/^(маршруты|выбрать маршрут|начать экскурсию|покажи маршруты)$/.test(cmd)){showMenu();return;}
   if(activeTheme&&/^(дальше|далее|назад|продолжить экскурсию)$/.test(cmd)){
     const pos=themePos+(cmd==="назад"?-1:cmd==="продолжить экскурсию"?0:1);
@@ -3912,10 +3945,26 @@ function ask(text){
     return;
   }
   stopSpeak(); add(esc(text),"me"); const t=add('<span class="g-typing"><i></i><i></i><i></i></span>',"bot");
-  setTimeout(()=>{ const answer=reply(text); t.innerHTML=answer;
+  setTimeout(async()=>{
+    const previous=guideTopic, pair=guidePair;
+    let answer=reply(text);
+    const generic=/^(Вот что я нашёл|Об этом в материалах|Такой награды)/.test(answer);
+    const descriptive=/^(?:а )?(?:на как|вспомни|подскажи|помню|ищу|покажи награду|как(?:ой|ая|им|ую|ие)|у как|что за|найди|помоги найти|на чем|каков|чем наград)/.test(cmd);
+    const search=(generic||descriptive&&!/самая|самый|самое|первый орден|первая медаль|у него|у нее|у них|материал|разница|отлича|раньше|старше|позже|дата|лента|степени|кител|первыми|всего|маршрут|модел|в музее|сравн|викторин/.test(cmd))&&window.museumSemanticSearch?.(cmd);
+    if(search){
+      t.textContent="Ищу по смыслу в карточках…";
+      const topic=guideTopic, comparison=guidePair;
+      const scores=await search;
+      if(scores&&turn===guideTurn&&topic===guideTopic&&comparison===guidePair){
+        const found=semanticAnswer(cmd,scores);
+        if(found)answer=found;
+        else if(generic||descriptive&&!detectKind(cmd)&&!/(наград|знак|орден|медал|кавалер|крест|степен|лент)/.test(cmd)){guideTopic=previous;guidePair=pair;answer="Точного совпадения не нашёл. Уточните эпоху, название или деталь награды.";}
+      }
+    }
+    t.innerHTML=answer;
     if(guideTopic&&answer.includes('data-open="'+guideTopic.id+'"')&&!answer.includes('data-guide-view')) t.insertAdjacentHTML("beforeend",exhibitViews(guideTopic));
     if(activeTheme)t.insertAdjacentHTML("beforeend",'<div class="g-nav">'+routeButton(themePos,"Вернуться к остановке")+(themePos+1<activeTheme.items.length?routeButton(themePos+1,"Далее →",true):"")+'</div>');
-    finishBot(t,true); },380);
+    finishBot(t,turn===guideTurn&&!G.panel.hidden); },380);
 }
 /* ---- голос: вопрос через микрофон (Chrome, Edge, Safari, Android) ---- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition, mic=document.getElementById("gMic");
@@ -4194,5 +4243,6 @@ renderGrads(); document.body.dataset.era=era; renderEras(); renderChips(); rende
 })();
 </script>
 
+<script defer src="assets/guide-local.js?v=1"></script>
 </body>
 </html>
