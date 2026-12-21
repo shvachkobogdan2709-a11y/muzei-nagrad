@@ -10,7 +10,7 @@
   const status=stage.querySelector(".g-robot-status");
   const voices={speech:"idle",recorded:"idle"};
   let greeting=false,greetTimer=null,hasOpened=false;
-  // A local, feathered image deformation animates the free wrist independently.
+  // A separately masked palm and fingers animate around the stationary wrist.
   // The original photograph and eye overlays remain exactly stationary elsewhere.
   const portrait=stage.querySelector(".g-portrait-art img");
   const hand=stage.querySelector(".g-hand-motion");
@@ -31,36 +31,42 @@
         const ctx=hand.getContext("2d",{willReadFrequently:true});
         ctx.drawImage(portrait,0,0,w,h);
         const original=ctx.getImageData(0,0,w,h).data;
-        // Region: only the outstretched hand and the wrist, on the viewer's right.
-        const x0=322,y0=150,rw=128,rh=118;
-        const patch=ctx.createImageData(rw,rh),out=patch.data;
-        const offsets=new Float32Array(rw*rh);
-        const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-        const smooth=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
-        for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){
-          const px=x+x0,py=y+y0;
-          const d=Math.hypot((px-394)/67,(py-210)/68);
-          offsets[y*rw+x]=smooth((1-d)/.42)*smooth((px-344)/29)*smooth((259-py)/32)*smooth(x/12)*smooth((rw-1-x)/12)*smooth(y/12)*smooth((rh-1-y)/12);
+        // Isolate only the palm and fingers; the museum and forearm stay still.
+        // Coordinates traced on the original 1536 x 1024 portrait.
+        const layer=document.createElement("canvas"),back=document.createElement("canvas");
+        layer.width=back.width=w;layer.height=back.height=h;
+        const lc=layer.getContext("2d"),bc=back.getContext("2d");
+        const outline=new Path2D("M1119 707 Q1134 690 1160 677 L1205 654 L1221 634 L1246 604 Q1274 581 1288 595 Q1302 606 1278 631 L1244 670 L1249 680 Q1273 658 1285 660 Q1295 661 1294 671 Q1317 649 1328 651 Q1345 658 1325 676 L1293 698 Q1274 724 1250 731 Q1235 746 1214 748 Q1193 770 1165 774 Q1139 778 1122 756 Q1104 735 1119 707 Z");
+        lc.save();lc.scale(w/1536,h/1024);lc.clip(outline);lc.drawImage(portrait,0,0,1536,1024);lc.restore();
+        bc.drawImage(portrait,0,0,w,h);
+        const mask=lc.getImageData(0,0,w,h).data;
+        const clean=bc.getImageData(0,0,w,h),pixels=clean.data;
+        // Reconstruct the small occluded area once, from stationary neighbouring pixels.
+        // No museum pixels are transformed during playback.
+        for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+          const i=(y*w+x)*4,alpha=mask[i+3]/255;
+          if(!alpha)continue;
+          let top=y-1,bottom=y+1;
+          while(top>0&&mask[(top*w+x)*4+3])top--;
+          while(bottom<h-1&&mask[(bottom*w+x)*4+3])bottom++;
+          const a=(top*w+x)*4,b=(bottom*w+x)*4,t=(y-top)/(bottom-top||1);
+          for(let k=0;k<3;k++)pixels[i+k]=original[i+k]*(1-alpha)+alpha*(original[a+k]*(1-t)+original[b+k]*t);
         }
+        bc.putImageData(clean,0,0);
+        const px=1130*w/1536,py=744*h/1024;
+        const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
         hand.hidden=false;
         const began=performance.now();
         function draw(now){
           if(token!==waveToken||panel.hidden||reduced.matches){hand.hidden=true;return;}
           const t=(now-began)/2250;
           if(t>=1){hand.hidden=true;return;}
-          // Raise, wave twice, return. Inverse rotation around the wrist.
           const envelope=smooth(t/.17)*smooth((1-t)/.19);
-          const a=envelope*(-.18-.34*Math.cos(4*Math.PI*(t-.16)));
-          for(let y=0;y<rh;y++)for(let x=0;x<rw;x++){
-            const n=y*rw+x,i=n*4,px=x+x0,py=y+y0;
-            const theta=a*offsets[n],dx=px-361,dy=py-230;
-            const c=Math.cos(theta),s=Math.sin(theta);
-            const sx=clamp(361+dx*c-dy*s,0,w-1.001),sy=clamp(230+dx*s+dy*c,0,h-1.001);
-            const ix=Math.floor(sx),iy=Math.floor(sy),fx=sx-ix,fy=sy-iy,j=(iy*w+ix)*4;
-            for(let k=0;k<3;k++)out[i+k]=(original[j+k]*(1-fx)+original[j+4+k]*fx)*(1-fy)+(original[j+w*4+k]*(1-fx)+original[j+w*4+4+k]*fx)*fy;
-            out[i+3]=255;
-          }
-          ctx.putImageData(patch,x0,y0);
+          const angle=envelope*(-.06-.18*Math.cos(4*Math.PI*(t-.16)));
+          ctx.clearRect(0,0,w,h);
+          ctx.drawImage(back,0,0);
+          ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.translate(-px,-py);
+          ctx.drawImage(layer,0,0);ctx.restore();
           waveFrame=requestAnimationFrame(draw);
         }
         waveFrame=requestAnimationFrame(draw);
