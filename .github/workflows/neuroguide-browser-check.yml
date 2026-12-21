@@ -1,7 +1,7 @@
 name: Neuroguide browser check
 on:
   push:
-    branches: [neuroguide-light-animation, neuroguide-hand-wave]
+    branches: [neuroguide-light-animation, neuroguide-hand-wave, neuroguide-isolated-hand]
 permissions:
   contents: read
 jobs:
@@ -46,7 +46,7 @@ jobs:
                 for(let y=0;y<320;y++)for(let x=0;x<480;x++){
                   const i=(y*480+x)*4;
                   if(Math.abs(a[i]-o[i])+Math.abs(a[i+1]-o[i+1])+Math.abs(a[i+2]-o[i+2])>3){
-                    changed++;if(x<322||x>=450||y<150||y>=268)other++;
+                    changed++;if(x<338||x>=438||y<158||y>=258)other++;
                   }
                 }
                 return changed>100&&other===0;
