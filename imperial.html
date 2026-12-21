@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Императорский мундир · Музей воинской славы</title>
+<link rel="icon" href="favicon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#111413;color:#f6f1e7;font:16px/1.45 system-ui,sans-serif}
+main{width:min(1160px,94%);margin:auto;padding:20px 0 42px}
+a,small{color:#e3c18a;text-decoration:none}
+a:hover{text-decoration:underline}
+section{display:grid;grid-template-columns:1.22fr 1fr;gap:5%;align-items:center;margin-top:18px}
+figure{margin:0;background:#242222;border:1px solid #49433a;border-radius:16px;overflow:hidden}
+svg{display:block;width:100%;height:min(78dvh,780px);background:radial-gradient(#393534,#201e1e)}
+nav{display:flex;background:#191c1b;padding:6px;gap:5px}
+button{color:inherit;background:transparent;border:1px solid #504c42;border-radius:8px;cursor:pointer;font:inherit;min-height:44px;padding:8px 12px}
+button:hover,label:hover{background:#282a26}
+button[aria-pressed=true],#full{color:#201f1a;background:#e4c18b}
+nav button{flex:1;font-size:14px;border:0;padding:4px}
+small{font-size:12px;letter-spacing:.16em;text-transform:uppercase}
+h1{font:normal clamp(32px,4vw,55px)/1.08 Georgia,serif;margin:12px 0 22px}
+label{display:flex;align-items:center;gap:14px;cursor:pointer;min-height:58px;border-top:1px solid #393934;padding:10px 0}
+input{accent-color:#e4bf87;width:21px;height:21px;flex-shrink:0}
+footer{display:flex;gap:10px;margin:20px 0}
+footer button{flex:1}
+p{color:#b4b4aa;font-size:14px}
+[hidden]{display:none}
+@media(max-width:760px){
+main{padding-top:10px}section{display:flex;flex-direction:column;margin-top:10px}
+article,figure{width:100%}figure{position:sticky;top:0;z-index:1}
+svg{height:min(46dvh,112vw)}article{padding:15px 6px}
+h1{font-size:29px;margin:4px 0 14px}label{min-height:48px}footer{margin:12px 0}
+}
+@media(max-height:500px){figure{position:static}svg{height:80vh}}
+</style>
+<main>
+<a href="./">← Музей воинской славы</a>
+<section>
+<figure>
+<svg viewBox="0 0 1086 1448" role="img" aria-label="Генеральский мундир с выбранными наградами">
+<defs>
+<image id="dress" href="assets/imperial.webp" width="1086" height="1448"/>
+<clipPath id="sash"><path d="M259 254L286 244L396 222L598 577L715 797L799 899L822 870L847 1050L876 1081L848 1120L888 1347L727 1346L735 1155L676 1190L643 1050L568 940L427 700L272 379Z"/></clipPath>
+<clipPath id="neck"><path d="M508 207H574V350H508Z"/></clipPath>
+<clipPath id="bar"><path d="M610 319H794L812 382V447H663V441H606Z"/></clipPath>
+<clipPath id="andrew"><path d="M671 450H820V607H775L743 612H731L695 604L678 586V579L666 567L663 545L648 540L648 524L666 518L671 492Z"/></clipPath>
+<clipPath id="vladimir"><path d="M665 615L726 619L734 609H745L751 619L810 615V756H711L665 710Z"/></clipPath>
+</defs>
+<image id="plain" href="assets/imperial-base.webp" width="1086" height="1448"/>
+<use href="#dress" clip-path="url(#sash)"/>
+<use href="#dress" clip-path="url(#neck)"/>
+<use href="#dress" transform="translate(0 -14)" clip-path="url(#bar)"/>
+<use href="#dress" transform="translate(12 0)" clip-path="url(#andrew)"/>
+<use href="#dress" transform="translate(12 0)" clip-path="url(#vladimir)"/>
+</svg>
+<nav aria-label="Масштаб">
+<button aria-pressed="true" data-box="0 0 1086 1448">Весь мундир</button>
+<button aria-pressed="false" data-box="279 140 620 660">На груди</button>
+<button aria-pressed="false" data-box="585 901 410 495">На ленте</button>
+</nav>
+</figure>
+<article>
+<small>Российская империя · 1907–1917</small>
+<h1>Парадный мундир генерала</h1>
+<label><input type="checkbox" checked>Андреевская лента со знаком ордена</label>
+<label><input type="checkbox" checked>Шейный крест Святого Владимира</label>
+<label><input type="checkbox" checked>Колодка с крестом и медалями</label>
+<label><input type="checkbox" checked>Звезда ордена Святого Андрея Первозванного</label>
+<label><input type="checkbox" checked>Звезда ордена Святого Владимира</label>
+<footer><button id="full">Надеть всё</button><button id="clear">Снять всё</button></footer>
+<p>Художественная реконструкция. Награды можно сочетать свободно. Детали знаков и их расположение показаны условно.</p>
+<a href="https://shm.ru/order/">Об орденах в Историческом музее ↗</a>
+</article>
+</section>
+</main>
+<script>
+const checks = [...document.querySelectorAll('input')];
+const layers = document.querySelectorAll('use');
+function render(){
+  checks.forEach((box,i)=>layers[i].style.display=box.checked?'inline':'none');
+}
+checks.forEach(box=>box.onchange=render);
+for(const id of ['full','clear']){
+  document.getElementById(id).onclick=()=>{
+    checks.forEach(box=>box.checked=id==='full');
+    render();
+  };
+}
+const views=document.querySelectorAll('nav button');
+views.forEach(button=>button.onclick=()=>{
+  document.querySelector('svg').setAttribute('viewBox',button.dataset.box);
+  views.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+});
+window.addEventListener('pageshow',render);
+</script>
+</html>
