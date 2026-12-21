@@ -580,6 +580,7 @@ body[data-era="empire"] #halls .imperial-fitting{display:block;margin:16px 0}
 <style>main > .mp-hidden{display:none!important}</style>
 <link rel="stylesheet" href="hall-design.css">
 <script defer src="assets/atlas-uniform-v1.js?v=92f436ff"></script>
+<link rel="stylesheet" href="assets/neuroguide-v2.css?v=1">
 </head>
 <body>
 <header class="top">
@@ -2087,20 +2088,25 @@ document.getElementById("randomBtn").addEventListener("click",()=>{
   openAward(src[Math.floor(Math.random()*src.length)].id);
 });
 /* ===== РАССКАЗ ЭКСКУРСОВОДА (записи голоса) ===== */
+function ngVoice(source,state){window.dispatchEvent(new CustomEvent("museum-guide-voice",{detail:{source,state}}));}
 const AUD=new Audio(); AUD.preload="none"; let audBtn=null;
 const fmt=t=>isFinite(t)?Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0"):"";
 function audUI(){ if(!audBtn) return; const box=audBtn.closest(".tour"); 
   if(box){ box.querySelector(".tour-bar i").style.width=(AUD.duration?AUD.currentTime/AUD.duration*100:0)+"%";
     const t=box.querySelector(".tour-time"); if(t&&AUD.duration) t.textContent=fmt(AUD.currentTime)+" / "+fmt(AUD.duration); } }
-function stopRec(){ AUD.pause(); if(audBtn){ audBtn.classList.remove("playing"); } }
+function stopRec(){ ngVoice("recorded","idle"); AUD.pause(); if(audBtn){ audBtn.classList.remove("playing"); } }
 function playRec(src,btn){
   if(audBtn===btn&&!AUD.paused){ AUD.pause(); return; }
   window.museumStopSpeak?.();
   if(audBtn&&audBtn!==btn) audBtn.classList.remove("playing");
   if(!AUD.src.endsWith(src)){ AUD.src=src; }
   audBtn=btn; btn.classList.add("playing");
-  AUD.play().catch(()=>{ btn.classList.remove("playing"); });
+  if(btn.closest("#guide"))ngVoice("recorded","thinking");
+  AUD.play().catch(()=>{ btn.classList.remove("playing"); if(audBtn===btn)ngVoice("recorded","idle"); });
 }
+AUD.addEventListener("playing",()=>{if(audBtn?.closest("#guide"))ngVoice("recorded","speaking");});
+AUD.addEventListener("waiting",()=>{if(audBtn?.closest("#guide")&&!AUD.paused)ngVoice("recorded","thinking");});
+for(const event of ["pause","ended","error"])AUD.addEventListener(event,()=>{if(AUD.paused||AUD.ended||AUD.error)ngVoice("recorded","idle");});
 AUD.addEventListener("timeupdate",audUI); AUD.addEventListener("loadedmetadata",audUI);
 AUD.addEventListener("pause",()=>audBtn&&audBtn.classList.remove("playing"));
 AUD.addEventListener("play",()=>audBtn&&audBtn.classList.add("playing"));
@@ -3854,12 +3860,15 @@ function speechText(el){
   c.querySelectorAll("li").forEach(li=>{ li.prepend(" "); li.append(". "); });
   return c.textContent.replace(/≈\s*/g,"около ").replace(/№\s*/g,"номер ").replace(/(^|\s)ст\./g,"$1степени").replace(/[«»"]/g,"").replace(/(\d)\s*млн/g,"$1 миллионов").replace(/(\d)\s*тыс\.?/g,"$1 тысяч").replace(/вкл\./g,"включая").replace(/—/g,", ").replace(/\s+([,.:])/g,"$1").replace(/\.{2,}/g,".").replace(/:(\S)/g,": $1").replace(/\s+/g," ").trim();
 }
-function stopSpeak(){ if(TTS) TTS.cancel(); window.museumStopRec?.(); if(playing){ playing.classList.remove("playing"); playing=null; } }
+let ngSpeechRun=0;
+function stopSpeak(){ ngSpeechRun++;ngVoice("speech","idle");if(TTS) TTS.cancel(); window.museumStopRec?.(); if(playing){ playing.classList.remove("playing"); playing=null; } }
 function speak(msg){
   if(!TTS) return; stopSpeak(); window.museumStopRec?.();
+  const run=ngSpeechRun;ngVoice("speech","thinking");
   const btn=msg.querySelector(".g-say"); const u=new SpeechSynthesisUtterance(speechText(msg));
   u.lang="ru-RU"; if(ruVoice) u.voice=ruVoice; u.rate=1; u.pitch=1;
-  u.onend=u.onerror=()=>{ if(playing===btn){ btn.classList.remove("playing"); playing=null; } };
+  u.onstart=u.onresume=()=>{if(run===ngSpeechRun)ngVoice("speech","speaking");};u.onpause=()=>{if(run===ngSpeechRun)ngVoice("speech","idle");};
+  u.onend=u.onerror=()=>{if(run!==ngSpeechRun)return;ngVoice("speech","idle");if(btn&&playing===btn){btn.classList.remove("playing");playing=null;}};
   if(btn){ btn.classList.add("playing"); playing=btn; }
   TTS.speak(u);
 }
@@ -3873,7 +3882,7 @@ function finishBot(d,auto){
   G.log.scrollTop=G.log.scrollHeight;
   if(auto&&voiceOn){ const r=d.querySelector(".g-rec[data-auto]"); if(r) r.click(); else speak(d); }
 }
-window.museumStopSpeak=()=>{ if(TTS) TTS.cancel(); if(playing){ playing.classList.remove("playing"); playing=null; } };
+window.museumStopSpeak=()=>{ngSpeechRun++;ngVoice("speech","idle");if(TTS) TTS.cancel(); if(playing){ playing.classList.remove("playing"); playing=null; } };
 function ask(text){
   if(!text.trim()) return;
   const cmd=norm(text);
@@ -4168,5 +4177,6 @@ renderGrads(); document.body.dataset.era=era; renderEras(); renderChips(); rende
 </script>
 
 <script defer src="assets/guide-light.js?v=1"></script>
+<script defer src="assets/neuroguide-v2.js?v=1"></script>
 </body>
 </html>

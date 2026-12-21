@@ -580,6 +580,7 @@ body[data-era="empire"] #halls .imperial-fitting{display:block;margin:16px 0}
 <style>main > .mp-hidden{display:none!important}</style>
 <link rel="stylesheet" href="hall-design.css">
 <script defer src="assets/atlas-uniform-v1.js?v=imperial1"></script>
+<link rel="stylesheet" href="assets/neuroguide-v2.css?v=1">
 </head>
 <body>
 <header class="top">
@@ -2099,20 +2100,25 @@ document.getElementById("randomBtn").addEventListener("click",()=>{
   openAward(src[Math.floor(Math.random()*src.length)].id);
 });
 /* ===== РАССКАЗ ЭКСКУРСОВОДА (записи голоса) ===== */
+function ngVoice(source,state){window.dispatchEvent(new CustomEvent("museum-guide-voice",{detail:{source,state}}));}
 const AUD=new Audio(); AUD.preload="none"; let audBtn=null;
 const fmt=t=>isFinite(t)?Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0"):"";
 function audUI(){ if(!audBtn) return; const box=audBtn.closest(".tour"); 
   if(box){ box.querySelector(".tour-bar i").style.width=(AUD.duration?AUD.currentTime/AUD.duration*100:0)+"%";
     const t=box.querySelector(".tour-time"); if(t&&AUD.duration) t.textContent=fmt(AUD.currentTime)+" / "+fmt(AUD.duration); } }
-function stopRec(){ AUD.pause(); if(audBtn){ audBtn.classList.remove("playing"); } }
+function stopRec(){ ngVoice("recorded","idle"); AUD.pause(); if(audBtn){ audBtn.classList.remove("playing"); } }
 function playRec(src,btn){
   if(audBtn===btn&&!AUD.paused){ AUD.pause(); return; }
   window.museumStopSpeak?.();
   if(audBtn&&audBtn!==btn) audBtn.classList.remove("playing");
   if(!AUD.src.endsWith(src)){ AUD.src=src; }
   audBtn=btn; btn.classList.add("playing");
-  AUD.play().catch(()=>{ btn.classList.remove("playing"); });
+  if(btn.closest("#guide"))ngVoice("recorded","thinking");
+  AUD.play().catch(()=>{ btn.classList.remove("playing"); if(audBtn===btn)ngVoice("recorded","idle"); });
 }
+AUD.addEventListener("playing",()=>{if(audBtn?.closest("#guide"))ngVoice("recorded","speaking");});
+AUD.addEventListener("waiting",()=>{if(audBtn?.closest("#guide")&&!AUD.paused)ngVoice("recorded","thinking");});
+for(const event of ["pause","ended","error"])AUD.addEventListener(event,()=>{if(AUD.paused||AUD.ended||AUD.error)ngVoice("recorded","idle");});
 AUD.addEventListener("timeupdate",audUI); AUD.addEventListener("loadedmetadata",audUI);
 AUD.addEventListener("pause",()=>audBtn&&audBtn.classList.remove("playing"));
 AUD.addEventListener("play",()=>audBtn&&audBtn.classList.add("playing"));
@@ -3877,12 +3883,13 @@ function speechText(el){
     .replace(/≈\s*/g,"около ").replace(/№\s*/g,"номер ").replace(/(^|\s)ст\./g,"$1степени").replace(/[«»"]/g,"").replace(/(\d)\s*млн\.?/g,"$1 миллионов").replace(/(\d)\s*тыс\.?/g,"$1 тысяч").replace(/вкл\./g,"включая").replace(/\s+—\s+/g,", ").replace(/\s+([,.:])/g,"$1").replace(/\.{2,}/g,".").replace(/:(\S)/g,": $1").replace(/\s+/g," ").trim();
 }
 let neuralModule=null, neuralAudio=null, neuralUrl=null, speechRun=0, neuralQueue=Promise.resolve();
-function clearNeural(){speechRun++;if(neuralAudio){neuralAudio.pause();neuralAudio=null;}if(neuralUrl){URL.revokeObjectURL(neuralUrl);neuralUrl=null;}}
+function clearNeural(){ngVoice("speech","idle");speechRun++;if(neuralAudio){neuralAudio.pause();neuralAudio=null;}if(neuralUrl){URL.revokeObjectURL(neuralUrl);neuralUrl=null;}}
 function stopSpeak(){clearNeural();if(TTS)TTS.cancel();window.museumStopRec?.();if(playing){playing.classList.remove("playing");playing=null;}}
 async function speak(msg){
   stopSpeak();
   const btn=msg.querySelector(".g-say"), run=speechRun, text=speechText(msg);
   if(!text)return;
+  ngVoice("speech","thinking");
   if(btn){btn.classList.add("playing");playing=btn;}
   const done=()=>{if(run!==speechRun)return;if(playing===btn&&btn){btn.classList.remove("playing");playing=null;}clearNeural();};
   try{
@@ -3895,6 +3902,8 @@ async function speak(msg){
     const wav=await job;if(run!==speechRun||!wav)return;
     neuralUrl=URL.createObjectURL(wav);neuralAudio=new Audio(neuralUrl);
     neuralAudio.onended=done;neuralAudio.onerror=done;
+    neuralAudio.onplaying=()=>{if(run===speechRun)ngVoice("speech","speaking");};
+    neuralAudio.onwaiting=()=>{if(run===speechRun)ngVoice("speech","thinking");};
     if(btn)btn.title="Дмитрий — нейросетевой голос";
     await neuralAudio.play();
   }catch(e){
@@ -3902,7 +3911,7 @@ async function speak(msg){
     if(neuralAudio){neuralAudio.pause();neuralAudio=null;}if(neuralUrl){URL.revokeObjectURL(neuralUrl);neuralUrl=null;}
     if(!TTS){done();return;}
     if(btn)btn.title="Резервная системная озвучка";
-    const u=new SpeechSynthesisUtterance(text);u.lang="ru-RU";if(ruVoice)u.voice=ruVoice;u.rate=.95;u.pitch=.95;u.onend=u.onerror=done;TTS.speak(u);
+    const u=new SpeechSynthesisUtterance(text);u.lang="ru-RU";if(ruVoice)u.voice=ruVoice;u.rate=.95;u.pitch=.95;u.onstart=u.onresume=()=>{if(run===speechRun)ngVoice("speech","speaking");};u.onpause=()=>{if(run===speechRun)ngVoice("speech","idle");};u.onend=u.onerror=done;TTS.speak(u);
   }
 }
 const SAY_ICON='<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -4210,5 +4219,6 @@ renderGrads(); document.body.dataset.era=era; renderEras(); renderChips(); rende
 </script>
 
 <script defer src="assets/guide-light.js?v=1"></script>
+<script defer src="assets/neuroguide-v2.js?v=1"></script>
 </body>
 </html>
