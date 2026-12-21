@@ -3612,7 +3612,7 @@ function answerAward(q,a,others){
   const pick=[
     [/за что|кому|зачем|чем заслуж|в каких случаях|статут/,"statute",x=>`<b>${esc(x.name)}</b> вручали так: ${esc(x.statute.charAt(0).toLowerCase()+x.statute.slice(1))}.`],
     [/сколько (раз|человек|людей|наград|кавалер|получ|выдал|вручил)|число награжд|скольким/,"count",x=>`<b>${esc(x.name)}</b>: число награждений — ${esc(x.count)}.`],
-    [/из чего|материал|металл|сделан|золот|серебр|платин/,"material",x=>`<b>${esc(x.name)}</b> изготавливали так: ${esc(x.material)}.`],
+    [/из чего|материал|металл|сделан|изготовлен|золот|серебр|платин/,"material",x=>`<b>${esc(x.name)}</b> изготавливали так: ${esc(x.material)}.`],
     [/как выгляд|внешн|изображ|что на нем|что на ней|лент[аеуы]|описани/,"look",x=>esc(x.look)],
     [/кто (получ|был награжд|награжд)|кавалер|кого наград|известн|героями/,"people",x=>`Известные кавалеры: ${esc(x.people)}`],
     [/когда|в каком году|какого года|учрежд|появил|дата/,"est",x=>`<b>${esc(x.name)}</b> учреждена: ${esc(x.est)}.`],
@@ -3693,7 +3693,7 @@ function answerSearch(q,era){
   return `Вот что я нашёл в материалах музея:<ul class="g-list">${top.map(r=>`<li><b>${esc(r.a.name)}.</b> ${esc(sentenceWith(r.a[r.field||"fact"],qs))}</li>`).join("")}</ul>`+chips(top.map(r=>r.a));
 }
 const HELP=`Я Нейрогид Музея воинской славы. Отвечаю по материалам всех ${AWARDS.length} экспонатов. Можно спросить, например:
-<ul class="g-list"><li>За что давали орден Славы?</li><li>Какая награда самая старая?</li><li>Что учредили в 1943 году?</li><li>Кто получил орден «Победа»?</li><li>Из чего сделан орден Ленина?</li><li>Какие модели есть в музее?</li></ul>`;
+<ul class="g-list"><li>Сравни орден Ленина и орден Красной Звезды</li><li>За что давали орден Славы?</li><li>Какая награда самая старая?</li><li>Что учредили в 1943 году?</li><li>Кто получил орден «Победа»?</li><li>Из чего сделан орден Ленина?</li><li>Какие модели есть в музее?</li></ul>`;
 
 function surnameHit(g,q){ const sn=stem(norm(g.name).split(" ")[0]); return tokens(q).some(w=>w.length>=4&&same(stem(w),sn)); }
 function legacyReply(raw){
@@ -3736,6 +3736,40 @@ function legacyReply(raw){
 
 /* Context-aware guide: session only, grounded in exhibit fields. */
 let guideTopic=null;
+let guidePair=null;
+function setTopic(a){ guidePair=null; guideTopic=a; }
+function compareAwards(pair,field){
+ const rows=field?[field]:[[null,"est","Дата учреждения"],[null,"statute","За что вручали"],[null,"material","Материал"]];
+ const title=a=>esc(a.name)+" · "+ERA_NAME[eraOf(a)];
+ return "<b>Сравнение наград</b>"+rows.map(([,key,label])=>
+   '<div class="g-sec"><b class="k">'+label+'</b>'+pair.map(a=>
+     '<p><b>'+title(a)+'</b><br>'+esc(a[key]&&a[key]!=="—"?a[key]:"В карточке нет сведений.")+'</p>').join("")+'</div>'
+ ).join("")+chips(pair)+pair.map(srcLine).join("");
+}
+function comparison(q,field){
+ const request=q.replace(/^(?:а )?(?:сравни(?:те|ть)?|чем отличаются|чем отличается|(?:в чем |какая )?разница между) /,"");
+ if(request===q) return null;
+ const parts=request.split(/ (?:и|с|со|от) /);
+ const hint="Назовите две награды, например «Сравни орден Ленина и орден Красной Звезды». Для одноимённых наград укажите эпоху рядом с каждым названием.";
+ if(parts.length!==2) return hint;
+ const pair=[];
+ for(const part of parts){
+   if(/^(его|ее|этот орден|эту медаль)$/.test(part)){
+     if(!guideTopic) return hint;
+     pair.push(guideTopic); continue;
+   }
+   const kind=detectKind(part);
+   const options=matchAward(part,detectEra(part),kind).filter(x=>x.ratio>=.6&&(!kind||IDX.find(it=>it.a===x.a).kind===kind));
+   if(!options.length) return hint;
+   const best=options.filter(x=>x.score===options[0].score);
+   if(best.length>1) return "Уточните, какую награду вы имеете в виду. "+hint+chips(best.map(x=>x.a));
+   pair.push(best[0].a);
+ }
+ if(pair[0]===pair[1]) return "Это одна и та же награда. "+hint;
+ guideTopic=null; guidePair=pair;
+ return compareAwards(pair,field);
+}
+
 const guideFacts=[
  [/разниц.*(орден.*медал|медал.*орден)|чем отлич.*(орден.*медал|медал.*орден)/,"Орден и медаль — виды наград. Их назначение, условия вручения и порядок ношения определяются конкретным статутом или положением. Не всякая медаль ниже любого ордена."],
  [/что такое статут|что означает статут/,"Статут ордена — документ, определяющий основания награждения и другие правила, связанные с орденом."],
@@ -3745,7 +3779,7 @@ const guideFacts=[
 ];
 function reply(raw){
  const q=norm(raw);
- for(const [re,fact] of guideFacts) if(re.test(q)) return esc(fact)+'<p class="g-src">Справочный словарь нейрогида</p>';
+ for(const [re,fact] of guideFacts) if(re.test(q)&&!matchAward(q,null,null).some(x=>x.ratio>=.6)) return esc(fact)+'<p class="g-src">Справочный словарь нейрогида</p>';
  const fields=[
  [/за что|кому вруч|кому дав|основани|статут/,"statute","Основания награждения"],
  [/сколько|число награжд/,"count","Число награждений"],
@@ -3757,19 +3791,25 @@ function reply(raw){
  [/факт|интересн|любопытн/,"fact","Интересный факт"]
  ];
  const f=fields.find(([re])=>re.test(q));
+ const comparisonResult=comparison(q,f);
+ if(comparisonResult) return comparisonResult;
  const era=detectEra(q), kind=detectKind(q);
  const matches=matchAward(q,era,kind).filter(x=>x.ratio>=.34);
  const explicit=matches[0]&&(!matches[1]||matches[0].score>matches[1].score);
- const follow=/^(а |и )?(когда|за что|из чего|сколько|кто|кому|как|почему|расскажи подробнее|подробнее|история|интересный факт)/.test(q)||/(^| )(его|ее|ему|ей|этот|эта|эту|него|ней)( |$)/.test(q);
+ const shortField=f&&/^(?:(?:а|и) )?(?:(?:у них|их|его|ее) )?(?:материал[ы]?|металл|дата(?: учреждения)?|статут|кавалеры|внешний вид|факты?|число награждений|лента|история|основания награждения)$/.test(q);
+ const follow=shortField||/^(а |и )?(когда|за что|из чего|сколько|кто|кому|как|почему|расскажи подробнее|подробнее|история|интересный факт|какие материалы|какой материал|в каком году)/.test(q)||/(^| )(его|ее|ему|ей|этот|эта|эту|него|ней)( |$)/.test(q);
  const general=/сам(ая|ый|ое|ые)|больше всего|меньше всего|все наград|сколько (всего )?(наград|экспонат|залов|орденов|медалей)|викторин|в музее/.test(q);
  let a=explicit?matches[0].a:null;
- if(!a&&follow&&!general&&!era&&!kind&&!/\b\d{4}\b/.test(q)&&guideTopic) a=guideTopic;
+ if(!a&&!matches.length&&follow&&!general&&!era&&!kind&&!/\b\d{4}\b/.test(q)){
+   if(guidePair&&f) return compareAwards(guidePair,f);
+   if(guideTopic) a=guideTopic;
+ }
  if(a&&!general){
-   guideTopic=a;
+   setTopic(a);
    if(f){const [,key,label]=f;const value=a[key];return '<b>'+esc(a.name)+'</b><div class="g-sec"><b class="k">'+label+'</b>'+esc(value&&value!=="—"?value:"В карточке экспоната эти сведения пока отсутствуют.")+'</div>'+chips([a])+srcLine(a);}
    if(/подробнее|расскажи больше/.test(q)) return modeText(a,"full")+chips([a])+srcLine(a);
  }
- if(matches.length>1&&!explicit&&!general&&kind) return "Уточните, какую награду вы имеете в виду:"+chips(matches.slice(0,5).map(x=>x.a));
+ if(matches.length>1&&!explicit&&!general&&(kind||f)) return "Уточните, какую награду вы имеете в виду:"+chips(matches.slice(0,5).map(x=>x.a));
  return legacyReply(raw);
 }
 
@@ -3879,7 +3919,7 @@ function setMode(m,announce=true){
 }
 function step(id){
   const a=byId[id]; if(!a) return;
-  stopSpeak(); markSeen(id); guideTopic=a;
+  stopSpeak(); markSeen(id); setTopic(a);
   const R=routeOrder(), pos=R.findIndex(x=>x.id===id)+1, nx=nextUnseen(id), hall=HALLS.find(h=>h.id===a.hall);
   let html=`<span class="g-step-h">${MODES[MODE==="ask"?"short":MODE]} · экспонат ${pos} из ${R.length} · ${esc(hall.name)}</span>`+modeText(a,MODE==="ask"?"short":MODE);
   if(a.audio&&(MODE==="short"||MODE==="ask")) html+=`<button type="button" class="g-rec" data-audio="${a.audio}" data-auto><svg viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Рассказ экскурсовода</button>`;
@@ -3927,7 +3967,7 @@ function thematicStep(pos){
  if(!activeTheme)return;
  const items=activeTheme.items;
  if(pos<0||pos>=items.length)return;
- themePos=pos; const a=items[pos]; stopSpeak(); guideTopic=a; markSeen(a.id);
+ themePos=pos; const a=items[pos]; stopSpeak(); setTopic(a); markSeen(a.id);
  const mode=MODE==="ask"?"short":MODE;
  let html='<span class="g-step-h">'+esc(activeTheme.title)+' · '+(pos+1)+' из '+items.length+'</span>'+modeText(a,mode);
  if(a.audio)html+='<button type="button" class="g-rec" data-audio="'+esc(a.audio)+'"'+(mode==="short"?' data-auto':'')+'>Рассказ экскурсовода</button>';
