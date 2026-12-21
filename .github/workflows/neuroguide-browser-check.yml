@@ -1,7 +1,7 @@
 name: Neuroguide browser check
 on:
   push:
-    branches: [neuroguide-light-animation]
+    branches: [neuroguide-light-animation, neuroguide-hand-wave]
 permissions:
   contents: read
 jobs:
@@ -36,6 +36,25 @@ jobs:
               else if(await page.locator('#navGuide').isVisible()) await page.locator('#navGuide').click();
               else await page.locator('#guideBtn').click();
               await page.waitForFunction(()=>document.querySelector('.g-portrait img')?.naturalWidth>0);
+              await page.waitForSelector('.g-hand-motion',{state:'visible'});
+              await page.waitForFunction(()=>{
+                const el=document.querySelector('.g-hand-motion'),ctx=el.getContext('2d');
+                const base=document.createElement('canvas');base.width=480;base.height=320;
+                const b=base.getContext('2d');b.drawImage(document.querySelector('.g-portrait-art img'),0,0,480,320);
+                const a=ctx.getImageData(0,0,480,320).data,o=b.getImageData(0,0,480,320).data;
+                let changed=0,other=0;
+                for(let y=0;y<320;y++)for(let x=0;x<480;x++){
+                  const i=(y*480+x)*4;
+                  if(Math.abs(a[i]-o[i])+Math.abs(a[i+1]-o[i+1])+Math.abs(a[i+2]-o[i+2])>3){
+                    changed++;if(x<322||x>=450||y<150||y>=268)other++;
+                  }
+                }
+                return changed>100&&other===0;
+              });
+              assert.equal(await page.locator('.g-portrait-art').evaluate(el=>getComputedStyle(el).transform),'none');
+              assert.equal(await page.locator('.g-eye').first().evaluate(el=>getComputedStyle(el).animationName),'ng-blink');
+              if(name==='index')await page.locator('#guide').screenshot({path:'screenshots/gesture-'+width+'.png'});
+              await page.waitForSelector('.g-hand-motion',{state:'hidden'});
               await page.waitForFunction(()=>document.querySelector('#guide')?.dataset.robotState==='idle');
               const rect=await page.locator('#guide').boundingBox();
               assert(rect.x>=-1&&rect.y>=-1&&rect.x+rect.width<=width+1&&rect.y+rect.height<=height+1);
@@ -56,6 +75,11 @@ jobs:
               assert.equal(await page.locator('.g-portrait-art').evaluate(el=>getComputedStyle(el).animationName),'none');
               await page.locator('#gClose').click();
               assert(await page.locator('#guide').isHidden());
+              if(await page.locator('#heroGuide').isVisible()) await page.locator('#heroGuide').click();
+              else if(await page.locator('#navGuide').isVisible()) await page.locator('#navGuide').click();
+              else await page.locator('#guideBtn').click();
+              assert(await page.locator('.g-hand-motion').isHidden());
+              await page.locator('#gClose').click();
               assert.deepEqual(errors,[]);
               console.log('PASS',name,width);
               await page.close();
