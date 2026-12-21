@@ -1,0 +1,49 @@
+/* Light museum palette: isolated to the guide. */
+#guide,#guideBtn{--panel:#f8f4e9;--panel-2:#fffdf8;--ink:#233f35;--muted:#586a60;--gold:#806129;--gold-dim:#bca374;--line:#ded7c8;--enamel:#285444;color:var(--ink)}
+#guide{width:min(440px,calc(100vw - 32px));height:min(730px,calc(100dvh - 100px));background:var(--panel);border-color:#c4b18d;box-shadow:0 20px 55px -12px #172c2ba0}
+#guideBtn,#guide .g-head{background:linear-gradient(135deg,#244638,#34614f);color:#fff}
+#guideBtn{box-shadow:0 8px 24px #17372b55;border-color:#bca374}
+#guide .g-head{flex:none}
+#guide .g-modes{flex:none;background:#fffaf0}
+#guide .g-mode[aria-pressed="true"]{background:#285444;border-color:#285444}
+#guide .g-me{background:#285444;color:#fff}
+#guide .g-bot{max-width:94%;background:#fffdf8;color:#233f35}
+#guide .g-form{flex:none;background:#fffaf0}
+#guide .g-form button[type="submit"],#guide .g-nav button.pri,#guide .g-rec,#guide .g-say.playing{background:#285444;color:white;border-color:#285444}
+#guide .g-mic{color:#285444;background:#fff;border:1px solid #bca374}
+#guide .g-mic.rec{background:#285444;color:#fff}
+#guide .g-chip,#guide .g-s,#guide .g-nav button{color:#285444}
+#guide .g-hero{display:none}
+#guide .g-portrait-stage{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid #d6c5a4;background:linear-gradient(115deg,#f0e3ca,#fffaf0);flex:none;min-width:0}
+#guide .g-portrait{position:relative;overflow:hidden;width:52%;max-width:210px;aspect-ratio:3/2;border-radius:11px;border:1px solid #cdb98e;background:#e4d2b6;flex:none}
+#guide .g-portrait-art{position:absolute;inset:0;transform-origin:54% 70%;animation:ng-breathe 5s ease-in-out infinite}
+#guide .g-portrait-art img{display:block;width:100%;height:100%;object-fit:contain}
+#guide .g-eye{position:absolute;display:block;width:4.1%;height:4.8%;border-radius:45%;background:#061016;opacity:0;box-shadow:0 0 3px 2px #061016;animation:ng-blink 6.2s ease-in-out infinite}
+#guide .g-eye.left{left:43.8%;top:28.0%;transform:rotate(-21deg)}
+#guide .g-eye.right{left:51.0%;top:24.4%;width:4.7%;transform:rotate(-13deg)}
+#guide .g-portrait-glow{position:absolute;inset:0;border-radius:10px;box-shadow:inset 0 0 15px #55cbff85;opacity:0;pointer-events:none}
+#guide .g-portrait-info{min-width:0;flex:1}
+#guide .g-portrait-info strong{font:600 14px/1.25 var(--body);color:#244638;display:block}
+#guide .g-portrait-info p{font:12px/1.4 var(--body);margin:5px 0;color:#586a60}
+#guide .g-wave{height:22px;display:flex;gap:3px;align-items:center}
+#guide .g-wave i{height:4px;width:3px;background:#598478;border-radius:3px;transform-origin:center}
+#guide[data-robot-state="greet"] .g-portrait-art{animation:ng-greet 1.6s ease-in-out both}
+#guide[data-robot-state="speaking"] .g-portrait-art{animation:ng-speak 2.2s ease-in-out infinite}
+#guide[data-robot-state="speaking"] .g-portrait-glow,#guide[data-robot-state="listening"] .g-portrait-glow{animation:ng-glow 1.8s ease-in-out infinite}
+#guide[data-robot-state="speaking"] .g-wave i,#guide[data-robot-state="listening"] .g-wave i{height:17px;animation:ng-wave .65s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-95ms)}
+#guide[data-robot-state="thinking"] .g-wave i{height:9px;animation:ng-wave 1s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-135ms)}
+#guide .g-msg{animation:ng-message .2s ease-out both}
+#guide button:focus-visible,#guide input:focus-visible,#guideBtn:focus-visible{outline:3px solid #b48e4b;outline-offset:2px}
+@keyframes ng-breathe{0%,100%{transform:scale(1.018)}50%{transform:scale(1.035) translateY(-.5%)}}
+@keyframes ng-blink{0%,43%,47%,100%{opacity:0}44%,46%{opacity:1}}
+@keyframes ng-greet{0%,100%{transform:scale(1.025)}30%{transform:scale(1.07) rotate(-1.6deg)}65%{transform:scale(1.05) rotate(1deg)}}
+@keyframes ng-speak{0%,100%{transform:scale(1.025) rotate(-.35deg)}45%{transform:scale(1.045) rotate(.55deg)}}
+@keyframes ng-glow{0%,100%{opacity:.2}50%{opacity:.85}}
+@keyframes ng-wave{0%{transform:scaleY(.22)}100%{transform:scaleY(1)}}
+@keyframes ng-message{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(max-width:520px){#guide{width:100%;height:min(90dvh,700px)}#guide .g-portrait-stage{padding:7px 12px;gap:10px}#guide .g-portrait{width:43%;max-width:155px}}
+@media(max-height:460px){#guide .g-portrait-stage{padding:4px 12px}#guide .g-portrait{max-width:84px}#guide .g-portrait-info p{display:none}}
+@media(prefers-reduced-motion:reduce){#guide *,#guide *::before,#guide *::after{animation:none!important;transition:none!important}#guide .g-portrait-art{transform:none}#guide .g-eye{opacity:0}}
+#guide .g-route-card{display:flex;align-items:center;gap:9px;text-align:left;width:100%;min-height:46px;background:#fffdf8}
+#guide .g-route-card img{width:40px;height:40px;object-fit:contain;background:#f4eee0;border-radius:5px;flex:none}
+#guide .g-route-card.pri{background:#285444;color:#fff}
