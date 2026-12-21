@@ -9,7 +9,7 @@
   const labels={idle:"Готов к вопросам",greet:"Добро пожаловать!",thinking:"Готовлю ответ…",speaking:"Рассказываю…",listening:"Слушаю вас…"};
   const status=stage.querySelector(".g-robot-status");
   const voices={speech:"idle",recorded:"idle"};
-  let greeting=false,greetTimer=null;
+  let greeting=false,greetTimer=null,hasOpened=false;
   function render(){
     const voice=Object.values(voices).includes("speaking")?"speaking":Object.values(voices).includes("thinking")?"thinking":"idle";
     const next=panel.hidden?"idle":document.getElementById("gMic")?.classList.contains("rec")?"listening":voice!=="idle"?voice:log.querySelector(".g-typing")?"thinking":greeting?"greet":"idle";
@@ -18,7 +18,10 @@
   function onVisibility(){
     clearTimeout(greetTimer);greeting=!panel.hidden;
     if(panel.hidden)voices.speech=voices.recorded="idle";
-    else greetTimer=setTimeout(()=>{greeting=false;render();},1750);
+    else {
+      if(!hasOpened){hasOpened=true;log.scrollTop=0;}
+      greetTimer=setTimeout(()=>{greeting=false;render();},1750);
+    }
     render();
   }
   window.addEventListener("museum-guide-voice",e=>{
