@@ -3796,6 +3796,21 @@ const guideFacts=[
 ];
 function reply(raw){
  const q=norm(raw);
+ if(!window.museumLightSearch)return standardReply(raw);
+ if(/(^| )(погод[а-я]*|прогноз погоды|рецепт[а-я]*|гороскоп[а-я]*)( |$)/.test(q)&&!detectKind(q))return "В экспозиции ответа не нашёл. Спросите о награде, её истории или внешнем виде.";
+ const answer=standardReply(raw);
+ const generic=/^(Вот что я нашёл|Об этом в материалах|Такой награды)/.test(answer);
+ const description=/^(?:а )?(?:на как|вспомни|подскажи|помню|ищу|покажи награду|как(?:ой|ая|им|ую|ие)|у как|что за|найди|помоги найти|на чем|каков|чем наград)/.test(q);
+ if(!generic&&(/^(?:какой|какая|какие) (?:был|была|были) (?:перв|сам)/.test(q)||!description||/самая|самый|самое|первый орден|первая медаль|у него|у нее|у них|материал|разница|отлича|раньше|старше|позже|дата|лента|степени|кител|первыми|всего|маршрут|модел|в музее|сравн|викторин/.test(q)))return answer;
+ const era=detectEra(q),kind=detectKind(q);
+ const found=window.museumLightSearch(q,byId,a=>inEra(a,era)&&!(kind==="order"&&/^медаль/i.test(a.name)||kind==="medal"&&/^орден/i.test(a.name)));
+ if(!found)return answer;
+ const {id,key,alternatives}=found,a=byId[id];
+ setTopic(a);
+ return '<span class="g-step-h">По описанию · '+esc(ERA_NAME[eraOf(a)])+'</span><b>'+esc(a.name)+'</b><p>'+esc(a[key])+'</p>'+chips([a])+srcLine(a)+(alternatives.length?'<p class="g-note">Смотрите также</p>'+chips(alternatives.map(id=>byId[id])):"");
+}
+function standardReply(raw){
+ const q=norm(raw);
  for(const [re,fact] of guideFacts) if(re.test(q)&&!matchAward(q,null,null).some(x=>x.ratio>=.6)) return esc(fact)+'<p class="g-src">Справочный словарь нейрогида</p>';
  const fields=[
  [/за что|кому вруч|кому дав|основани|статут/,"statute","Основания награждения"],
@@ -3990,7 +4005,7 @@ function step(id){
 }
 window.museumGuideTour=function(m){ open(); setMode(m||"short",false); const nx=nextUnseen(lastId); if(nx) step(nx.id); else setMode(MODE,true); };
 document.getElementById("gModes").addEventListener("click",e=>{ const b=e.target.closest(".g-mode"); if(b&&b.dataset.mode!==MODE) setMode(b.dataset.mode); else if(b) setMode(MODE); });
-const SUGGEST=["Какая награда самая старая?","За что давали орден Славы?","Что учредили в 1943 году?","Какие модели есть в музее?","Кто получил орден «Победа»?"];
+const SUGGEST=["На каком ордене солдат с ружьём?","Какая награда самая старая?","За что давали орден Славы?","Что учредили в 1943 году?","Какие модели есть в музее?","Кто получил орден «Победа»?"];
 let started=false;
 function open(){
   G.panel.hidden=false; G.btn.setAttribute("aria-expanded","true"); G.btn.classList.add("on");
@@ -4194,5 +4209,6 @@ renderGrads(); document.body.dataset.era=era; renderEras(); renderChips(); rende
 })();
 </script>
 
+<script defer src="assets/guide-light.js?v=1"></script>
 </body>
 </html>
