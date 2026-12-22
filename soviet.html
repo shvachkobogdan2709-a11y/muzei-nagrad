@@ -37,13 +37,13 @@ input,select{width:100%;min-height:44px;min-width:0;background:#111713;border:1p
 #detail{display:grid;gap:12px}.detail-title{display:flex;align-items:center;gap:12px}
 .detail-title img{width:90px;height:110px;object-fit:contain;background:#272b23;border-radius:8px;padding:5px}
 .detail-title h2{flex:1;min-width:0;overflow-wrap:anywhere}#degrees{display:flex;gap:6px;flex-wrap:wrap}
-#degrees button{font-size:13px;flex:1 1 auto}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+#degrees button{font-size:14px;flex:1 1 auto;min-height:48px;background:#3a3d30;border:2px solid #8a7a50;font-weight:600}#degrees button[aria-pressed=true]{border-color:var(--gold)}.actions #wear{min-height:52px;font-size:16px;font-weight:700;box-shadow:0 0 0 2px rgba(246,214,157,.3)}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
 #degree-description{font-size:14px}.note{font-size:12px;color:#d4be95}
 #comparison{margin-top:24px}.compare-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
 #compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
 .compare-card{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--panel);display:flex;flex-direction:column}
 .compare-card svg{display:block;width:100%;height:auto;background:#272525}.compare-card .desc{padding:12px;display:grid;gap:8px;flex:1}
-.grade-detail{display:block;width:100%;height:clamp(115px,20vw,200px);object-fit:contain;padding:7px;background:#282c26;border-radius:8px}.compare-card p{font-size:13px}.compare-card button{margin-top:auto;font-size:13px}
+.grade-detail{display:block;width:100%;height:clamp(115px,20vw,200px);object-fit:contain;padding:7px;background:#282c26;border-radius:8px}.compare-card p{font-size:13px}.compare-card button{margin-top:auto;font-size:15px;min-height:48px;background:var(--gold);color:#211b11;border-color:var(--gold);font-weight:700;box-shadow:0 0 0 2px rgba(246,214,157,.28)}.compare-card button:hover{background:#f3dca8}.compare-card button[aria-pressed=true]{background:#f6d69d;box-shadow:0 0 0 3px #f6d69d80}
 details.sources{margin-top:18px;color:var(--muted);font-size:13px}details.sources summary{cursor:pointer;color:var(--gold)}details.sources ul{padding-left:20px}
 [hidden]{display:none!important}
 @media(max-width:760px){main{width:95%;padding-top:10px}.intro{margin:12px 0}.intro p{font-size:13px}.workspace{display:flex;flex-direction:column;gap:12px}figure,.controls{width:100%}figure{position:sticky;top:0;z-index:2}#preview svg{height:min(37dvh,104vw)}figcaption{padding:6px 10px;font-size:12px}#notice{font-size:11px}nav{padding:4px}nav button{min-height:34px;font-size:12px;padding:4px}.panel{padding:12px}#catalog{max-height:290px}.compare-heading h2{font-size:22px}#compare-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#comparison{scroll-margin-top:calc(37dvh + 110px)}}
