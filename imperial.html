@@ -1,97 +1,346 @@
 <!doctype html>
 <html lang="ru">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Императорский мундир · Музей воинской славы</title>
 <link rel="icon" href="favicon.png">
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#111413;color:#f6f1e7;font:16px/1.45 system-ui,sans-serif}
-main{width:min(1160px,94%);margin:auto;padding:20px 0 42px}
-a,small{color:#e3c18a;text-decoration:none}
-a:hover{text-decoration:underline}
-section{display:grid;grid-template-columns:1.22fr 1fr;gap:5%;align-items:center;margin-top:18px}
-figure{margin:0;background:#242222;border:1px solid #49433a;border-radius:16px;overflow:hidden}
-svg{display:block;width:100%;height:min(78dvh,780px);background:radial-gradient(#393534,#201e1e)}
-nav{display:flex;background:#191c1b;padding:6px;gap:5px}
-button{color:inherit;background:transparent;border:1px solid #504c42;border-radius:8px;cursor:pointer;font:inherit;min-height:44px;padding:8px 12px}
-button:hover,label:hover{background:#282a26}
-button[aria-pressed=true],#full{color:#201f1a;background:#e4c18b}
-nav button{flex:1;font-size:14px;border:0;padding:4px}
-small{font-size:12px;letter-spacing:.16em;text-transform:uppercase}
-h1{font:normal clamp(32px,4vw,55px)/1.08 Georgia,serif;margin:12px 0 22px}
-label{display:flex;align-items:center;gap:14px;cursor:pointer;min-height:58px;border-top:1px solid #393934;padding:10px 0}
-input{accent-color:#e4bf87;width:21px;height:21px;flex-shrink:0}
-footer{display:flex;gap:10px;margin:20px 0}
-footer button{flex:1}
-p{color:#b4b4aa;font-size:14px}
-[hidden]{display:none}
-@media(max-width:760px){
-main{padding-top:10px}section{display:flex;flex-direction:column;margin-top:10px}
-article,figure{width:100%}figure{position:sticky;top:0;z-index:1}
-svg{height:min(46dvh,112vw)}article{padding:15px 6px}
-h1{font-size:29px;margin:4px 0 14px}label{min-height:48px}footer{margin:12px 0}
-}
-@media(max-height:500px){figure{position:static}svg{height:80vh}}
+:root{color-scheme:dark;--bg:#111413;--panel:#1b201d;--line:#393f36;--ink:#f6f1e7;--muted:#bcb8ac;--gold:#e4c18b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{width:min(1280px,94%);margin:auto;padding:20px 0 42px}a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}h1{font:normal clamp(30px,4vw,48px)/1.07 Georgia,serif;margin:9px 0 12px}h2{font:normal 24px/1.2 Georgia,serif}h3{font-size:15px}p{color:var(--muted)}
+.eyebrow{font-size:12px;letter-spacing:.1em;color:var(--gold);text-transform:uppercase}
+.intro{margin:20px 0}.intro p{max-width:780px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+figure{margin:0;position:sticky;top:10px;background:#242222;border:1px solid #49433a;border-radius:16px;overflow:hidden}
+#preview svg{display:block;width:100%;height:min(68dvh,780px);background:radial-gradient(#393534,#201e1e)}
+nav{display:flex;padding:7px;gap:6px;border-top:1px solid #49433a}
+button,input,select{font:inherit;color:inherit}button{background:#242923;border:1px solid #514f42;border-radius:8px;cursor:pointer;min-height:44px;padding:8px 12px}
+button:hover{background:#35382d}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #f6d69d;outline-offset:3px}
+button[aria-pressed=true],button.primary{color:#211b11;background:var(--gold);border-color:var(--gold);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}nav button{flex:1;font-size:13px;padding:8px 4px;min-height:40px}
+figcaption{padding:10px 12px;font-size:13px;color:var(--muted);background:#191d19}
+#summary{font-weight:600;color:var(--ink)}#notice{margin-top:5px;color:#e3c18a;font-size:12px}
+.panel{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.controls{display:grid;gap:12px}.selection{display:flex;gap:7px;flex-wrap:wrap}
+.chip{min-height:34px;padding:5px 9px;font-size:12px;text-align:left}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.topline button{font-size:12px;min-height:34px}
+.catalog-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(115px,.5fr);gap:8px;margin:12px 0}
+input,select{width:100%;min-height:44px;min-width:0;background:#111713;border:1px solid #53574b;border-radius:8px;padding:8px 10px}
+#catalog{display:grid;gap:6px;max-height:430px;overflow:auto;scrollbar-color:#77694c #1b201d;padding:2px}
+.award-row{display:flex;align-items:center;gap:10px;justify-content:flex-start;text-align:left;padding:7px 10px;min-height:56px;background:#151b17}
+.award-row[aria-pressed=true]{background:#e4c18b;color:#211b11}
+.award-row .mini{width:38px;height:38px;flex:0 0 38px}.award-row .label{min-width:0;flex:1}
+.award-row small{display:block;font-size:12px;opacity:.82;font-weight:400}.row-state{font-size:11px;flex-shrink:0}
+#detail{display:grid;gap:12px}.detail-title{display:flex;align-items:center;gap:12px}
+.detail-title img{width:66px;height:66px;object-fit:contain;background:#f4f1e9;border-radius:8px}
+.detail-title h2{flex:1}#degrees{display:flex;gap:6px;flex-wrap:wrap}
+#degrees button{font-size:13px;flex:1 1 auto}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+#degree-description{font-size:14px}.note{font-size:12px;color:#d4be95}
+#comparison{margin-top:24px}.compare-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+#compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.compare-card{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--panel);display:flex;flex-direction:column}
+.compare-card svg{display:block;width:100%;height:auto;background:#272525}.compare-card .desc{padding:12px;display:grid;gap:8px;flex:1}
+.compare-card p{font-size:13px}.compare-card button{margin-top:auto;font-size:13px}
+details.sources{margin-top:18px;color:var(--muted);font-size:13px}details.sources summary{cursor:pointer;color:var(--gold)}details.sources ul{padding-left:20px}
+[hidden]{display:none!important}
+@media(max-width:760px){main{width:95%;padding-top:10px}.intro{margin:12px 0}.intro p{font-size:13px}.workspace{display:flex;flex-direction:column;gap:12px}figure,.controls{width:100%}figure{position:sticky;top:0;z-index:2}#preview svg{height:min(37dvh,104vw)}figcaption{padding:6px 10px;font-size:12px}#notice{font-size:11px}nav{padding:4px}nav button{min-height:34px;font-size:12px;padding:4px}.panel{padding:12px}#catalog{max-height:290px}.compare-heading h2{font-size:22px}#compare-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#comparison{scroll-margin-top:calc(37dvh + 110px)}}
+@media(max-width:360px){.catalog-tools{grid-template-columns:1fr}#compare-grid{grid-template-columns:1fr}}
+@media(max-height:500px){figure{position:static}#preview svg{height:75vh}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style>
+</head>
+<body>
 <main>
 <a href="./">← Музей воинской славы</a>
-<section>
-<figure>
-<svg viewBox="0 0 1086 1448" role="img" aria-label="Генеральский мундир с выбранными наградами">
-<defs>
-<image id="dress" href="assets/imperial.webp" width="1086" height="1448"/>
-<clipPath id="sash"><path d="M259 254L286 244L396 222L598 577L715 797L799 899L822 870L847 1050L876 1081L848 1120L888 1347L727 1346L735 1155L676 1190L643 1050L568 940L427 700L272 379Z"/></clipPath>
-<clipPath id="neck"><path d="M508 207H574V350H508Z"/></clipPath>
-<clipPath id="bar"><path d="M610 319H794L812 382V447H663V441H606Z"/></clipPath>
-<clipPath id="andrew"><path d="M671 450H820V607H775L743 612H731L695 604L678 586V579L666 567L663 545L648 540L648 524L666 518L671 492Z"/></clipPath>
-<clipPath id="vladimir"><path d="M665 615L726 619L734 609H745L751 619L810 615V756H711L665 710Z"/></clipPath>
-</defs>
-<image id="plain" href="assets/imperial-base.webp" width="1086" height="1448"/>
-<use href="#dress" clip-path="url(#sash)"/>
-<use href="#dress" clip-path="url(#neck)"/>
-<use href="#dress" transform="translate(0 -14)" clip-path="url(#bar)"/>
-<use href="#dress" transform="translate(12 0)" clip-path="url(#andrew)"/>
-<use href="#dress" transform="translate(12 0)" clip-path="url(#vladimir)"/>
-</svg>
-<nav aria-label="Масштаб">
-<button aria-pressed="true" data-box="0 0 1086 1448">Весь мундир</button>
-<button aria-pressed="false" data-box="279 140 620 660">На груди</button>
-<button aria-pressed="false" data-box="585 901 410 495">На ленте</button>
-</nav>
-</figure>
-<article>
-<small>Российская империя · 1907–1917</small>
+<header class="intro">
+<div class="eyebrow">Российская империя · 1698–1917</div>
 <h1>Парадный мундир генерала</h1>
-<label><input type="checkbox" checked>Андреевская лента со знаком ордена</label>
-<label><input type="checkbox" checked>Шейный крест Святого Владимира</label>
-<label><input type="checkbox" checked>Колодка с крестом и медалями</label>
-<label><input type="checkbox" checked>Звезда ордена Святого Андрея Первозванного</label>
-<label><input type="checkbox" checked>Звезда ордена Святого Владимира</label>
-<footer><button id="full">Надеть всё</button><button id="clear">Снять всё</button></footer>
-<p>Художественная реконструкция. Награды можно сочетать свободно. Детали знаков и их расположение показаны условно.</p>
-<a href="https://shm.ru/order/">Об орденах в Историческом музее ↗</a>
-</article>
+<p>Выберите награду из имперского зала, примерьте её и сравните степени на одном мундире.</p>
+</header>
+<section class="workspace" aria-label="Примерочная наград">
+<figure>
+<div id="preview"></div>
+<nav aria-label="Масштаб мундира">
+<button data-view="full" aria-pressed="true">Весь мундир</button>
+<button data-view="chest" aria-pressed="false">На груди</button>
+<button data-view="waist" aria-pressed="false">На ленте</button>
+</nav>
+<figcaption><div id="summary" aria-live="polite"></div><div id="notice"></div></figcaption>
+</figure>
+<div class="controls">
+<div class="panel">
+<div class="topline"><h2>На мундире</h2><button id="clear" type="button">Снять всё</button></div>
+<div class="selection" id="selected" style="margin-top:10px"></div>
+</div>
+<div class="panel" id="detail">
+<div class="detail-title"><img id="photo" alt="Музейный образец награды" onerror="this.hidden=true"><h2 id="award-name"></h2></div>
+<h3 id="degree-title">Степень награды</h3>
+<div id="degrees" role="group" aria-labelledby="degree-title"></div>
+<p id="degree-description"></p>
+<p id="award-note" class="note" hidden></p>
+<div class="actions"><button id="wear" class="primary">Надеть</button><button id="compare">Сравнить степени</button></div>
+</div>
+<div class="panel">
+<div class="topline"><h2>Каталог наград</h2><span id="catalog-count" class="note"></span></div>
+<div class="catalog-tools">
+<input id="search" type="search" placeholder="Поиск награды…" aria-label="Поиск награды">
+<select id="category" aria-label="Категория"><option value="all">Все категории</option><option value="order">Ордена</option><option value="distinction">Знаки отличия</option><option value="medal">Медали</option></select>
+</div>
+<div id="catalog" aria-label="Список наград"></div>
+</div>
+</div>
 </section>
+<section id="comparison" hidden>
+<div class="compare-heading"><h2 id="compare-title">Сравнение степеней</h2><button id="close-compare">Закрыть</button></div>
+<p style="margin-bottom:12px">Каждый вариант показан отдельно, без других наград.</p>
+<nav id="compare-zoom" aria-label="Масштаб сравнения" style="border-top:0;padding:0 0 12px;max-width:500px">
+<button data-compare-view="full" aria-pressed="true">Весь мундир</button>
+<button data-compare-view="chest" aria-pressed="false">На груди</button>
+<button data-compare-view="waist" aria-pressed="false">На ленте</button>
+</nav>
+<div id="compare-grid"></div>
+</section>
+<p style="margin-top:20px;font-size:13px">Учебная визуализация всех наград текущего имперского зала. Мундир — художественная реконструкция начала XX века; знаки, пропорции и расположение приближённые. Сочетания не проверяются по всем статутам, показана схема парадного ношения. Награды разных периодов могут быть несовместимы.</p>
+<details class="sources"><summary>Исторические источники и примечания</summary><ul>
+<li><a href="https://www.regiment.ru/Doc/A/II/1.htm" target="_blank" rel="noopener">Правила ношения орденов, 1889 г. (ПСЗРИ, № 6445)</a></li>
+<li><a href="https://blog.mediashm.ru/?p=10784" target="_blank" rel="noopener">Государственный исторический музей: Мальтийский крест</a></li>
+<li><a href="https://tarhany.ru/events/news/1497" target="_blank" rel="noopener">Музей-заповедник «Тарханы»: орден Святой Екатерины</a></li>
+<li><a href="https://ar.culture.ru/ru/subject/georgievskiy-krest-4-y-stepeni" target="_blank" rel="noopener">Артефакт: Георгиевский крест, музей-заповедник М. А. Шолохова</a></li>
+<li><a href="https://gwar.mil.ru/informations/awards/georgievskie-nagrady/" target="_blank" rel="noopener">Георгиевские награды и степени</a></li>
+<li><a href="https://www.kskdivniy.ru/museum/eksponaty/medal-v-pamyat-otechestvennoy-voyny-1812-goda-iz-temnoy-bronzy/" target="_blank" rel="noopener">Бронзовые варианты медали 1812 года</a></li>
+<li><a href="https://rusmuseumvrm.ru/data/collections/numismatics/med.a-339/index.php?lang=ru" target="_blank" rel="noopener">Русский музей: медаль 1812 года</a></li>
+</ul></details>
 </main>
 <script>
-const checks = [...document.querySelectorAll('input')];
-const layers = document.querySelectorAll('use');
+"use strict";
+// Catalog keys match the museum's existing imperial exhibits.
+// One grade per award is selected for clarity; combinations are schematic.
+const R={
+ blue:['#75b8e3'], red:['#bc233c'], eagle:['#2c437c'], malta:['#343337'],
+ vlad:['#171717','#a91e28','#a91e28','#a91e28','#171717'], anna:['#e8b746','#af1829','#af1829','#af1829','#af1829','#af1829','#e8b746'],
+ stan:['#b21d31','#f3e7d8','#b21d31','#b21d31','#b21d31','#b21d31','#b21d31','#f3e7d8','#b21d31'],
+ george:['#df8a25','#1c1917','#df8a25','#1c1917','#df8a25','#1c1917','#df8a25'],
+ catherine:['#eee8df','#bb3448','#bb3448','#bb3448','#bb3448','#bb3448','#eee8df'],
+ paris:['#75b8e3','#75b8e3','#75b8e3','#e68b2a','#20201b','#e68b2a','#20201b']
+};
+const roman=['I','II','III','IV'];
+const g=(label,kind,desc,more={})=>({label,kind,desc,...more});
+const sash=(side='right',star='left')=>({side,star});
+const standard=(side='right',star='left')=>[
+ g('I степень','sash','Широкая плечевая лента с большим крестом и орденская звезда.',sash(side,star)),
+ g('II степень','neck','Крест на шейной ленте.'),
+ g('III степень','chest','Крест на нагрудной ленте.')];
+const four=()=>[
+ g('I степень','sash','Большой крест на широкой ленте через правое плечо, звезда на левой стороне груди.',sash()),
+ g('II степень','neck','Крупный шейный крест и звезда на левой стороне груди.',{star:'left',size:74}),
+ g('III степень','neck','Шейный крест меньшего размера, без звезды.',{size:54}),
+ g('IV степень','chest','Небольшой крест на нагрудной ленте.')];
+const georgeGrades=()=>roman.map((n,i)=>g(n+' степень','chest',(i<2?'Золотой':'Серебряный')+' знак на Георгиевской ленте'+(i%2===0?' с бантом.':', без банта.'),{metal:i<2?'gold':'silver',bow:i%2===0}));
+const data=[
+ {id:'andrew',name:'Орден Святого Андрея Первозванного',aliases:'апостол',type:'order',color:'blue',shape:'andrew',mark:'S A',grades:[g('Единственная степень','sash','Голубая лента через правое плечо, знак с косым крестом и серебряная восьмиконечная звезда.',sash())]},
+ {id:'catherine',name:'Орден Святой Екатерины',aliases:'великомученица дамский освобождение',type:'order',color:'catherine',shape:'oval',mark:'СЕ',note:'Женский орден: показ на генеральском мундире исключительно учебный, в действительности носился на соответствующем женском придворном наряде.',grades:[g('Большой крест','sash','Широкая красная лента с серебристой каймой через правое плечо, знак и звезда.',sash()),g('Малый крест','chest','Меньший овальный знак на банте слева на груди, без звезды.',{bow:true})]},
+ {id:'nevsky',name:'Орден Святого Александра Невского',type:'order',color:'red',shape:'nevsky',mark:'СА',grades:[g('Единственная степень','sash','Красная лента через левое плечо, знак и звезда на левой стороне груди.',sash('left'))]},
+ {id:'white-eagle',name:'Орден Белого Орла',type:'order',color:'eagle',shape:'eagle',mark:'БО',starMetal:'gold',grades:[g('Единственная степень','sash','Тёмно-синяя лента через левое плечо, знак и золотистая звезда.',sash('left'))]},
+ {id:'malta',name:'Орден Святого Иоанна Иерусалимского',aliases:'мальтийский крест',type:'order',color:'malta',shape:'malta',mark:'',note:'Исторический орден Павла I; к началу XX века уже был упразднён. На этом мундире показан для сравнения.',grades:[g('Большой командорский крест','neck','Крупный белый крест на чёрной шейной ленте и мальтийская звезда.',{star:'left',size:79}),g('Командорский крест','neck','Белый мальтийский крест меньшего размера на шее.',{size:58}),g('Кавалерский крест','chest','Малый мальтийский крест на чёрной ленте на груди.')]},
+ {id:'vladimir',name:'Орден Святого Владимира',aliases:'равноапостольный князь',type:'order',color:'vlad',shape:'vladimir',mark:'СВ',grades:four()},
+ {id:'anna',name:'Орден Святой Анны',type:'order',color:'anna',shape:'anna',mark:'СА',grades:[...standard('left','right'),g('IV степень','separate','Небольшой знак на эфесе; на груди или шее не носился. Показан отдельно.') ]},
+ {id:'stanislav',name:'Орден Святого Станислава',type:'order',color:'stan',shape:'stanislav',mark:'SS',grades:standard()},
+ {id:'george',name:'Орден Святого Георгия',aliases:'военный великомученик победоносец',type:'order',color:'george',shape:'george',mark:'СГ',starMetal:'gold',grades:four()},
+ {id:'george-cross',name:'Георгиевский крест',type:'distinction',color:'george',shape:'crossMetal',mark:'СГ',note:'Знак для нижних чинов; размещение на генеральском мундире служит учебному сравнению. С 1916 года использовались заменители драгоценных металлов.',grades:georgeGrades()},
+ {id:'george-medal',name:'Георгиевская медаль «За храбрость»',type:'medal',color:'george',shape:'medal',mark:'ЗХ',grades:georgeGrades()},
+ {id:'1812',name:'Медаль «В память Отечественной войны 1812 года»',type:'medal',color:'blue',shape:'medal',mark:'1812',grades:[g('Серебряная','chest','Серебряная медаль на голубой Андреевской ленте.',{metal:'silver'}),g('Бронзовая (дворяне)','chest','Тёмная бронза на красно-чёрной Владимирской ленте.',{metal:'bronze',color:'vlad'}),g('Бронзовая (купцы)','chest','Тёмная бронза на красно-жёлтой Аннинской ленте.',{metal:'bronze',color:'anna'})]},
+ {id:'paris',name:'Медаль «За взятие Парижа»',type:'medal',color:'paris',shape:'medal',mark:'1814',grades:[g('Без степеней','chest','Серебряная медаль на соединённой Андреевско-Георгиевской ленте.',{metal:'silver'})]},
+ {id:'sevastopol',name:'Медаль «За защиту Севастополя»',type:'medal',color:'george',shape:'medal',mark:'1855',grades:[g('Без степеней','chest','Серебряная медаль на Георгиевской ленте.',{metal:'silver'})]},
+ {id:'rescue',name:'Медаль «За спасение погибавших»',type:'medal',color:'vlad',shape:'medal',mark:'СП',grades:[g('Серебряная','chest','Серебряная медаль на Владимирской ленте.',{metal:'silver'}),g('Золотая','chest','Золотая медаль на Владимирской ленте.',{metal:'gold'})]}
+];
+const byId=Object.fromEntries(data.map(a=>[a.id,a]));
+const catNames={order:'Орден',distinction:'Знак отличия',medal:'Медаль'};
+const boxes={full:'0 0 1086 1448',chest:'260 145 620 760',waist:'195 695 710 690'};
+const $=s=>document.querySelector(s);
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let seq=0,view='full',compareView='full',current='george',grade=0,comparison=false,message='';
+let worn=new Map([['george',0]]);
+const preferred={};
+const queryAward=new URLSearchParams(location.search).get('award')?.replace(/^imp-/,'');
+if(Object.hasOwn(byId,queryAward)){current=queryAward;worn=new Map([[current,0]]);}
+function defs(p){
+ const grad=(id,colors)=>'<linearGradient id="'+p+id+'" x1="0" x2="1" y1="0" y2="1">'+colors.map((c,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>';
+ return '<defs>'+grad('gold',['#7b4c1a','#ffdf86','#a46c27','#efd18d','#91622b'])+grad('silver',['#5e6462','#f7f5e9','#9ea3a1','#fffdf1','#70746f'])+grad('bronze',['#38261b','#9c6a42','#574031','#ba8859','#4f3626'])+grad('red',['#6e0d1b','#d84647','#a71727','#6f0917'])+'<linearGradient id="'+p+'light" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#fff" stop-opacity=".17"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".27"/></linearGradient><filter id="'+p+'shadow" x="-35%" y="-35%" width="170%" height="170%"><feDropShadow dx="2" dy="4" stdDeviation="3" flood-opacity=".5"/></filter></defs>';
+}
+const fill=(p,id)=>'url(#'+p+id+')';
+const starPts=(outer,inner,n,offset=-Math.PI/2)=>Array.from({length:n*2},(_,i)=>{let r=i%2?inner:outer,t=offset+i*Math.PI/n;return (r*Math.cos(t)).toFixed(2)+','+(r*Math.sin(t)).toFixed(2)}).join(' ');
+const loop=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+function emblem(p,a,v){
+ const metal=fill(p,v.metal||'gold'),gold=fill(p,'gold'),silver=fill(p,'silver'),red=fill(p,'red');
+ let out='';
+ const cross=(path,paint,border=gold,sw=2.5)=>'<path d="'+path+'" fill="'+paint+'" stroke="'+border+'" stroke-width="'+sw+'" stroke-linejoin="round"/>';
+ const regular='M-14 -14L-26 -45H26L14 -14L45 -26V26L14 14L26 45H-26L-14 14L-45 26V-26Z';
+ const malta='M0 -7L-29 -44L0 -29L29 -44L7 0L44 -29L29 0L44 29L0 7L29 44L0 29L-29 44L-7 0L-44 29L-29 0L-44 -29Z';
+ const eagle=(c)=>'<g fill="'+c+'" stroke="'+gold+'" stroke-width="1.4"><path d="M0 30L-10 15L-30 20L-42 2L-46 -25L-30 -18L-18 -3L-10 -4L-13 -21L-25 -26L-17 -33L-7 -26L0 -8L7 -26L17 -33L25 -26L13 -21L10 -4L18 -3L30 -18L46 -25L42 2L30 20L10 15Z"/><path d="M-19 -37L-17 -42L-12 -37L-8 -42L-7 -34H-20Z M7 -34L8 -42L12 -37L17 -42L19 -37L20 -34Z" fill="'+gold+'"/></g>';
+ if(a.shape==='medal'){
+  out='<circle r="42" fill="'+metal+'" stroke="#61543c" stroke-width="1.7"/><circle r="36" fill="none" stroke="#fff4cc" stroke-opacity=".53" stroke-width="1.3"/>';
+  if(a.id==='1812')out+='<path d="M-23 4L0 -25L23 4Z" fill="none" stroke="#62543a" stroke-width="2"/><ellipse cy="-4" rx="8" ry="3" fill="#584936"/>';
+  else out+='<path d="M-14 17Q-5 12 -7 5L-15 0L-10 -5Q-16 -23 2 -25Q16 -24 16 -9L10 0L11 7L23 19Z" fill="#4a3e2e" opacity=".55" stroke="#fff5dd" stroke-opacity=".5"/>';
+  out+='<text x="0" y="31" font-size="12" font-family="Georgia" text-anchor="middle" fill="#3c3023" font-weight="bold">'+safe(a.mark)+'</text>';
+ }else if(a.shape==='oval'){
+  out=loop(8,i=>'<g transform="rotate('+i*45+')"><path d="M-15 -54H15L9 -21H-9Z" fill="'+silver+'" stroke="'+gold+'"/><circle cy="-45" r="5" fill="#fffdf3"/><circle cy="-33" r="4" fill="#e1e3dc"/></g>')+'<ellipse rx="25" ry="31" fill="'+red+'" stroke="'+gold+'" stroke-width="5"/><path d="M-13 18L-7 -5L-3 -18L6 -18L11 -5L17 18Z" fill="#eee7d2"/><circle cy="-15" r="6" fill="#ddb89a"/><path d="M-14 -9H-3M-9 -16V3" stroke="#fff9ed" stroke-width="3"/>';
+ }else if(a.shape==='andrew'){
+  out=eagle('#22221b')+'<g transform="rotate(45)">'+cross('M-8 -43H8V-8H39V8H8V43H-8V8H-39V-8H-8Z','#4589cd')+'</g><path d="M-4 -21L4 -21L7 3L-2 23L-6 2Z" fill="#d2a26e"/><circle cy="-26" r="5" fill="#ddbb8e"/><path d="M-4 -15L-18 -28M4 -15L18 -28" stroke="#ddb98a" stroke-width="4"/>';
+ }else if(a.shape==='eagle'){
+  out=eagle('#1b1b19')+'<g transform="scale(.68)">'+cross(malta,red)+'</g><g transform="scale(.48)">'+eagle('#e9e9df')+'</g>';
+ }else if(a.shape==='malta'){
+  out=cross(malta,'#f8f6ea')+ '<path d="M-14 -46L-20 -58L-8 -53L0 -61L8 -53L20 -58L14 -46Z" fill="'+gold+'" stroke="#9e7126"/>';
+ }else{
+  let paint=a.shape==='crossMetal'?metal:a.shape==='george'?'#f4f1e6':red;
+  if(['nevsky','stanislav','anna'].includes(a.shape))out+=loop(4,i=>'<g transform="rotate('+i*90+') translate(27 -27)"><path d="M0 -12L-7 -6L-14 -12L-13 0L-5 8L0 13L5 8L13 0L14 -12L7 -6Z" fill="'+gold+'"/></g>');
+  out+=cross(a.shape==='stanislav'?malta:regular,paint,a.shape==='vladimir'?'#29231e':a.shape==='crossMetal'?metal:gold,a.shape==='vladimir'?5:2.6);
+  if(a.shape==='vladimir')out+=cross(regular,'none',gold,1.2);
+  if(a.shape==='stanislav')out+=loop(4,i=>'<g transform="rotate('+90*i+')"><circle cx="-24" cy="-40" r="4" fill="'+gold+'"/><circle cx="24" cy="-40" r="4" fill="'+gold+'"/></g>');
+  out+='<circle r="15" fill="'+(a.shape==='crossMetal'?metal:a.shape==='george'?'#a42229':a.shape==='vladimir'?'#211d1a':'#eee7ce')+'" stroke="'+gold+'" stroke-width="2.5"/>';
+  if(['george','crossMetal','nevsky'].includes(a.shape))out+='<g fill="none" stroke="'+(a.shape==='crossMetal'?'#685c45':'#f1e4c1')+'" stroke-width="2.1"><path d="M-10 5Q-11 -3 -3 -3L4 2L8 -7L11 -4L7 6L1 8L-5 7L-8 12M4 8L8 13M-4 -3L-1 -9L2 -5L8 -13"/><circle cx="-1" cy="-11" r="2" fill="#e6c690"/></g>';
+  else out+='<text y="4" text-anchor="middle" font-family="Georgia" font-size="12" font-weight="bold" fill="'+(a.shape==='vladimir'?'#f1dba6':'#8c2321')+'">'+safe(a.mark)+'</text>';
+ }
+ return out;
+}
+function badge(p,a,v,x,y,size,shadow=true){
+ return '<g transform="translate('+x+' '+y+') scale('+size/100+')" '+(shadow?'filter="'+fill(p,'shadow')+'"':'')+'>'+emblem(p,a,v)+'</g>';
+}
+function star(p,a,v,x,y,size){
+ const m=fill(p,a.starMetal||'silver'), gold=fill(p,'gold');
+ return '<g transform="translate('+x+' '+y+') scale('+size/100+')" filter="'+fill(p,'shadow')+'"><polygon points="'+starPts(50,24,a.id==='george'?4:8)+'" fill="'+m+'" stroke="#a49268" stroke-width="1.5"/>'+loop(a.id==='george'?32:48,i=>'<path transform="rotate('+i*360/(a.id==='george'?32:48)+')" d="M0 -20L0 -'+(i%6===0?48:31)+'" stroke="#fff7d9" stroke-opacity=".58" stroke-width=".7"/>')+'<circle r="21" fill="'+gold+'" stroke="#695231" stroke-width="1.8"/><circle r="17" fill="'+(a.id==='george'?'#211f1a':a.id==='andrew'?'#6aabd0':a.id==='vladimir'?'#222':'#ad2932')+'" stroke="#f8e3b2" stroke-width="1.4"/><text y="5" text-anchor="middle" font-size="13" font-family="Georgia" font-weight="bold" fill="#f8e5b3">'+safe(a.mark||'✠')+'</text></g>';
+}
+function ribbon(p,colors,x,y,w,h,ang=0,neck=false){
+ // Broad flat textile strip with bands along its long axis.
+ let parts=colors.map((c,i)=>'<rect x="'+(-w/2+i*w/colors.length)+'" y="'+(-h/2)+'" width="'+(w/colors.length+.1)+'" height="'+h+'" fill="'+c+'"/>').join('');
+ return '<g transform="translate('+x+' '+y+') rotate('+ang+')" '+(neck?'':'filter="'+fill(p,'shadow')+'"')+'>'+parts+'<rect x="'+(-w/2)+'" y="'+(-h/2)+'" width="'+w+'" height="'+h+'" fill="'+fill(p,'light')+'" stroke="#000" stroke-opacity=".16"/></g>';
+}
+function bow(p,colors,x,y,w){
+ let c=colors[Math.floor(colors.length/2)],edge=colors[0];
+ return '<g transform="translate('+x+' '+y+') scale('+w/70+')" filter="'+fill(p,'shadow')+'"><path d="M-4 0L-33 -14Q-39 1 -31 17L0 5L31 17Q39 1 33 -14L4 0Z" fill="'+c+'" stroke="'+edge+'" stroke-width="4"/><path d="M-5 3L-18 25L-3 20L3 7L17 25L22 18L6 2" fill="'+c+'" stroke="'+edge+'" stroke-width="3"/><rect x="-7" y="-7" width="14" height="14" rx="3" fill="'+edge+'" stroke="'+c+'" stroke-width="2"/></g>';
+}
+function neckRibbon(p,cols,x,y,size){
+ let w=size*.38,h=size*.58;
+ return ribbon(p,cols,x-w*.37,y-h*.35,w*.57,h,-26,true)+ribbon(p,cols,x+w*.37,y-h*.35,w*.57,h,26,true);
+}
+function getGrade(a,v){return {a,v,colors:R[v.color||a.color]};}
+function scene(entries,box='full',label='Мундир с выбранными наградами'){
+ let p='d'+(++seq)+'_', body=[], ornaments=[], sashes=entries.filter(e=>e.v.kind==='sash'), necks=entries.filter(e=>e.v.kind==='neck'), chests=entries.filter(e=>e.v.kind==='chest'), stars=entries.filter(e=>e.v.star), separate=entries.filter(e=>e.v.kind==='separate');
+ sashes.forEach(({a,v,colors},i)=>{
+  let right=v.side!=='left', cx=right?552:534, cy=632, angle=right?-32:32;
+  // Viewer-facing left is the wearer's right. Sash extends shoulder to opposite hip.
+  body.push(ribbon(p,colors,cx,cy,99,921,angle));
+  let x=right?800:286;ornaments.push(bow(p,colors,x,1024,113),badge(p,a,v,x,1085,103));
+ });
+ necks.forEach(({a,v,colors},i)=>{
+  let size=v.size||64,x=543,y=268+i*79;
+  ornaments.push(neckRibbon(p,colors,x,y,size),badge(p,a,v,x,y+size*.38,size));
+ });
+ chests.forEach(({a,v,colors},i)=>{
+  let x=682+(i%3)*59,y=352+Math.floor(i/3)*102;
+  ornaments.push(ribbon(p,colors,x,y,40,43,0),v.bow?bow(p,colors,x,y-10,52):'',badge(p,a,v,x,y+43,52));
+ });
+ let starCount={left:0,right:0},starStart=chests.length?Math.max(505,365+Math.ceil(chests.length/3)*102):418;
+ stars.forEach(({a,v})=>{
+  let side=v.star, i=starCount[side]++,x=(side==='right'?300:724)+(i%2)*75,y=(side==='right'?463:starStart)+Math.floor(i/2)*94;
+  ornaments.push(star(p,a,v,x,y,96));
+ });
+ separate.forEach(({a,v},i)=>{
+  let x=360,y=695+i*125;
+  ornaments.push('<rect x="'+(x-87)+'" y="'+(y-68)+'" width="174" height="125" rx="12" fill="#1c1c19" stroke="#bca475" stroke-width="2"/>',badge(p,a,v,x,y-10,64),'<text x="'+x+'" y="'+(y+40)+'" text-anchor="middle" fill="#f4dcaa" font-size="17">Отдельный знак</text>');
+ });
+ return '<svg viewBox="'+(boxes[box]||boxes.full)+'" role="img" aria-label="'+safe(label)+'" xmlns="http://www.w3.org/2000/svg">'+defs(p)+'<image href="assets/imperial-base.webp" width="1086" height="1448"/>'+body.join('')+ornaments.join('')+'</svg>';
+}
+function mini(a,v){
+ let p='m'+(++seq)+'_';
+ return '<svg class="mini" viewBox="-58 -64 116 122" aria-hidden="true">'+defs(p)+emblem(p,a,v)+'</svg>';
+}
+function onBody(){return [...worn].map(([id,i])=>getGrade(byId[id],byId[id].grades[i]));}
+function degree(id,index){return byId[id].grades[index];}
+function choose(id){
+ current=id;compareView='full';grade=worn.get(id)??preferred[id]??0;comparison=false;message='';render();
+}
+function wear(id,index){
+ const v=degree(id,index);message='';
+ if(v.kind==='sash'){
+  for(const [other,i] of worn){
+   if(other!==id&&degree(other,i).kind==='sash'){
+    worn.delete(other);message='Предыдущая плечевая лента снята: в примерочной показывается одна широкая лента за раз.';
+   }
+  }
+ }
+ worn.set(id,index);
+}
+function chooseGrade(index){
+ grade=index;preferred[current]=index;
+ if(worn.has(current))wear(current,index);
+ render();
+}
 function render(){
-  checks.forEach((box,i)=>layers[i].style.display=box.checked?'inline':'none');
+ const a=byId[current],v=a.grades[grade];
+ $('#preview').innerHTML=scene(onBody(),view);
+ $('#summary').textContent=worn.size?'Выбрано наград: '+worn.size:'Мундир без наград';
+ $('#notice').textContent=message||([...worn.keys()].some(id=>byId[id].note)?'Некоторые знаки показаны условно — см. примечания к наградам.':'');
+ $('#selected').replaceChildren();
+ if(!worn.size)$('#selected').textContent='Выберите награду в каталоге.';
+ for(const [id,i] of worn){
+  const btn=document.createElement('button');btn.className='chip';btn.textContent=byId[id].name+' · '+degree(id,i).label+' ×';btn.setAttribute('aria-label','Снять: '+byId[id].name);btn.onclick=()=>{worn.delete(id);message='';render();};$('#selected').append(btn);
+ }
+ $('#clear').disabled=!worn.size;
+ $('#award-name').textContent=a.name;
+ let photo=$('#photo');if(photo.getAttribute('src')!==('imp-'+a.id+'.jpg')){photo.hidden=false;photo.src='imp-'+a.id+'.jpg';}
+ $('#degree-title').textContent=a.grades.length===1?'Вариант награды':a.type==='medal'&&['1812','rescue'].includes(a.id)?'Вариант медали':'Степень награды';
+ $('#degrees').replaceChildren();
+ a.grades.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v.label;b.setAttribute('aria-pressed',String(i===grade));b.onclick=()=>{chooseGrade(i);$('#degrees').children[i].focus({preventScroll:true});};$('#degrees').append(b);});
+ $('#degree-description').textContent=v.desc;
+ $('#award-note').hidden=!a.note;$('#award-note').textContent=a.note||'';
+ $('#wear').textContent=worn.has(current)?'Снять с мундира':'Надеть на мундир';
+ $('#wear').onclick=()=>{message='';if(worn.has(current))worn.delete(current);else wear(current,grade);render();};
+ $('#compare').hidden=a.grades.length<2;
+ renderCatalog();
+ renderCompare();
 }
-checks.forEach(box=>box.onchange=render);
-for(const id of ['full','clear']){
-  document.getElementById(id).onclick=()=>{
-    checks.forEach(box=>box.checked=id==='full');
-    render();
-  };
+function renderCatalog(){
+ const s=$('#search').value.toLocaleLowerCase('ru').replace(/ё/g,'е').trim(),cat=$('#category').value;
+ const list=data.filter(a=>(cat==='all'||a.type===cat)&&(!s||(a.name+' '+(a.aliases||'')+' '+a.grades.map(v=>v.label).join(' ')).toLocaleLowerCase('ru').replace(/ё/g,'е').includes(s)));
+ $('#catalog-count').textContent=list.length+' из '+data.length;
+ const catalog=$('#catalog'),scroll=catalog.scrollTop;
+ catalog.replaceChildren();
+ if(!list.length){const p=document.createElement('p');p.textContent='Награды не найдены.';catalog.append(p);}
+ for(const a of list){
+  const i=worn.get(a.id)??preferred[a.id]??0;
+  let b=document.createElement('button');b.className='award-row';b.setAttribute('aria-pressed',String(a.id===current));b.dataset.id=a.id;
+  b.innerHTML=mini(a,a.grades[i])+'<span class="label">'+safe(a.name)+'<small>'+catNames[a.type]+' · '+(a.grades.length>1?a.grades.length+' '+(a.grades.length===4||a.grades.length===3||a.grades.length===2?'варианта':'вариантов'):'один вариант')+'</small></span>'+(worn.has(a.id)?'<span class="row-state">На мундире</span>':'');
+  b.onclick=()=>{choose(a.id);if(window.matchMedia('(max-width:760px)').matches){const top=$('#detail').getBoundingClientRect().top+window.scrollY-document.querySelector('figure').offsetHeight-12;window.scrollTo({top:Math.max(0,top),behavior:'auto'});$('#wear').focus({preventScroll:true});}else $('#catalog').querySelector('[data-id="'+a.id+'"]').focus({preventScroll:true});};catalog.append(b);
+ }
+ catalog.scrollTop=scroll;
 }
-const views=document.querySelectorAll('nav button');
-views.forEach(button=>button.onclick=()=>{
-  document.querySelector('svg').setAttribute('viewBox',button.dataset.box);
-  views.forEach(item=>item.setAttribute('aria-pressed',String(item===button)));
+function renderCompare(){
+ const a=byId[current];
+ $('#comparison').hidden=!comparison||a.grades.length<2;
+ if($('#comparison').hidden)return;
+ $('#compare-title').textContent='Сравнение: '+a.name;
+ document.querySelectorAll('#compare-zoom button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.compareView===compareView)));
+ const grid=$('#compare-grid');grid.replaceChildren();
+ a.grades.forEach((v,i)=>{
+  let card=document.createElement('article');card.className='compare-card';
+  // Same full uniform scale across all cards reveals placement differences.
+  card.innerHTML=scene([getGrade(a,v)],compareView,a.name+' — '+v.label)+'<div class="desc"><h3>'+safe(v.label)+'</h3><p>'+safe(v.desc)+'</p><button'+(i===grade?' aria-pressed="true"':' aria-pressed="false"')+'>Примерить</button></div>';
+  card.querySelector('button').onclick=()=>{grade=i;preferred[current]=i;wear(current,i);render();$('#preview').scrollIntoView({block:'start'});};
+  grid.append(card);
+ });
+}
+$('#compare').onclick=()=>{comparison=!comparison;renderCompare();if(comparison)$('#comparison').scrollIntoView({block:'start'});};
+document.querySelectorAll('#compare-zoom button').forEach(b=>b.onclick=()=>{compareView=b.dataset.compareView;renderCompare();});
+$('#close-compare').onclick=()=>{comparison=false;renderCompare();$('#compare').focus();};
+$('#clear').onclick=()=>{worn.clear();message='';render();};
+$('#search').addEventListener('input',renderCatalog);$('#category').addEventListener('change',renderCatalog);
+document.querySelectorAll('figure nav button').forEach(b=>b.onclick=()=>{
+ view=b.dataset.view;document.querySelectorAll('figure nav button').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));$('#preview').innerHTML=scene(onBody(),view);
 });
-window.addEventListener('pageshow',render);
+render();
 </script>
+</body>
 </html>
