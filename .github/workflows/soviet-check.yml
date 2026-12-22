@@ -1,0 +1,27 @@
+name: Soviet fitting browser check
+on:
+  pull_request:
+    paths:
+      - soviet.html
+      - tests/soviet-browser-check.cjs
+      - .github/workflows/soviet-check.yml
+  push:
+    branches: [soviet-award-degrees]
+    paths:
+      - soviet.html
+      - tests/soviet-browser-check.cjs
+      - .github/workflows/soviet-check.yml
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/soviet-browser-check.cjs
