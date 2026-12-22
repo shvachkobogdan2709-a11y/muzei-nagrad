@@ -5,6 +5,10 @@ on:
       - index.html
       - exhibition.html
       - hall-design.css
+      - rf.html
+      - assets/rf-*
+      - assets/rf-awards/**
+      - tests/rf-browser-check.cjs
       - tests/fitting-card-browser-check.cjs
       - .github/workflows/fitting-card-check.yml
   push:
@@ -13,6 +17,10 @@ on:
       - index.html
       - exhibition.html
       - hall-design.css
+      - rf.html
+      - assets/rf-*
+      - assets/rf-awards/**
+      - tests/rf-browser-check.cjs
       - tests/fitting-card-browser-check.cjs
       - .github/workflows/fitting-card-check.yml
 permissions:
@@ -29,3 +37,4 @@ jobs:
       - run: npm install --no-save playwright@1.62.1
       - run: npx playwright install --with-deps chromium
       - run: node tests/fitting-card-browser-check.cjs
+      - run: node tests/rf-browser-check.cjs

@@ -556,6 +556,8 @@ dialog{border-radius:12px;background:#16161b}
 body[data-era="empire"] #halls .imperial-fitting{display:block;margin:16px 0}
 #halls .soviet-fitting{display:none}
 body[data-era="ussr"] #halls .soviet-fitting{display:block;margin:16px 0}
+#halls .rf-fitting{display:none}
+body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
 </style>
 
 <style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
@@ -684,6 +686,16 @@ body[data-era="ussr"] #halls .soviet-fitting{display:block;margin:16px 0}
           <span class="fitting-copy">
             <span class="fitting-title">Виртуальная примерочная</span>
             <span class="fitting-description">Награды Российской империи на мундире и сравнение степеней.</span>
+            <span class="fitting-action">Открыть примерочную <span aria-hidden="true">→</span></span>
+          </span>
+        </a>
+    </div>
+    <div class="rf-fitting">
+        <a class="fitting-card" href="rf.html?v=1" aria-label="Виртуальная примерочная — Российская Федерация">
+          <span class="fitting-visual"><img src="assets/rf-base.webp" alt="" width="108" height="144" loading="lazy" decoding="async"></span>
+          <span class="fitting-copy">
+            <span class="fitting-title">Виртуальная примерочная</span>
+            <span class="fitting-description">Награды Российской Федерации на кителе и сравнение степеней.</span>
             <span class="fitting-action">Открыть примерочную <span aria-hidden="true">→</span></span>
           </span>
         </a>
@@ -1798,7 +1810,7 @@ const HALL_STYLE = {
 const hallById=Object.fromEntries(HALLS.map(h=>[h.id,h]));
 const eraOf=a=>hallById[a.hall].era;
 let era="ussr", hallFilter="all", query="";
-try{ const e=localStorage.getItem("museum-era"); if(ERAS.some(x=>x.id===e)) era=e; }catch(e){}
+try{ const e=new URLSearchParams(location.search).get("era")||localStorage.getItem("museum-era"); if(ERAS.some(x=>x.id===e)) era=e; }catch(e){}
 const erasEl=document.getElementById("eras"), chips=document.getElementById("chips");
 function renderEras(){
   erasEl.innerHTML=ERAS.map(e=>`<button class="era" type="button" role="tab" data-era="${e.id}" aria-selected="${e.id===era}"><span class="era-num">Зал ${["I","II","III"][ERAS.indexOf(e)]}</span><b>${e.name}</b><span>${e.years} · ${AWARDS.filter(a=>eraOf(a)===e.id).length} эксп.</span><span class="era-desc">${({empire:"От Петра I до Николая II",ussr:"История советских орденов и медалей",rf:"Современная система государственных наград"})[e.id]}</span><span class="era-enter">${e.id===era?"Зал открыт":"Перейти в зал →"}</span></button>`).join("");
@@ -2065,6 +2077,7 @@ function openAward(id){
         <button type="button" class="share-qr" data-qr="${a.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h6v6h-6zM14.5 3.5h6v6h-6zM3.5 14.5h6v6h-6z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 6h1v1H6zM17 6h1v1h-1zM6 17h1v1H6zM14 14h2.5v2.5H14zM18 14h2.5v2.5H18zM14 18h2.5v2.5H14zM18 18h2.5v2.5H18z" fill="currentColor"/></svg><span>QR-код этой карточки</span></button>
         <p class="sub">${a.sub}</p>
         ${eraOf(a)==="ussr"?`<a class="btn ghost" href="soviet.html?v=2&amp;award=${encodeURIComponent(a.id)}" target="_blank" rel="noopener">Примерить и сравнить на кителе ↗</a>`:""}
+        ${eraOf(a)==="rf"?`<a class="btn ghost" href="rf.html?v=1&amp;award=${encodeURIComponent(a.id)}" target="_blank" rel="noopener">Примерить и сравнить на кителе ↗</a>`:""}
         ${a.id==="rf-bravery"?`<p class="zoom-hint">Образец I степени. <a href="https://commons.wikimedia.org/wiki/File:Medal_%22For_Bravery%22_1st_%D0%A1lass_(Russia).png" target="_blank" rel="noopener">Официальный рисунок, указ Президента РФ № 185 от 23.03.2023; Wikimedia Commons, PD-RU-exempt</a>.</p>`:a.id==="rf-fellowship"?`<p class="zoom-hint">Образец 2017 года. <a href="https://commons.wikimedia.org/wiki/File:RUS_For_Strengthening_Military_Cooperation_Medal_(2017).jpg" target="_blank" rel="noopener">Официальный рисунок, приказ Минобороны РФ № 777 от 14.12.2017; Wikimedia Commons, PD-RU-exempt</a>.</p>`:""}
         ${a.id==="border"?`<p class="zoom-hint">Фото и текстуры: <a href="https://commons.wikimedia.org/wiki/File:RIAN_archive_775416_Medal_%22For_Distinction_in_Guarding_the_State_Border_of_the_USSR%22_(cropped).jpg" target="_blank" rel="noopener">архив РИА Новости №775416 / Д. Чернов</a>, <a href="https://commons.wikimedia.org/wiki/File:Soviet_border_guard_medal_reverse.jpg" target="_blank" rel="noopener">Fdutil</a>. <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>. Адаптация: объёмная фотомодель, CC BY-SA 3.0.</p>`:""}
         <dl>
@@ -4040,7 +4053,7 @@ function exhibitViews(a){
  const model=Object.hasOwn(awardModelSources,a.id);
  const uniform=model&&window.AtlasUniform?.supported.includes(a.id);
  const button=(view,title)=>'<button type="button" data-guide-view="'+view+'" data-exhibit="'+esc(a.id)+'">'+title+'</button>';
- return '<div class="g-nav">'+(model?button("3d","Вращать в 3D"):"")+(uniform?button("uniform","На кителе"):"")+button("card","Открыть карточку")+(eraOf(a)==="empire"?'<a class="g-link" href="imperial.html?v=2&amp;award='+encodeURIComponent(a.id)+'" target="_blank" rel="noopener">На мундире ↗</a>':"")+(eraOf(a)==="ussr"?'<a class="g-link" href="soviet.html?v=2&amp;award='+encodeURIComponent(a.id)+'" target="_blank" rel="noopener">Примерить и сравнить ↗</a>':"")+'</div>';
+ return '<div class="g-nav">'+(model?button("3d","Вращать в 3D"):"")+(uniform?button("uniform","На кителе"):"")+button("card","Открыть карточку")+(eraOf(a)==="empire"?'<a class="g-link" href="imperial.html?v=2&amp;award='+encodeURIComponent(a.id)+'" target="_blank" rel="noopener">На мундире ↗</a>':"")+(eraOf(a)==="ussr"?'<a class="g-link" href="soviet.html?v=2&amp;award='+encodeURIComponent(a.id)+'" target="_blank" rel="noopener">Примерить и сравнить ↗</a>':"")+(eraOf(a)==="rf"?'<a class="g-link" href="rf.html?v=1&amp;award='+encodeURIComponent(a.id)+'" target="_blank" rel="noopener">Примерить и сравнить ↗</a>':"")+'</div>';
 }
 function stopPanel(a,note){
  return (a.photo?'<img class="g-exhibit" loading="lazy" src="'+esc(a.photo)+'" alt="'+esc(a.name)+'">':"")+(note?'<p class="g-note">'+esc(note)+'</p>':"")+exhibitViews(a);
