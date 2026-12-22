@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Китель Российской Федерации · Музей воинской славы</title>
+<link rel="icon" href="favicon.png">
+<style>
+:root{color-scheme:dark;--bg:#111413;--panel:#1b201d;--line:#393f36;--ink:#f6f1e7;--muted:#bcb8ac;--gold:#e4c18b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{width:min(1280px,94%);margin:auto;padding:20px 0 42px}a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}h1{font:normal clamp(30px,4vw,48px)/1.07 Georgia,serif;margin:9px 0 12px}h2{font:normal 24px/1.2 Georgia,serif}h3{font-size:15px}p{color:var(--muted)}
+.eyebrow{font-size:12px;letter-spacing:.1em;color:var(--gold);text-transform:uppercase}
+.intro{margin:20px 0}.intro p{max-width:780px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+figure{margin:0;position:sticky;top:10px;background:#20272a;border:1px solid #49433a;border-radius:16px;overflow:hidden}
+#preview svg{display:block;width:100%;height:min(68dvh,780px);background:radial-gradient(#393534,#201e1e)}
+nav{display:flex;padding:7px;gap:6px;border-top:1px solid #49433a}
+button,input,select{font:inherit;color:inherit}button{background:#242923;border:1px solid #514f42;border-radius:8px;cursor:pointer;min-height:44px;padding:8px 12px}
+button:hover{background:#35382d}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #f6d69d;outline-offset:3px}
+button[aria-pressed=true],button.primary{color:#211b11;background:var(--gold);border-color:var(--gold);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}nav button{flex:1;font-size:13px;padding:8px 4px;min-height:40px}
+figcaption{padding:10px 12px;font-size:13px;color:var(--muted);background:#191d19}
+#summary{font-weight:600;color:var(--ink)}#notice{margin-top:5px;color:#e3c18a;font-size:12px}
+.panel{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.controls{display:grid;gap:12px}.selection{display:flex;gap:7px;flex-wrap:wrap}
+.chip{min-height:34px;padding:5px 9px;font-size:12px;text-align:left}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.topline button{font-size:12px;min-height:34px}
+.catalog-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(115px,.5fr);gap:8px;margin:12px 0}
+input,select{width:100%;min-height:44px;min-width:0;background:#111713;border:1px solid #53574b;border-radius:8px;padding:8px 10px}
+#catalog{display:grid;gap:6px;max-height:460px;overflow:auto;scrollbar-color:#77694c #1b201d;padding:2px}
+.award-row{display:flex;align-items:center;gap:10px;justify-content:flex-start;text-align:left;padding:7px 10px;min-height:56px;background:#151b17}
+.award-row[aria-pressed=true]{background:#e4c18b;color:#211b11}
+.award-row .mini{width:44px;height:50px;flex:0 0 44px;object-fit:contain;filter:drop-shadow(0 1px 2px #0006)}.award-row .label{min-width:0;flex:1}
+.award-row small{display:block;font-size:12px;opacity:.82;font-weight:400}.row-state{font-size:11px;flex-shrink:0}
+#detail{display:grid;gap:12px}.detail-title{display:flex;align-items:center;gap:12px}
+.detail-title img{width:90px;height:110px;object-fit:contain;background:#272b23;border-radius:8px;padding:5px}
+.detail-title h2{flex:1;min-width:0;overflow-wrap:anywhere}#degrees{display:flex;gap:6px;flex-wrap:wrap}
+#degrees button{font-size:14px;flex:1 1 auto;min-height:48px;background:#3a3d30;border:2px solid #8a7a50;font-weight:600}#degrees button[aria-pressed=true]{border-color:var(--gold)}.actions #wear{min-height:52px;font-size:16px;font-weight:700;box-shadow:0 0 0 2px rgba(246,214,157,.3)}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+#degree-description{font-size:14px}.note{font-size:12px;color:#d4be95}
+#comparison{margin-top:24px}.compare-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+#compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.compare-card{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--panel);display:flex;flex-direction:column}
+.compare-card svg{display:block;width:100%;height:auto;background:#272525}.compare-card .desc{padding:12px;display:grid;gap:8px;flex:1}
+.grade-detail{display:block;width:100%;height:clamp(115px,20vw,200px);object-fit:contain;padding:7px;background:#282c26;border-radius:8px}.compare-card p{font-size:13px}.compare-card button{margin-top:auto;font-size:15px;min-height:48px;background:var(--gold);color:#211b11;border-color:var(--gold);font-weight:700;box-shadow:0 0 0 2px rgba(246,214,157,.28)}.compare-card button:hover{background:#f3dca8}.compare-card button[aria-pressed=true]{background:#f6d69d;box-shadow:0 0 0 3px #f6d69d80}
+details.sources{margin-top:18px;color:var(--muted);font-size:13px}details.sources summary{cursor:pointer;color:var(--gold)}details.sources ul{padding-left:20px}
+[hidden]{display:none!important}
+@media(max-width:760px){main{width:95%;padding-top:10px}.intro{margin:12px 0}.intro p{font-size:13px}.workspace{display:flex;flex-direction:column;gap:12px}figure,.controls{width:100%}figure{position:sticky;top:0;z-index:2}#preview svg{height:min(37dvh,104vw)}figcaption{padding:6px 10px;font-size:12px}#notice{font-size:11px}nav{padding:4px}nav button{min-height:34px;font-size:12px;padding:4px}.panel{padding:12px}#catalog{max-height:290px}.compare-heading h2{font-size:22px}#compare-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#comparison{scroll-margin-top:calc(37dvh + 110px)}}
+@media(max-width:360px){.catalog-tools{grid-template-columns:1fr}#compare-grid{grid-template-columns:1fr}}
+@media(max-height:500px){figure{position:static}#preview svg{height:75vh}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.compare-heading h2{min-width:0;overflow-wrap:anywhere}.compare-heading button{flex-shrink:0}.detail-parts{display:flex;align-items:center;justify-content:center;gap:4px}.detail-parts .grade-detail{flex:1;min-width:0;width:0}.detail-parts .grade-detail:only-child{width:100%}.detail-title img{flex-shrink:0}@media(max-width:760px){.detail-title img{width:74px;height:90px}.compare-card .desc{padding:9px}.row-state{display:none}}
+</style>
+</head>
+<body>
+<main>
+<a href="exhibition.html?era=rf">← Залы музея</a>
+<header class="intro">
+<div class="eyebrow">Российская Федерация · с 1992 года</div>
+<h1>Китель Российской Федерации</h1>
+<p>Выберите награду из зала Российской Федерации, примерьте её и сравните степени на одном кителе.</p>
+</header>
+<section class="workspace" aria-label="Примерочная наград Российской Федерации">
+<figure>
+<div id="preview"></div>
+<nav aria-label="Масштаб кителя">
+<button data-view="full" aria-pressed="true">Весь китель</button>
+<button data-view="left" aria-pressed="false">Слева на груди</button>
+<button data-view="right" aria-pressed="false">Справа на груди</button>
+</nav>
+<figcaption><div id="summary" aria-live="polite"></div><div id="notice"></div></figcaption>
+</figure>
+<div class="controls">
+<div class="panel">
+<div class="topline"><h2>На кителе</h2><button id="clear" type="button">Снять всё</button></div>
+<div class="selection" id="selected" style="margin-top:10px"></div>
+</div>
+<div class="panel" id="detail">
+<div class="detail-title"><img id="photo" alt="Изображение выбранной степени награды" onerror="this.hidden=true"><h2 id="award-name"></h2></div>
+<h3 id="degree-title">Степень награды</h3>
+<div id="degrees" role="group" aria-labelledby="degree-title"></div>
+<p id="degree-description"></p>
+<p id="award-note" class="note" hidden></p>
+<div class="actions"><button id="wear" class="primary">Надеть</button><button id="compare">Сравнить степени</button></div>
+</div>
+<div class="panel">
+<div class="topline"><h2>Каталог наград</h2><span id="catalog-count" class="note"></span></div>
+<div class="catalog-tools">
+<input id="search" type="search" placeholder="Поиск награды…" aria-label="Поиск награды">
+<select id="category" aria-label="Категория"><option value="all">Все категории</option><option value="order">Ордена</option><option value="distinction">Особые знаки</option><option value="medal">Медали</option></select>
+</div>
+<div id="catalog" aria-label="Список наград"></div>
+</div>
+</div>
+</section>
+<section id="comparison" hidden>
+<div class="compare-heading"><h2 id="compare-title">Сравнение степеней</h2><button id="close-compare">Закрыть</button></div>
+<p style="margin-bottom:12px">Каждая степень показана отдельно. Стороны указаны со стороны владельца кителя; знаки и звёзды дополнительно показаны крупным планом.</p>
+<nav id="compare-zoom" aria-label="Масштаб сравнения" style="border-top:0;padding:0 0 12px;max-width:500px">
+<button data-compare-view="full" aria-pressed="true">Весь китель</button>
+<button data-compare-view="left" aria-pressed="false">Слева на груди</button>
+<button data-compare-view="right" aria-pressed="false">Справа на груди</button>
+</nav>
+<div id="compare-grid"></div>
+</section>
+<p style="margin-top:20px;font-size:13px">Учебная визуализация всех 22 экспонатов зала РФ. Китель — художественная реконструкция парадного образца без знаков звания, а не фотография музейного подлинника. Масштаб, фалды лент и расположение наград приближённые. Примерочная показывает каждую выбранную степень отдельно; совместимость наград и все специальные случаи ношения не проверяются. Знак «Мать-героиня» представлен на кителе условно.</p><details class="sources"><summary>Источники изображений и исторические примечания</summary><p>Для большинства знаков использованы изображения из существующего каталога музея. Изображения отдельных степеней и компонентов — официальные изображения наград из Wikimedia Commons; фон удалён, формат преобразован в WebP, для Георгиевских крестов показана лицевая сторона. Размеры на кителе приблизительные, георгиевский знак I–III степеней представлен изображением знака общего типа с изменённым масштабом.</p><ul><li><a href="https://www.consultant.ru/document/cons_doc_LAW_104589/" target="_blank" rel="noopener">Указ Президента РФ № 1099: наградная система и статуты</a></li><li><a href="https://www.consultant.ru/document/cons_doc_LAW_129201/" target="_blank" rel="noopener">Указ № 573: орден Святой великомученицы Екатерины</a></li><li><a href="https://commons.wikimedia.org/wiki/File:%D0%97%D0%BD%D0%B0%D0%BA_%D0%BE%D1%80%D0%B4%D0%B5%D0%BD%D0%B0_%C2%AB%D0%97%D0%B0_%D0%B7%D0%B0%D1%81%D0%BB%D1%83%D0%B3%D0%B8_%D0%BF%D0%B5%D1%80%D0%B5%D0%B4_%D0%9E%D1%82%D0%B5%D1%87%D0%B5%D1%81%D1%82%D0%B2%D0%BE%D0%BC%C2%BB_1_%D1%81%D1%82%D0%B5%D0%BF%D0%B5%D0%BD%D0%B8.png" target="_blank" rel="noopener">Знак ордена «За заслуги перед Отечеством» 1 степени.png</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li><li><a href="https://commons.wikimedia.org/wiki/File:%D0%97%D0%BD%D0%B0%D0%BA_%D0%BE%D1%80%D0%B4%D0%B5%D0%BD%D0%B0_%C2%AB%D0%97%D0%B0_%D0%B7%D0%B0%D1%81%D0%BB%D1%83%D0%B3%D0%B8_%D0%BF%D0%B5%D1%80%D0%B5%D0%B4_%D0%9E%D1%82%D0%B5%D1%87%D0%B5%D1%81%D1%82%D0%B2%D0%BE%D0%BC%C2%BB.png" target="_blank" rel="noopener">Знак ордена «За заслуги перед Отечеством».png</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li><li><a href="https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D0%B4%D0%B5%D0%BD_%C2%AB%D0%97%D0%B0_%D0%B7%D0%B0%D1%81%D0%BB%D1%83%D0%B3%D0%B8_%D0%BF%D0%B5%D1%80%D0%B5%D0%B4_%D0%9E%D1%82%D0%B5%D1%87%D0%B5%D1%81%D1%82%D0%B2%D0%BE%D0%BC%C2%BB_4_%D1%81%D1%82%D0%B5%D0%BF%D0%B5%D0%BD%D0%B8.png" target="_blank" rel="noopener">Орден «За заслуги перед Отечеством» 4 степени.png</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li><li><a href="https://commons.wikimedia.org/wiki/File:%D0%97%D0%B2%D0%B5%D0%B7%D0%B4%D0%B0_%D0%BE%D1%80%D0%B4%D0%B5%D0%BD%D0%B0_%C2%AB%D0%97%D0%B0_%D0%B7%D0%B0%D1%81%D0%BB%D1%83%D0%B3%D0%B8_%D0%BF%D0%B5%D1%80%D0%B5%D0%B4_%D0%9E%D1%82%D0%B5%D1%87%D0%B5%D1%81%D1%82%D0%B2%D0%BE%D0%BC%C2%BB_1_%D1%81%D1%82%D0%B5%D0%BF%D0%B5%D0%BD%D0%B8.png" target="_blank" rel="noopener">Звезда ордена «За заслуги перед Отечеством» 1 степени.png</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li><li><a href="https://commons.wikimedia.org/wiki/File:%D0%97%D0%B2%D0%B5%D0%B7%D0%B4%D0%B0_%D0%BE%D1%80%D0%B4%D0%B5%D0%BD%D0%B0_%C2%AB%D0%97%D0%B0_%D0%B7%D0%B0%D1%81%D0%BB%D1%83%D0%B3%D0%B8_%D0%BF%D0%B5%D1%80%D0%B5%D0%B4_%D0%9E%D1%82%D0%B5%D1%87%D0%B5%D1%81%D1%82%D0%B2%D0%BE%D0%BC%C2%BB_2_%D1%81%D1%82%D0%B5%D0%BF%D0%B5%D0%BD%D0%B8.png" target="_blank" rel="noopener">Звезда ордена «За заслуги перед Отечеством» 2 степени.png</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li><li><a href="https://commons.wikimedia.org/wiki/File:%D0%97%D0%B2%D0%B5%D0%B7%D0%B4%D0%B0_%D0%BE%D1%80%D0%B4%D0%B5%D0%BD%D0%B0_%D0%A1%D0%B2%D1%8F%D1%82%D0%BE%D0%B3%D0%BE_%D0%93%D0%B5%D0%BE%D1%80%D0%B3%D0%B8%D1%8F_1_%D1%81%D1%82%D0%B5%D0%BF%D0%B5%D0%BD%D0%B8_(%D0%A0%D0%A4).png" target="_blank" rel="noopener">Звезда ордена Святого Георгия 1 степени (РФ).png</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li><li><a href="https://commons.wikimedia.org/wiki/File:%D0%97%D0%B2%D0%B5%D0%B7%D0%B4%D0%B0_%D0%BE%D1%80%D0%B4%D0%B5%D0%BD%D0%B0_%D0%A1%D0%B2%D1%8F%D1%82%D0%BE%D0%B3%D0%BE_%D0%93%D0%B5%D0%BE%D1%80%D0%B3%D0%B8%D1%8F_2_%D1%81%D1%82%D0%B5%D0%BF%D0%B5%D0%BD%D0%B8_(%D0%A0%D0%A4).png" target="_blank" rel="noopener">Звезда ордена Святого Георгия 2 степени (РФ).png</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li><li><a href="https://commons.wikimedia.org/wiki/File:%D0%97%D0%BD%D0%B0%D0%BA_%D0%BE%D1%80%D0%B4%D0%B5%D0%BD%D0%B0_%D0%A1%D0%B2%D1%8F%D1%82%D0%BE%D0%B3%D0%BE_%D0%93%D0%B5%D0%BE%D1%80%D0%B3%D0%B8%D1%8F_3_%D1%81%D1%82%D0%B5%D0%BF%D0%B5%D0%BD%D0%B8.png" target="_blank" rel="noopener">Знак ордена Святого Георгия 3 степени.png</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li><li><a href="https://commons.wikimedia.org/wiki/File:%D0%9E%D1%80%D0%B4%D0%B5%D0%BD_%D0%A1%D0%B2%D1%8F%D1%82%D0%BE%D0%B3%D0%BE_%D0%93%D0%B5%D0%BE%D1%80%D0%B3%D0%B8%D1%8F_4_%D1%81%D1%82%D0%B5%D0%BF%D0%B5%D0%BD%D0%B8.png" target="_blank" rel="noopener">Орден Святого Георгия 4 степени.png</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li><li><a href="https://commons.wikimedia.org/wiki/File:GK_1.png" target="_blank" rel="noopener">GK 1.png</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li><li><a href="https://commons.wikimedia.org/wiki/File:GK_2.png" target="_blank" rel="noopener">GK 2.png</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li><li><a href="https://commons.wikimedia.org/wiki/File:GK_3.png" target="_blank" rel="noopener">GK 3.png</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li><li><a href="https://commons.wikimedia.org/wiki/File:GK_4.png" target="_blank" rel="noopener">GK 4.png</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li><li><a href="https://commons.wikimedia.org/wiki/File:Medal_%22For_Bravery%22_1st_%D0%A1lass_(Russia).png" target="_blank" rel="noopener">Medal "For Bravery" 1st Сlass (Russia).png</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li><li><a href="https://commons.wikimedia.org/wiki/File:Medal_%22For_Bravery%22_2nd_%D0%A1lass_(Russia).png" target="_blank" rel="noopener">Medal "For Bravery" 2nd Сlass (Russia).png</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li><li><a href="https://commons.wikimedia.org/wiki/File:RUS_For_Strengthening_Military_Cooperation_Medal_(2017).jpg" target="_blank" rel="noopener">RUS For Strengthening Military Cooperation Medal (2017).jpg</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li><li><a href="https://commons.wikimedia.org/wiki/File:Badge_of_the_Order_of_St-Andrew_(Russia_1998).png" target="_blank" rel="noopener">Badge of the Order of St-Andrew (Russia 1998).png</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li><li><a href="https://commons.wikimedia.org/wiki/File:%D0%97%D0%B2%D0%B5%D0%B7%D0%B4%D0%B0_%D0%BE%D1%80%D0%B4%D0%B5%D0%BD%D0%B0_%D0%A1%D0%B2%D1%8F%D1%82%D0%BE%D0%B3%D0%BE_%D0%B0%D0%BF%D0%BE%D1%81%D1%82%D0%BE%D0%BB%D0%B0_%D0%90%D0%BD%D0%B4%D1%80%D0%B5%D1%8F_%D0%9F%D0%B5%D1%80%D0%B2%D0%BE%D0%B7%D0%B2%D0%B0%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE.png" target="_blank" rel="noopener">Звезда ордена Святого апостола Андрея Первозванного.png</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li><li><a href="https://commons.wikimedia.org/wiki/File:StEkaterinaRF1.png" target="_blank" rel="noopener">StEkaterinaRF1.png</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li><li><a href="https://commons.wikimedia.org/wiki/File:%D0%97%D0%B2%D0%B5%D0%B7%D0%B4%D0%B0_%D0%BE%D1%80%D0%B4%D0%B5%D0%BD%D0%B0_%D0%A1%D0%B2%D1%8F%D1%82%D0%BE%D0%B9_%D0%B2%D0%B5%D0%BB%D0%B8%D0%BA%D0%BE%D0%BC%D1%83%D1%87%D0%B5%D0%BD%D0%B8%D1%86%D1%8B_%D0%95%D0%BA%D0%B0%D1%82%D0%B5%D1%80%D0%B8%D0%BD%D1%8B.png" target="_blank" rel="noopener">Звезда ордена Святой великомученицы Екатерины.png</a> — Wikimedia Commons, сведения об авторстве и лицензии на странице файла.</li></ul></details>
+</main>
+<script>
+const CATALOG=[{"id":"rf-hero","hall":"rf-heroes","name":"Медаль «Золотая Звезда» Героя Российской Федерации","type":"distinction","sub":"Высшее звание России","look":"Золотая пятиконечная звезда на колодке, обтянутой лентой цветов государственного флага."},{"id":"rf-hero-labour","hall":"rf-heroes","name":"Медаль «Герой Труда Российской Федерации»","type":"distinction","sub":"Высшее трудовое звание","look":"Золотой знак на колодке, обтянутой лентой цветов государственного флага."},{"id":"rf-mother","hall":"rf-heroes","name":"Звание «Мать-героиня»","type":"distinction","sub":"Возрождённое звание","look":"Знак отличия на колодке, обтянутой лентой цветов государственного флага."},{"id":"rf-andrew","hall":"rf-orders","name":"Орден Святого апостола Андрея Первозванного","type":"order","sub":"Высший орден России","look":"Голубой андреевский крест на фоне двуглавого орла — как у императорского ордена."},{"id":"rf-merit","hall":"rf-orders","name":"Орден «За заслуги перед Отечеством»","type":"order","sub":"Четыре степени","look":"Крест красной эмали с золотым двуглавым орлом в центре. К I и II степени полагается звезда."},{"id":"rf-nevsky","hall":"rf-orders","name":"Орден Александра Невского","type":"order","sub":"Наследник двух эпох","look":"Красный крест с двуглавыми орлами между лучами и святым Александром Невским — по образцу императорского ордена."},{"id":"rf-catherine","hall":"rf-orders","name":"Орден Святой великомученицы Екатерины","type":"order","sub":"Возрождённый орден","look":"Знак с изображением святой Екатерины — по образцу императорского ордена."},{"id":"rf-honour","hall":"rf-orders","name":"Орден Почёта","type":"order","sub":"За достижения в мирной жизни","look":"Серебряный знак с изображением государственного герба."},{"id":"rf-friendship","hall":"rf-orders","name":"Орден Дружбы","type":"order","sub":"Награда за сотрудничество народов","look":"Серебряный знак в форме звезды с эмалью."},{"id":"rf-pirogov","hall":"rf-orders","name":"Орден Пирогова","type":"order","sub":"Орден врачей","look":"Знак ордена с портретом хирурга Николая Пирогова."},{"id":"rf-george","hall":"rf-war","name":"Орден Святого Георгия","type":"order","sub":"Высший военный орден","look":"Белый крест со святым Георгием, поражающим змея, на чёрно-оранжевой ленте — как у императорского ордена."},{"id":"rf-george-cross","hall":"rf-war","name":"Знак отличия «Георгиевский крест»","type":"distinction","sub":"Возрождённый солдатский крест","look":"Равноконечный крест на чёрно-оранжевой ленте, как в Первую мировую."},{"id":"rf-courage","hall":"rf-war","name":"Орден Мужества","type":"order","sub":"За отвагу в бою и в мирной жизни","look":"Серебряный крест с государственным гербом в центре."},{"id":"rf-otvaga","hall":"rf-war","name":"Медаль «За отвагу»","type":"medal","sub":"Наследница советской медали","look":"Серебряная медаль в облике советской: самолёты, танк и надпись «За отвагу»."},{"id":"rf-suvorov-medal","hall":"rf-war","name":"Медаль Суворова","type":"medal","sub":"Медаль сухопутных войск","look":"Серебряная медаль с профилем полководца Александра Суворова."},{"id":"rf-bravery","hall":"rf-war","name":"Медаль «За храбрость»","type":"medal","sub":"Возрождённая медаль двух степеней","look":"Круглая медаль: крест с широкими концами, между лучами — скрещённые мечи, в центре — герб России, сверху надпись «За храбрость», снизу лавровая и дубовая ветви."},{"id":"rf-pushkin","hall":"rf-medals","name":"Медаль Пушкина","type":"medal","sub":"Награда за культуру","look":"Круглая медаль с профилем Александра Пушкина."},{"id":"rf-luka","hall":"rf-medals","name":"Медаль Луки Крымского","type":"medal","sub":"Медаль медиков","look":"Медаль с изображением святителя Луки Крымского."},{"id":"rf-rescue","hall":"rf-medals","name":"Медаль «За спасение погибавших»","type":"medal","sub":"Медаль спасателей","look":"Круглая медаль с надписью «За спасение погибавших»."},{"id":"rf-defender","hall":"rf-medals","name":"Медаль «Защитнику свободной России»","type":"medal","sub":"Август 1991 года","look":"Медаль с надписью «Защитнику свободной России»."},{"id":"rf-combat-dist","hall":"rf-dept","name":"Медаль «За боевые отличия»","type":"medal","sub":"Старшая медаль Министерства обороны","look":"Круглая серебристая медаль с надписью «За боевые отличия», самолётом, вертолётом, танком и боевой машиной пехоты. Лента оранжевая с чёрными и белой полосами."},{"id":"rf-fellowship","hall":"rf-dept","name":"Медаль «За укрепление боевого содружества»","type":"medal","sub":"Медаль Министерства обороны","look":"Щит на фоне скрещённых мечей с надписью, внизу дубовые ветви. Лента с голубыми полосами по краям и зелёными в середине, разделёнными красной полосой."}];
+const SIZES={"andrew-badge":[350,500],"andrew-star":[350,343],"bravery-1":[223,405],"bravery-2":[224,403],"catherine-badge":[132,146],"catherine-star":[350,356],"fellowship":[277,520],"george-badge-3":[350,369],"george-badge-4":[254,477],"george-cross-1":[277,445],"george-cross-2":[241,483],"george-cross-3":[280,461],"george-cross-4":[244,493],"george-star-1":[350,347],"george-star-2":[350,348],"merit-badge-1":[350,369],"merit-badge-23":[350,369],"merit-badge-4":[254,497],"merit-star-1":[350,358],"merit-star-2":[350,355],"rf-combat-dist":[275,520],"rf-courage":[230,489],"rf-defender":[252,477],"rf-friendship":[240,486],"rf-hero-labour":[250,435],"rf-hero":[248,486],"rf-honour":[242,488],"rf-luka":[259,478],"rf-mother":[236,394],"rf-nevsky":[237,480],"rf-otvaga":[249,471],"rf-pirogov":[216,490],"rf-pushkin":[256,471],"rf-rescue":[248,459],"rf-suvorov-medal":[263,487]};
+"use strict";
+const $=s=>document.querySelector(s),safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const grade=(label,desc,parts)=>({label,desc,parts});
+const p=(img,pos,width,ribbon)=>({img,pos,width,ribbon});
+const d=(n,desc,parts)=>grade(['I степень','II степень','III степень','IV степень'][n-1],desc,parts);
+const multi={
+ 'rf-merit':[
+  d(1,'Знак на широкой тёмно-красной ленте через правое плечо; звезда на левой стороне груди.',[p('merit-badge-1','sash',98,'red'),p('merit-star-1','star',132)]),
+  d(2,'Знак на шейной ленте и звезда на левой стороне груди.',[p('merit-badge-23','neck',82,'red'),p('merit-star-2','star',121)]),
+  d(3,'Знак на шейной ленте, без звезды.',[p('merit-badge-23','neck',82,'red')]),
+  d(4,'Знак на колодке на левой стороне груди, без звезды.',[p('merit-badge-4','chest',65)])],
+ 'rf-george':[
+  d(1,'Белый крест на чересплечной георгиевской ленте и звезда слева на груди.',[p('george-badge-3','sash',102,'george'),p('george-star-1','star',130)]),
+  d(2,'Белый крест на шейной ленте и звезда слева на груди.',[p('george-badge-3','neck',94,'george'),p('george-star-2','star',120)]),
+  d(3,'Меньший белый крест на шейной ленте, без звезды.',[p('george-badge-3','neck',76,'george')]),
+  d(4,'Белый крест на пятиугольной колодке, без звезды.',[p('george-badge-4','chest',63)])],
+ 'rf-george-cross':[
+  d(1,'Позолоченный крест, георгиевская лента с бантом.',[p('george-cross-1','chest',68)]),
+  d(2,'Позолоченный крест, георгиевская лента без банта.',[p('george-cross-2','chest',66)]),
+  d(3,'Серебряный крест, георгиевская лента с бантом.',[p('george-cross-3','chest',68)]),
+  d(4,'Серебряный крест, георгиевская лента без банта.',[p('george-cross-4','chest',66)])],
+ 'rf-bravery':[
+  d(1,'Позолоченная медаль на колодке; первая степень.',[p('bravery-1','chest',60)]),
+  d(2,'Серебряная медаль на колодке; вторая степень.',[p('bravery-2','chest',60)])]
+};
+const special={
+ 'rf-andrew':grade('Знак и звезда','Знак на голубой чересплечной ленте; звезда на левой стороне груди. Вариант на цепи здесь не моделируется.',[p('andrew-badge','sash',92,'blue'),p('andrew-star','star',128)]),
+ 'rf-catherine':grade('Знак и звезда','Парадный вариант на чересплечной ленте и со звездой слева на груди.',[p('catherine-badge','sash',86,'catherine'),p('catherine-star','star',122)]),
+ 'rf-fellowship':grade('Образец 2017 года','Ведомственная медаль; показывается образец 2017 года из приказа Министерства обороны.',[p('fellowship','chest',62)])
+};
+const high=new Set(['rf-hero','rf-hero-labour','rf-mother']);
+const data=CATALOG.map(a=>({...a,note:a.id==='rf-mother'?'Знак материнского звания показан на кителе условно, исключительно для изучения внешнего вида.':'',grades:multi[a.id]||[special[a.id]||grade('Без степеней',high.has(a.id)?'Знак размещается выше остальных наград на левой стороне груди.':'Знак на колодке; показ на левой стороне груди.',[p(a.id,high.has(a.id)?'high':'chest',high.has(a.id)?49:a.type==='order'?67:60)])]}));
+const byId=Object.fromEntries(data.map(a=>[a.id,a]));
+const catNames={order:'Орден',distinction:'Знак отличия',medal:'Медаль'};
+const boxes={full:'0 0 1086 1448',left:'510 255 400 650',right:'170 235 390 650'};
+const colors={red:['#7a1629','#b83148','#6c1221'],blue:['#4888b7','#80bae0','#3d719b'],catherine:['#7f1727','#c13345','#7f1727'],george:['#151412','#d78327','#181716','#d78327','#181716']};
+let seq=0,view='full',compareView='full',current='rf-hero',gradeIndex=0,comparison=false;
+const requested=new URLSearchParams(location.search).get('award');
+if(Object.hasOwn(byId,requested))current=requested;
+let worn=new Map([[current,0]]); const preferred={};
+const path=key=>'assets/rf-awards/'+key+'.webp';
+function image(part,x,y,width,anchor='top',prefix='',id='',n=0){
+ const size=SIZES[part.img],h=width*size[1]/size[0];
+ return '<image class="award-photo" data-award="'+id+'" data-degree="'+(n+1)+'" data-part="'+part.pos+'" href="'+path(part.img)+'" x="'+(x-width/2).toFixed(1)+'" y="'+(anchor==='center'?y-h/2:y).toFixed(1)+'" width="'+width.toFixed(1)+'" height="'+h.toFixed(1)+'" filter="url(#'+prefix+'shadow)"/>';
+}
+function ribbon(prefix,name,mode,i){
+ let c=colors[name]||colors.red,stops=c.map((x,j)=>'<stop offset="'+(j/(c.length-1))+'" stop-color="'+x+'"/>').join('');
+ const id=prefix+mode+i;
+ if(mode==='sash'){
+  // Parallel stripes on the broad fabric; badge image is the original source illustration.
+  const a=[304,191],b=[800,930],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,w=109;
+  const strip=(from,to,fill)=>'<polygon points="'+[[a[0]+nx*from,a[1]+ny*from],[b[0]+nx*from,b[1]+ny*from],[b[0]+nx*to,b[1]+ny*to],[a[0]+nx*to,a[1]+ny*to]].map(v=>v.map(x=>x.toFixed(1)).join(',')).join(' ')+'" fill="'+fill+'"/>';
+  let bands=name==='george'?c.map((x,j)=>strip(-w/2+j*w/c.length,-w/2+(j+1)*w/c.length,x)).join(''):strip(-w/2,w/2,'url(#'+id+')');
+  if(name==='catherine')bands+=strip(-w/2,-w/2+8,'#d7cdb5')+strip(w/2-8,w/2,'#d7cdb5');
+  return '<defs><linearGradient id="'+id+'" x1="0" x2="1" y1="0" y2=".2">'+stops+'</linearGradient></defs><g opacity=".97" filter="url(#'+prefix+'shadow)">'+bands+'</g>';
+ }
+ const y=320+i*74;
+ const stroke=name==='george'?'#d78327':c[1];
+ let line='<path d="M 443 150 Q 474 230 543 '+y+' Q 612 230 643 150" fill="none" stroke="'+stroke+'" stroke-width="23" stroke-linecap="round"/>';
+ if(name==='george')line+='<path d="M 443 150 Q 474 230 543 '+y+' Q 612 230 643 150" fill="none" stroke="#181716" stroke-width="9"/>';
+ return '<g opacity=".97">'+line+'</g>';
+}
+function scene(entries,box='full',label='Китель с выбранными наградами'){
+ let prefix='d'+(++seq)+'_',parts=entries.flatMap(({a,v,n})=>v.parts.map(part=>({a,v,n,part}))),out=[];
+ let sash=parts.filter(e=>e.part.pos==='sash'),neck=parts.filter(e=>e.part.pos==='neck'),stars=parts.filter(e=>e.part.pos==='star'),chest=parts.filter(e=>e.part.pos==='chest'),top=parts.filter(e=>e.part.pos==='high');
+ const put=(e,x,y,width,anchor)=>out.push(image(e.part,x,y,width,anchor,prefix,e.a.id,e.n));
+ // Render one sash at a time; incompatible combinations are not certified.
+ if(sash.length){out.push(ribbon(prefix,sash[0].part.ribbon,'sash',0));put(sash[0],800,923,sash[0].part.width,'center');}
+ neck.slice(0,3).forEach((e,i)=>{out.push(ribbon(prefix,e.part.ribbon,'neck',i));put(e,543,320+i*90,e.part.width,'top');});
+ // In a frontal view the wearer's left is on the viewer's right.
+ top.forEach((e,i)=>put(e,706+i*58,345,e.part.width,'top'));
+ // Fit multiple rows to the chest without overlap. Display dimensions are approximate.
+ const cols=chest.length>9?4:chest.length>3?3:Math.max(1,chest.length),rows=Math.ceil(chest.length/cols);
+ const step=cols===4?54:cols===3?70:82;
+ const maxw=Math.max(1,...chest.map(e=>e.part.width));
+ const maxh=Math.max(1,...chest.map(e=>e.part.width*SIZES[e.part.img][1]/SIZES[e.part.img][0]));
+ const scale=Math.min(1,(step-5)/maxw,300/(Math.max(1,rows)*maxh+Math.max(0,rows-1)*8));
+ const rowh=maxh*scale+8,startY=top.length?465:426;
+ chest.forEach((e,i)=>{let x=cols===4?625:cols===3?650:cols===2?690:713;put(e,x+i%cols*step,startY+Math.floor(i/cols)*rowh,e.part.width*scale,'top');});
+ const starY=Math.max(645,startY+rows*rowh+75),starScale=stars.length>2?.7:.95;
+ stars.forEach((e,i)=>put(e,690+(i%2)*110,Math.min(840,starY)+Math.floor(i/2)*94,e.part.width*starScale,'center'));
+ return '<svg viewBox="'+(boxes[box]||boxes.full)+'" role="img" aria-label="'+safe(label)+'" xmlns="http://www.w3.org/2000/svg"><defs><filter id="'+prefix+'shadow" x="-35%" y="-35%" width="170%" height="170%"><feDropShadow dx="1.5" dy="3" stdDeviation="1.5" flood-opacity=".5"/></filter></defs><image class="base-uniform" href="assets/rf-base.webp" width="1086" height="1448"/>'+out.join('')+'</svg>';
+}
+function selectionEntries(){return [...worn].map(([id,n])=>({a:byId[id],v:byId[id].grades[n],n}));}
+function choose(id){current=id;gradeIndex=worn.get(id)??preferred[id]??0;comparison=false;render();}
+function chooseGrade(i){gradeIndex=i;preferred[current]=i;if(worn.has(current))worn.set(current,i);render();}
+function render(){
+ let a=byId[current],v=a.grades[gradeIndex],entries=selectionEntries();
+ $('#preview').innerHTML=scene(entries,view);$('#summary').textContent=worn.size?'Выбрано наград: '+worn.size:'Китель без наград';
+ let parts=entries.flatMap(e=>e.v.parts),notices=[];
+ if(parts.filter(e=>e.pos==='sash').length>1)notices.push('Показана одна чересплечная лента; сочетание условное.');
+ if(parts.filter(e=>e.pos==='neck').length>3)notices.push('Показаны первые три шейных знака.');
+ if(entries.some(e=>e.a.note))notices.push('Материнская награда показана условно.');
+ $('#notice').textContent=notices.join(' ');$('#selected').replaceChildren();if(!worn.size)$('#selected').textContent='Выберите награду в каталоге.';
+ for(const [id,n] of worn){let b=document.createElement('button');b.className='chip';b.textContent=byId[id].name+' · '+byId[id].grades[n].label+' ×';b.setAttribute('aria-label','Снять: '+byId[id].name);b.onclick=()=>{worn.delete(id);render()};$('#selected').append(b);}
+ $('#clear').disabled=!worn.size;$('#award-name').textContent=a.name;$('#photo').src=path(v.parts[0].img);$('#photo').hidden=false;
+ $('#degree-title').textContent=a.grades.length===1?'Вариант награды':'Степень награды';
+ $('#degrees').replaceChildren();a.grades.forEach((g,i)=>{let b=document.createElement('button');b.textContent=g.label;b.setAttribute('aria-pressed',String(i===gradeIndex));b.onclick=()=>{chooseGrade(i);$('#degrees').children[i].focus({preventScroll:true})};$('#degrees').append(b);});
+ $('#degree-description').textContent=v.desc;$('#award-note').hidden=!a.note;$('#award-note').textContent=a.note;
+ $('#wear').textContent=worn.has(current)?'Снять с кителя':'Надеть на китель';$('#wear').onclick=()=>{if(worn.has(current))worn.delete(current);else worn.set(current,gradeIndex);render();};
+ $('#compare').hidden=a.grades.length<2;renderCatalog();renderCompare();
+}
+function renderCatalog(){
+ const q=$('#search').value.toLocaleLowerCase('ru').replace(/ё/g,'е').trim(),cat=$('#category').value;
+ const list=data.filter(a=>(cat==='all'||a.type===cat)&&(!q||(a.name+' '+a.sub).toLocaleLowerCase('ru').replace(/ё/g,'е').includes(q)));
+ $('#catalog-count').textContent=list.length+' из '+data.length;let catalog=$('#catalog'),scroll=catalog.scrollTop;catalog.replaceChildren();if(!list.length){const p=document.createElement('p');p.textContent='Награды не найдены.';catalog.append(p);}
+ for(const a of list){let n=worn.get(a.id)??preferred[a.id]??0,b=document.createElement('button');b.className='award-row';b.dataset.id=a.id;b.setAttribute('aria-pressed',String(a.id===current));b.innerHTML='<img class="mini" src="'+path(a.grades[n].parts[0].img)+'" alt="" loading="lazy"><span class="label">'+safe(a.name)+'<small>'+catNames[a.type]+' · '+(a.grades.length>1?a.grades.length+' степени':'без степеней')+'</small></span>'+(worn.has(a.id)?'<span class="row-state">На кителе</span>':'');
+ b.onclick=()=>{choose(a.id);if(matchMedia('(max-width:760px)').matches){let top=$('#detail').getBoundingClientRect().top+scrollY-document.querySelector('figure').offsetHeight-12;window.scrollTo({top:Math.max(0,top),behavior:'auto'});$('#wear').focus({preventScroll:true});}else $('#catalog').querySelector('[data-id="'+a.id+'"]').focus({preventScroll:true});};catalog.append(b);}
+ catalog.scrollTop=scroll;
+}
+function renderCompare(){
+ let a=byId[current];$('#comparison').hidden=!comparison||a.grades.length<2;if($('#comparison').hidden)return;
+ $('#compare-title').textContent='Сравнение: '+a.name;document.querySelectorAll('#compare-zoom button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.compareView===compareView)));
+ let grid=$('#compare-grid');grid.replaceChildren();
+ a.grades.forEach((v,n)=>{let card=document.createElement('article');card.className='compare-card';
+ let details='<div class="detail-parts">'+v.parts.map(part=>'<img class="grade-detail" src="'+path(part.img)+'" alt="'+safe(a.name+' — '+v.label+(part.pos==='star'?' · звезда':' · знак'))+'">').join('')+'</div>';
+ card.innerHTML=scene([{a,v,n}],compareView,a.name+' — '+v.label)+'<div class="desc"><h3>'+safe(v.label)+'</h3>'+details+'<p>'+safe(v.desc)+'</p><button aria-pressed="'+(n===gradeIndex)+'">Примерить</button></div>';
+ card.querySelector('button').onclick=()=>{gradeIndex=n;preferred[current]=n;worn.set(current,n);render();$('#preview').scrollIntoView({block:'start'});};grid.append(card);});
+}
+$('#compare').onclick=()=>{comparison=!comparison;if(comparison)compareView=byId[current].grades.some(g=>g.parts.some(p=>p.pos==='sash'||p.pos==='neck'))?'full':'left';renderCompare();if(comparison)$('#comparison').scrollIntoView({block:'start'});};
+document.querySelectorAll('#compare-zoom button').forEach(b=>b.onclick=()=>{compareView=b.dataset.compareView;renderCompare();});
+$('#close-compare').onclick=()=>{comparison=false;renderCompare();$('#compare').focus();};
+$('#clear').onclick=()=>{worn.clear();render();};$('#search').addEventListener('input',renderCatalog);$('#category').addEventListener('change',renderCatalog);
+document.querySelectorAll('figure nav button').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('figure nav button').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));$('#preview').innerHTML=scene(selectionEntries(),view);});
+render();
+
+</script>
+</body>
+</html>
