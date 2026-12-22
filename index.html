@@ -668,7 +668,7 @@ body[data-era="empire"] #halls .imperial-fitting{display:block;margin:16px 0}
 <div class="hall-intro"><span class="eyebrow">История · Награды · Люди</span><h1>Залы музея</h1><p>Тематические экспозиции, посвящённые государственным наградам разных исторических эпох.</p></div>
     <div class="eras" id="eras" role="tablist" aria-label="Эпохи"></div>
     <div class="imperial-fitting">
-        <a class="btn ghost" href="imperial.html?v=1">Примерить ордена Российской империи</a>
+        <a class="btn ghost" href="imperial.html?v=2">Примерить награды Российской империи</a>
     </div>
     <h2 class="hall-subtitle">Разделы зала</h2>
 <div class="toolbar">
@@ -4078,7 +4078,7 @@ function exhibitViews(a){
  const model=Object.hasOwn(awardModelSources,a.id);
  const uniform=model&&window.AtlasUniform?.supported.includes(a.id);
  const button=(view,title)=>'<button type="button" data-guide-view="'+view+'" data-exhibit="'+esc(a.id)+'">'+title+'</button>';
- return '<div class="g-nav">'+(model?button("3d","Вращать в 3D"):"")+(uniform?button("uniform","На кителе"):"")+button("card","Открыть карточку")+(eraOf(a)==="empire"?'<a class="g-link" href="imperial.html?v=1" target="_blank" rel="noopener">Примерка мундира ↗</a>':"")+'</div>';
+ return '<div class="g-nav">'+(model?button("3d","Вращать в 3D"):"")+(uniform?button("uniform","На кителе"):"")+button("card","Открыть карточку")+(eraOf(a)==="empire"?'<a class="g-link" href="imperial.html?v=2&amp;award='+encodeURIComponent(a.id)+'" target="_blank" rel="noopener">На мундире ↗</a>':"")+'</div>';
 }
 function stopPanel(a,note){
  return (a.photo?'<img class="g-exhibit" loading="lazy" src="'+esc(a.photo)+'" alt="'+esc(a.name)+'">':"")+(note?'<p class="g-note">'+esc(note)+'</p>':"")+exhibitViews(a);
