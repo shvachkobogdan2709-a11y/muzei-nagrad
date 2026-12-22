@@ -3,12 +3,14 @@ on:
   pull_request:
     paths:
       - soviet.html
+      - assets/soviet-awards/**
       - tests/soviet-browser-check.cjs
       - .github/workflows/soviet-check.yml
   push:
-    branches: [soviet-award-degrees]
+    branches: [soviet-award-degrees, soviet-real-photos]
     paths:
       - soviet.html
+      - assets/soviet-awards/**
       - tests/soviet-browser-check.cjs
       - .github/workflows/soviet-check.yml
 permissions:
