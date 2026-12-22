@@ -1,0 +1,905 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Советский китель · Музей воинской славы</title>
+<link rel="icon" href="favicon.png">
+<style>
+:root{color-scheme:dark;--bg:#111413;--panel:#1b201d;--line:#393f36;--ink:#f6f1e7;--muted:#bcb8ac;--gold:#e4c18b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{width:min(1280px,94%);margin:auto;padding:20px 0 42px}a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,p{margin:0}h1{font:normal clamp(30px,4vw,48px)/1.07 Georgia,serif;margin:9px 0 12px}h2{font:normal 24px/1.2 Georgia,serif}h3{font-size:15px}p{color:var(--muted)}
+.eyebrow{font-size:12px;letter-spacing:.1em;color:var(--gold);text-transform:uppercase}
+.intro{margin:20px 0}.intro p{max-width:780px}
+.workspace{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:24px;align-items:start}
+figure{margin:0;position:sticky;top:10px;background:#242222;border:1px solid #49433a;border-radius:16px;overflow:hidden}
+#preview svg{display:block;width:100%;height:min(68dvh,780px);background:radial-gradient(#393534,#201e1e)}
+nav{display:flex;padding:7px;gap:6px;border-top:1px solid #49433a}
+button,input,select{font:inherit;color:inherit}button{background:#242923;border:1px solid #514f42;border-radius:8px;cursor:pointer;min-height:44px;padding:8px 12px}
+button:hover{background:#35382d}button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid #f6d69d;outline-offset:3px}
+button[aria-pressed=true],button.primary{color:#211b11;background:var(--gold);border-color:var(--gold);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}nav button{flex:1;font-size:13px;padding:8px 4px;min-height:40px}
+figcaption{padding:10px 12px;font-size:13px;color:var(--muted);background:#191d19}
+#summary{font-weight:600;color:var(--ink)}#notice{margin-top:5px;color:#e3c18a;font-size:12px}
+.panel{padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.controls{display:grid;gap:12px}.selection{display:flex;gap:7px;flex-wrap:wrap}
+.chip{min-height:34px;padding:5px 9px;font-size:12px;text-align:left}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.topline button{font-size:12px;min-height:34px}
+.catalog-tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(115px,.5fr);gap:8px;margin:12px 0}
+input,select{width:100%;min-height:44px;min-width:0;background:#111713;border:1px solid #53574b;border-radius:8px;padding:8px 10px}
+#catalog{display:grid;gap:6px;max-height:460px;overflow:auto;scrollbar-color:#77694c #1b201d;padding:2px}
+.award-row{display:flex;align-items:center;gap:10px;justify-content:flex-start;text-align:left;padding:7px 10px;min-height:56px;background:#151b17}
+.award-row[aria-pressed=true]{background:#e4c18b;color:#211b11}
+.award-row .mini{width:38px;height:38px;flex:0 0 38px}.award-row .label{min-width:0;flex:1}
+.award-row small{display:block;font-size:12px;opacity:.82;font-weight:400}.row-state{font-size:11px;flex-shrink:0}
+#detail{display:grid;gap:12px}.detail-title{display:flex;align-items:center;gap:12px}
+.detail-title img{width:66px;height:66px;object-fit:contain;background:#f4f1e9;border-radius:8px}
+.detail-title h2{flex:1;min-width:0;overflow-wrap:anywhere}#degrees{display:flex;gap:6px;flex-wrap:wrap}
+#degrees button{font-size:13px;flex:1 1 auto}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+#degree-description{font-size:14px}.note{font-size:12px;color:#d4be95}
+#comparison{margin-top:24px}.compare-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+#compare-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.compare-card{overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--panel);display:flex;flex-direction:column}
+.compare-card svg{display:block;width:100%;height:auto;background:#272525}.compare-card .desc{padding:12px;display:grid;gap:8px;flex:1}
+.compare-card p{font-size:13px}.compare-card button{margin-top:auto;font-size:13px}
+details.sources{margin-top:18px;color:var(--muted);font-size:13px}details.sources summary{cursor:pointer;color:var(--gold)}details.sources ul{padding-left:20px}
+[hidden]{display:none!important}
+@media(max-width:760px){main{width:95%;padding-top:10px}.intro{margin:12px 0}.intro p{font-size:13px}.workspace{display:flex;flex-direction:column;gap:12px}figure,.controls{width:100%}figure{position:sticky;top:0;z-index:2}#preview svg{height:min(37dvh,104vw)}figcaption{padding:6px 10px;font-size:12px}#notice{font-size:11px}nav{padding:4px}nav button{min-height:34px;font-size:12px;padding:4px}.panel{padding:12px}#catalog{max-height:290px}.compare-heading h2{font-size:22px}#compare-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#comparison{scroll-margin-top:calc(37dvh + 110px)}}
+@media(max-width:360px){.catalog-tools{grid-template-columns:1fr}#compare-grid{grid-template-columns:1fr}}
+@media(max-height:500px){figure{position:static}#preview svg{height:75vh}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+</head>
+<body>
+<main>
+<a href="./">← Музей воинской славы</a>
+<header class="intro">
+<div class="eyebrow">СССР · 1917–1991</div>
+<h1>Советский китель</h1>
+<p>Выберите награду из зала СССР, примерьте её и сравните степени на одном кителе.</p>
+</header>
+<section class="workspace" aria-label="Примерочная наград СССР">
+<figure>
+<div id="preview"></div>
+<nav aria-label="Масштаб кителя">
+<button data-view="full" aria-pressed="true">Весь китель</button>
+<button data-view="left" aria-pressed="false">Слева на груди</button>
+<button data-view="right" aria-pressed="false">Справа на груди</button>
+</nav>
+<figcaption><div id="summary" aria-live="polite"></div><div id="notice"></div></figcaption>
+</figure>
+<div class="controls">
+<div class="panel">
+<div class="topline"><h2>На кителе</h2><button id="clear" type="button">Снять всё</button></div>
+<div class="selection" id="selected" style="margin-top:10px"></div>
+</div>
+<div class="panel" id="detail">
+<div class="detail-title"><img id="photo" alt="Фотография награды из каталога музея" onerror="this.hidden=true"><h2 id="award-name"></h2></div>
+<h3 id="degree-title">Степень награды</h3>
+<div id="degrees" role="group" aria-labelledby="degree-title"></div>
+<p id="degree-description"></p><a id="grade-photo" target="_blank" rel="noopener" hidden>Фотографии всех степеней ↗</a>
+<p id="award-note" class="note" hidden></p>
+<div class="actions"><button id="wear" class="primary">Надеть</button><button id="compare">Сравнить степени</button></div>
+</div>
+<div class="panel">
+<div class="topline"><h2>Каталог наград</h2><span id="catalog-count" class="note"></span></div>
+<div class="catalog-tools">
+<input id="search" type="search" placeholder="Поиск награды…" aria-label="Поиск награды">
+<select id="category" aria-label="Категория"><option value="all">Все категории</option><option value="order">Ордена</option><option value="distinction">Особые знаки</option><option value="medal">Медали</option></select>
+</div>
+<div id="catalog" aria-label="Список наград"></div>
+</div>
+</div>
+</section>
+<section id="comparison" hidden>
+<div class="compare-heading"><h2 id="compare-title">Сравнение степеней</h2><button id="close-compare">Закрыть</button></div>
+<p style="margin-bottom:12px">Каждая степень показана отдельно, без других наград. Стороны указаны со стороны владельца кителя. Для деталей знака выберите нужную сторону.</p>
+<nav id="compare-zoom" aria-label="Масштаб сравнения" style="border-top:0;padding:0 0 12px;max-width:500px">
+<button data-compare-view="full" aria-pressed="true">Весь китель</button>
+<button data-compare-view="left" aria-pressed="false">Слева на груди</button>
+<button data-compare-view="right" aria-pressed="false">Справа на груди</button>
+</nav>
+<div id="compare-grid"></div>
+</section>
+<p style="margin-top:20px;font-size:13px">Учебная визуализация всех наград текущего зала СССР. Китель — художественная реконструкция позднесоветского образца без знаков звания, а не фотография музейного подлинника. Масштаб, рельеф, надписи и расположение наград приближённые. Примерка ориентируется на правила ношения 1980 года и более поздние изменения; сочетания, даты получения и принадлежность к форме не проверяются по всем статутам. Награды разных периодов могут быть несовместимы.</p>
+<details class="sources"><summary>Исторические источники и примечания</summary><ul>
+<li><a href="https://base.garant.ru/183592/" target="_blank" rel="noopener">Правила ношения орденов и медалей СССР, 28 марта 1980 г.</a></li>
+<li><a href="https://base.garant.ru/70822540/" target="_blank" rel="noopener">Ленты и правила ношения, 19 июня 1943 г.</a></li>
+<li><a href="https://base.garant.ru/70822606/" target="_blank" rel="noopener">Ордена Суворова, Кутузова, Александра Невского, 1942 г.</a></li>
+<li><a href="https://base.garant.ru/70822602/" target="_blank" rel="noopener">Орден Богдана Хмельницкого, 1943 г.</a></li>
+<li><a href="https://base.garant.ru/70822594/" target="_blank" rel="noopener">Ордена Ушакова и Нахимова, 1944 г.</a></li>
+<li><a href="https://base.permgaspi.ru/zvezda/view?id=22491" target="_blank" rel="noopener">Описание ордена Славы, архивная публикация 1943 г.</a></li>
+<li><a href="https://base.garant.ru/57500932/" target="_blank" rel="noopener">Материнские награды, 1944 г.</a></li>
+<li><a href="https://antiqueland.ru/articles/1218/" target="_blank" rel="noopener">Орден Трудовой Славы: отличия степеней</a></li>
+<li><a href="https://www.booksite.ru/avia/1974/1974_12.pdf#page=6" target="_blank" rel="noopener">Орден «За службу Родине в Вооружённых Силах СССР», 1974 г.</a></li>
+<li><a href="https://chelmuseum.ru/science/articles/oboronnye-medali-velikoj-otechestvennoj-vojny-v-fondah-muzeya/" target="_blank" rel="noopener">Исторический музей Южного Урала: медали за оборону</a></li>
+</ul></details>
+</main>
+<script>
+"use strict";
+const CATALOG = [
+  {
+    "id": "gold-star",
+    "hall": "heroes",
+    "name": "Медаль «Золотая Звезда»",
+    "shape": "star",
+    "metal": "gold",
+    "photo": "gold-star.jpg",
+    "mark": "",
+    "enamel": "",
+    "year": 1934,
+    "gradePhoto": ""
+  },
+  {
+    "id": "hammer",
+    "hall": "heroes",
+    "name": "Медаль «Серп и Молот»",
+    "shape": "star",
+    "metal": "gold",
+    "photo": "hammer.jpg",
+    "mark": "☭",
+    "enamel": "",
+    "year": 1938,
+    "gradePhoto": ""
+  },
+  {
+    "id": "lenin",
+    "hall": "state",
+    "name": "Орден Ленина",
+    "shape": "disc",
+    "metal": "gold",
+    "photo": "lenin.jpg",
+    "mark": "Л",
+    "enamel": "#cfd3d8",
+    "year": 1930,
+    "gradePhoto": ""
+  },
+  {
+    "id": "october",
+    "hall": "state",
+    "name": "Орден Октябрьской Революции",
+    "shape": "rays",
+    "metal": "silver",
+    "photo": "october.jpg",
+    "mark": "",
+    "enamel": "#c8202a",
+    "year": 1967,
+    "gradePhoto": ""
+  },
+  {
+    "id": "labour-banner",
+    "hall": "state",
+    "name": "Орден Трудового Красного Знамени",
+    "shape": "gear",
+    "metal": "silver",
+    "photo": "labour-banner.jpg",
+    "mark": "",
+    "enamel": "#c8202a",
+    "year": 1928,
+    "gradePhoto": ""
+  },
+  {
+    "id": "friendship",
+    "hall": "state",
+    "name": "Орден Дружбы народов",
+    "shape": "rays",
+    "metal": "gold",
+    "photo": "friendship.jpg",
+    "mark": "",
+    "enamel": "#c8202a",
+    "year": 1972,
+    "gradePhoto": ""
+  },
+  {
+    "id": "honour",
+    "hall": "state",
+    "name": "Орден «Знак Почёта»",
+    "shape": "oval",
+    "metal": "silver",
+    "photo": "honour.jpg",
+    "mark": "",
+    "enamel": "#c8202a",
+    "year": 1935,
+    "gradePhoto": ""
+  },
+  {
+    "id": "mother",
+    "hall": "state",
+    "name": "Орден «Мать-героиня»",
+    "shape": "rays",
+    "metal": "silver",
+    "photo": "mother.jpg",
+    "mark": "",
+    "enamel": "#e2b64c",
+    "year": 1944,
+    "gradePhoto": ""
+  },
+  {
+    "id": "maternal-glory",
+    "hall": "state",
+    "name": "Орден «Материнская слава»",
+    "shape": "disc",
+    "metal": "silver",
+    "photo": "maternal-glory.jpg",
+    "mark": "★",
+    "enamel": "#c8202a",
+    "year": 1944,
+    "gradePhoto": "maternal-glory-all.jpg"
+  },
+  {
+    "id": "personal-courage",
+    "hall": "state",
+    "name": "Орден «За личное мужество»",
+    "shape": "rays",
+    "metal": "silver",
+    "photo": "personal-courage.jpg",
+    "mark": "",
+    "enamel": "#c8202a",
+    "year": 1988,
+    "gradePhoto": ""
+  },
+  {
+    "id": "red-banner",
+    "hall": "war",
+    "name": "Орден Красного Знамени",
+    "shape": "banner",
+    "metal": "silver",
+    "photo": "red-banner.jpg",
+    "mark": "",
+    "enamel": "#c8202a",
+    "year": 1918,
+    "gradePhoto": ""
+  },
+  {
+    "id": "red-star",
+    "hall": "war",
+    "name": "Орден Красной Звезды",
+    "shape": "star",
+    "metal": "silver",
+    "photo": "red-star.jpg",
+    "mark": "",
+    "enamel": "#c8202a",
+    "year": 1930,
+    "gradePhoto": ""
+  },
+  {
+    "id": "victory",
+    "hall": "war",
+    "name": "Орден «Победа»",
+    "shape": "rays",
+    "metal": "platinum",
+    "photo": "victory.jpg",
+    "mark": "",
+    "enamel": "#9e1020",
+    "year": 1943,
+    "gradePhoto": ""
+  },
+  {
+    "id": "glory",
+    "hall": "war",
+    "name": "Орден Славы",
+    "shape": "star",
+    "metal": "silver",
+    "photo": "glory.jpg",
+    "mark": "",
+    "enamel": "#c8202a",
+    "year": 1943,
+    "gradePhoto": "glory-all.jpg"
+  },
+  {
+    "id": "patriotic",
+    "hall": "war",
+    "name": "Орден Отечественной войны",
+    "shape": "rays",
+    "metal": "gold",
+    "photo": "patriotic.jpg",
+    "mark": "",
+    "enamel": "#c8202a",
+    "year": 1942,
+    "gradePhoto": "patriotic-all.jpg"
+  },
+  {
+    "id": "suvorov",
+    "hall": "war",
+    "name": "Орден Суворова",
+    "shape": "rays",
+    "metal": "platinum",
+    "photo": "suvorov.jpg",
+    "mark": "",
+    "enamel": "#c8202a",
+    "year": 1942,
+    "gradePhoto": "suvorov-all.jpg"
+  },
+  {
+    "id": "kutuzov",
+    "hall": "war",
+    "name": "Орден Кутузова",
+    "shape": "rays",
+    "metal": "silver",
+    "photo": "kutuzov-transparent.webp",
+    "mark": "",
+    "enamel": "#e9edf0",
+    "year": 1942,
+    "gradePhoto": "kutuzov-all.jpg"
+  },
+  {
+    "id": "nevsky",
+    "hall": "war",
+    "name": "Орден Александра Невского",
+    "shape": "rays",
+    "metal": "silver",
+    "photo": "nevsky.jpg",
+    "mark": "",
+    "enamel": "#c8202a",
+    "year": 1942,
+    "gradePhoto": ""
+  },
+  {
+    "id": "khmelnitsky",
+    "hall": "war",
+    "name": "Орден Богдана Хмельницкого",
+    "shape": "rays",
+    "metal": "silver",
+    "photo": "khmelnitsky.jpg",
+    "mark": "",
+    "enamel": "#2b5fb0",
+    "year": 1943,
+    "gradePhoto": "khmelnitsky-all.jpg"
+  },
+  {
+    "id": "ushakov",
+    "hall": "war",
+    "name": "Орден Ушакова",
+    "shape": "disc",
+    "metal": "platinum",
+    "photo": "ushakov.jpg",
+    "mark": "⚓",
+    "enamel": "#2b5fb0",
+    "year": 1944,
+    "gradePhoto": "ushakov-all.jpg"
+  },
+  {
+    "id": "nakhimov",
+    "hall": "war",
+    "name": "Орден Нахимова",
+    "shape": "rays",
+    "metal": "gold",
+    "photo": "nakhimov.jpg",
+    "mark": "",
+    "enamel": "#2b5fb0",
+    "year": 1944,
+    "gradePhoto": "nakhimov-all.jpg"
+  },
+  {
+    "id": "service",
+    "hall": "war",
+    "name": "Орден «За службу Родине в Вооружённых Силах СССР»",
+    "shape": "rays",
+    "metal": "silver",
+    "photo": "service.jpg",
+    "mark": "",
+    "enamel": "#c8202a",
+    "year": 1974,
+    "gradePhoto": "service-all.jpg"
+  },
+  {
+    "id": "courage",
+    "hall": "medals",
+    "name": "Медаль «За отвагу»",
+    "shape": "disc",
+    "metal": "silver",
+    "photo": "courage.jpg",
+    "mark": "ЗА ОТВАГУ",
+    "enamel": "",
+    "year": 1938,
+    "gradePhoto": ""
+  },
+  {
+    "id": "merit",
+    "hall": "medals",
+    "name": "Медаль «За боевые заслуги»",
+    "shape": "disc",
+    "metal": "silver",
+    "photo": "merit.jpg",
+    "mark": "ЗА БОЕВЫЕ ЗАСЛУГИ",
+    "enamel": "",
+    "year": 1938,
+    "gradePhoto": ""
+  },
+  {
+    "id": "partisan",
+    "hall": "medals",
+    "name": "Медаль «Партизану Отечественной войны»",
+    "shape": "disc",
+    "metal": "silver",
+    "photo": "partisan.jpg",
+    "mark": "ПАРТИЗАНУ",
+    "enamel": "",
+    "year": 1943,
+    "gradePhoto": "partisan-all.jpg"
+  },
+  {
+    "id": "border",
+    "hall": "medals",
+    "name": "Медаль «За отличие в охране государственной границы СССР»",
+    "shape": "disc",
+    "metal": "silver",
+    "photo": "https://upload.wikimedia.org/wikipedia/commons/7/79/RIAN_archive_775416_Medal_%22For_Distinction_in_Guarding_the_State_Border_of_the_USSR%22_%28cropped%29.jpg",
+    "mark": "ГРАНИЦА",
+    "enamel": "",
+    "year": 1950,
+    "gradePhoto": ""
+  },
+  {
+    "id": "victory-medal",
+    "hall": "medals",
+    "name": "Медаль «За победу над Германией»",
+    "shape": "disc",
+    "metal": "brass",
+    "photo": "victory-medal.jpg",
+    "mark": "ЗА ПОБЕДУ",
+    "enamel": "",
+    "year": 1945,
+    "gradePhoto": ""
+  },
+  {
+    "id": "berlin",
+    "hall": "medals",
+    "name": "Медаль «За взятие Берлина»",
+    "shape": "disc",
+    "metal": "brass",
+    "photo": "berlin.jpg",
+    "mark": "ЗА ВЗЯТИЕ БЕРЛИНА",
+    "enamel": "",
+    "year": 1945,
+    "gradePhoto": ""
+  },
+  {
+    "id": "koenigsberg",
+    "hall": "medals",
+    "name": "Медаль «За взятие Кёнигсберга»",
+    "shape": "disc",
+    "metal": "brass",
+    "photo": "koenigsberg.jpg",
+    "mark": "КЁНИГС- БЕРГ",
+    "enamel": "",
+    "year": 1945,
+    "gradePhoto": ""
+  },
+  {
+    "id": "japan",
+    "hall": "medals",
+    "name": "Медаль «За победу над Японией»",
+    "shape": "disc",
+    "metal": "brass",
+    "photo": "japan.jpg",
+    "mark": "ЯПОНИЯ",
+    "enamel": "",
+    "year": 1945,
+    "gradePhoto": ""
+  },
+  {
+    "id": "twenty",
+    "hall": "medals",
+    "name": "Медаль «Двадцать лет Победы»",
+    "shape": "disc",
+    "metal": "brass",
+    "photo": "twenty.jpg",
+    "mark": "XX",
+    "enamel": "",
+    "year": 1965,
+    "gradePhoto": ""
+  },
+  {
+    "id": "leningrad",
+    "hall": "defense",
+    "name": "Медаль «За оборону Ленинграда»",
+    "shape": "disc",
+    "metal": "brass",
+    "photo": "leningrad.jpg",
+    "mark": "ЛЕНИН- ГРАД",
+    "enamel": "",
+    "year": 1942,
+    "gradePhoto": ""
+  },
+  {
+    "id": "moscow",
+    "hall": "defense",
+    "name": "Медаль «За оборону Москвы»",
+    "shape": "disc",
+    "metal": "brass",
+    "photo": "moscow.jpg",
+    "mark": "МОСКВА",
+    "enamel": "",
+    "year": 1944,
+    "gradePhoto": ""
+  },
+  {
+    "id": "arctic",
+    "hall": "defense",
+    "name": "Медаль «За оборону Советского Заполярья»",
+    "shape": "disc",
+    "metal": "brass",
+    "photo": "arctic.jpg",
+    "mark": "ЗАПО- ЛЯРЬЕ",
+    "enamel": "",
+    "year": 1944,
+    "gradePhoto": ""
+  },
+  {
+    "id": "caucasus",
+    "hall": "defense",
+    "name": "Медаль «За оборону Кавказа»",
+    "shape": "disc",
+    "metal": "brass",
+    "photo": "caucasus.jpg",
+    "mark": "КАВКАЗ",
+    "enamel": "",
+    "year": 1944,
+    "gradePhoto": ""
+  },
+  {
+    "id": "stalingrad",
+    "hall": "defense",
+    "name": "Медаль «За оборону Сталинграда»",
+    "shape": "disc",
+    "metal": "brass",
+    "photo": "stalingrad.jpg",
+    "mark": "СТАЛИН- ГРАД",
+    "enamel": "",
+    "year": 1942,
+    "gradePhoto": ""
+  },
+  {
+    "id": "sevastopol",
+    "hall": "defense",
+    "name": "Медаль «За оборону Севастополя»",
+    "shape": "disc",
+    "metal": "brass",
+    "photo": "sevastopol.jpg",
+    "mark": "СЕВАСТО- ПОЛЬ",
+    "enamel": "",
+    "year": 1942,
+    "gradePhoto": ""
+  },
+  {
+    "id": "odessa",
+    "hall": "defense",
+    "name": "Медаль «За оборону Одессы»",
+    "shape": "disc",
+    "metal": "brass",
+    "photo": "odessa.jpg",
+    "mark": "ОДЕССА",
+    "enamel": "",
+    "year": 1942,
+    "gradePhoto": ""
+  },
+  {
+    "id": "kiev",
+    "hall": "defense",
+    "name": "Медаль «За оборону Киева»",
+    "shape": "disc",
+    "metal": "brass",
+    "photo": "kiev.jpg",
+    "mark": "КИЕВ",
+    "enamel": "",
+    "year": 1961,
+    "gradePhoto": ""
+  },
+  {
+    "id": "labour-glory",
+    "hall": "labour",
+    "name": "Орден Трудовой Славы",
+    "shape": "star",
+    "metal": "gold",
+    "photo": "labour-glory.jpg",
+    "mark": "",
+    "enamel": "#c8202a",
+    "year": 1974,
+    "gradePhoto": "labour-glory-all.jpg"
+  },
+  {
+    "id": "labour-valor",
+    "hall": "labour",
+    "name": "Медаль «За трудовую доблесть»",
+    "shape": "disc",
+    "metal": "silver",
+    "photo": "labour-valor.jpg",
+    "mark": "ТРУДОВАЯ ДОБЛЕСТЬ",
+    "enamel": "",
+    "year": 1938,
+    "gradePhoto": ""
+  },
+  {
+    "id": "labour-distinction",
+    "hall": "labour",
+    "name": "Медаль «За трудовое отличие»",
+    "shape": "disc",
+    "metal": "silver",
+    "photo": "labour-distinction.jpg",
+    "mark": "ТРУДОВОЕ ОТЛИЧИЕ",
+    "enamel": "",
+    "year": 1938,
+    "gradePhoto": ""
+  },
+  {
+    "id": "home-front",
+    "hall": "labour",
+    "name": "Медаль «За доблестный труд в Великой Отечественной войне»",
+    "shape": "disc",
+    "metal": "brass",
+    "photo": "home-front.jpg",
+    "mark": "ДОБЛЕСТНЫЙ ТРУД",
+    "enamel": "",
+    "year": 1945,
+    "gradePhoto": ""
+  },
+  {
+    "id": "virgin",
+    "hall": "labour",
+    "name": "Медаль «За освоение целинных земель»",
+    "shape": "disc",
+    "metal": "brass",
+    "photo": "virgin.jpg",
+    "mark": "ЦЕЛИНА",
+    "enamel": "",
+    "year": 1956,
+    "gradePhoto": ""
+  },
+  {
+    "id": "drowning",
+    "hall": "labour",
+    "name": "Медаль «За спасение утопающих»",
+    "shape": "disc",
+    "metal": "silver",
+    "photo": "drowning.jpg",
+    "mark": "СПАСЕНИЕ",
+    "enamel": "",
+    "year": 1957,
+    "gradePhoto": ""
+  },
+  {
+    "id": "veteran",
+    "hall": "labour",
+    "name": "Медаль «Ветеран труда»",
+    "shape": "disc",
+    "metal": "brass",
+    "photo": "veteran.jpg",
+    "mark": "ВЕТЕРАН ТРУДА",
+    "enamel": "",
+    "year": 1974,
+    "gradePhoto": ""
+  }
+]
+;
+const g=(label,desc,more={})=>({label,desc,...more});
+const degree=(i,desc,more={})=>g(['I','II','III'][i]+' степень',desc,{degree:i+1,...more});
+const red='#b71d2c',white='#e5e3d7', gold='#d3a135', olive='#a4a077',grey='#a8a9a7',black='#1b1b19',blue='#366aba',green='#38723c',orange='#dc8b29';
+const symmetric=(edge,center)=>[edge,center,center,center,center,center,edge];
+const middle=(base,stripe)=>[base,base,base,base,stripe,base,base,base,base];
+const geo=[orange,black,black,orange,orange,black,black,orange,orange,black,black,orange];
+const ribbons={
+ 'gold-star':[red],'hammer':[red],lenin:symmetric(gold,red),october:middle(red,blue),'red-banner':symmetric(red,white),
+ 'labour-banner':symmetric('#233e9c','#4f91dc'),friendship:[red,red,green,white,blue,white,green,red,red],
+ honour:symmetric(orange,'#e5a6a7'),'personal-courage':symmetric(white,red),
+ glory:geo,courage:symmetric(blue,grey),merit:symmetric(gold,grey),
+ partisan:middle('#a0b79b',red),border:symmetric(red,green),'victory-medal':geo,
+ berlin:[red,red,red,orange,black,orange,black,orange,black,orange,red,red,red],
+ koenigsberg:[green,black,black,green,green,black,black,green,green,black,black,green],
+ japan:[red,white,red,red,red,white,red,red,red,white,red],twenty:[red,red,red,red,red,black,green,green,green],
+ leningrad:middle(olive,green),moscow:[red,olive,olive,red,red,olive,olive,red,red,olive,olive,red],
+ arctic:[white,'#82b9de','#82b9de',white,green,green,green,white,'#82b9de','#82b9de',white],
+ caucasus:[blue,olive,olive,white,olive,white,olive,olive,blue],stalingrad:middle(olive,red),
+ sevastopol:middle(olive,'#2352ac'),odessa:middle(olive,'#77c3e3'),kiev:middle(olive,blue),
+ 'labour-glory':[gold,'#55585a','#55585a','#55585a',gold,gold,red,red,gold,gold],
+ 'labour-valor':symmetric(red,'#b5a0cb'),'labour-distinction':symmetric(gold,'#b5a0cb'),
+ 'home-front':symmetric(green,red),virgin:symmetric(gold,'#376b38'),
+ drowning:[white,blue,blue,blue,blue,white,blue,blue,blue,blue,white],
+ veteran:['#999d98','#999d98','#999d98','#999d98',red,red,white,white]
+};
+const labourRibbon=(n)=>[gold,'#535759','#535759','#535759','#535759','#535759','#535759',gold,gold,...(n===1?[red,red,red]:n===2?[red,gold,red]:[red,gold,red,gold,red]),gold,gold];
+const graded={
+ glory:[degree(0,'Золотая пятиконечная звезда; оранжево-чёрная лента.',{metal:'gold',center:'gold'}),degree(1,'Серебряная звезда, центральный медальон с позолотой.',{metal:'silver',center:'gold'}),degree(2,'Серебряная звезда и серебристый центральный медальон.',{metal:'silver',center:'silver'})],
+ patriotic:[degree(0,'Красная эмалевая звезда, золотистые расходящиеся лучи и золотистый центральный знак.',{metal:'gold',center:'gold'}),degree(1,'Красная эмалевая звезда, серебристые лучи; центральный знак золотистый.',{metal:'silver',center:'gold'})],
+ suvorov:[degree(0,'Платиновая звезда, золотистый портрет и красная звёздочка на верхнем луче.',{metal:'platinum',center:'gold',size:76,topStar:true}),degree(1,'Меньшая золотая звезда, серебристый центральный портрет.',{metal:'gold',center:'silver',size:65}),degree(2,'Меньшая серебряная звезда с оксидированным портретом.',{metal:'silver',center:'silver',size:65})],
+ kutuzov:[degree(0,'Золотая лучистая звезда, белый эмалевый круг и венок.',{metal:'gold',center:'gold',enamel:white,size:78,wreath:true}),degree(1,'Серебряная звезда с белым эмалевым кругом, без венка.',{metal:'silver',center:'silver',enamel:white,size:65}),degree(2,'Меньшая серебряная звезда, без эмали центрального круга.',{metal:'silver',center:'silver',enamel:'#a5a4a0',size:58})],
+ khmelnitsky:[degree(0,'Золотая лучистая звезда с золотистым портретом.',{metal:'gold',center:'gold',size:72}),degree(1,'Серебряная лучистая звезда, центральный портрет золотистый.',{metal:'silver',center:'gold',size:72}),degree(2,'Меньшая серебряная звезда с гладкими полированными гранями.',{metal:'silver',center:'silver',smooth:true,size:57})],
+ ushakov:[degree(0,'Платиновая звезда, золотистый медальон, синий фон, якорь и венок.',{metal:'platinum',center:'gold',wreath:true,size:76}),degree(1,'Золотая звезда и серебристый портрет адмирала; без венка.',{metal:'gold',center:'silver',size:76})],
+ nakhimov:[degree(0,'Рубиновая пятиконечная звезда, золотистые лучи и портрет на синем фоне.',{metal:'gold',center:'gold',size:73}),degree(1,'Красная эмалевая звезда, серебристые лучи и портрет.',{metal:'silver',center:'silver',size:73})],
+ service:[degree(0,'Серебряный знак: позолоченные лучи, окантовки и центральная звёздочка.',{metal:'gold',center:'gold'}),degree(1,'Серебристые лучи и окантовки белого пояска, центральная звёздочка с позолотой.',{metal:'silver',center:'gold'}),degree(2,'Серебристые лучи и центральная звёздочка, без позолоты.',{metal:'silver',center:'silver'})],
+ 'maternal-glory':[degree(0,'Красное эмалевое знамя, позолоченные листья, одна голубая полоса на белой колодочке.',{metal:'silver',center:'gold',enamel:red}),degree(1,'Тёмно-голубое знамя, серебристые листья, две голубые полосы на колодочке.',{metal:'silver',center:'silver',enamel:'#235ca2'}),degree(2,'Знамя и щиток без эмали, три голубые полосы на колодочке.',{metal:'silver',center:'silver',enamel:'#acb0af'})],
+ partisan:[degree(0,'Серебряная медаль, серо-зелёная лента с красной полоской.',{metal:'silver',ribbon:middle('#a0b79b',red)}),degree(1,'Латунная медаль, серо-зелёная лента с синей полоской.',{metal:'brass',ribbon:middle('#a0b79b',blue)})],
+ 'labour-glory':[degree(0,'Позолоченный многоугольник, красный центр, одна красная полоса на жёлтой части ленты.',{metal:'gold',center:'gold',enamel:red,ribbon:labourRibbon(1)}),degree(1,'Серебристые верхние лучи, голубая эмаль центра, две красные полосы на ленте.',{metal:'silver',center:'gold',enamel:'#5f9cd3',ribbon:labourRibbon(2)}),degree(2,'Оксидированное серебро, позолота отдельных нижних деталей; три красные полосы.',{metal:'silver',center:'silver',enamel:'#545a56',ribbon:labourRibbon(3)})]
+};
+const rightSequence=['suvorov:1','ushakov:1','kutuzov:1','nakhimov:1','khmelnitsky:1','suvorov:2','ushakov:2','kutuzov:2','nakhimov:2','khmelnitsky:2','suvorov:3','kutuzov:3','khmelnitsky:3','nevsky:1','patriotic:1','patriotic:2','red-star:1','service:1','service:2','service:3'];
+const leftSequence=['lenin','october','red-banner','labour-banner','friendship','honour','personal-courage','glory','labour-glory','courage','merit','labour-valor','labour-distinction','partisan','border','drowning','leningrad','moscow','odessa','sevastopol','stalingrad','kiev','caucasus','arctic','victory-medal','twenty','japan','koenigsberg','berlin','home-front','veteran','virgin'];
+const rightIds=new Set(rightSequence.map(x=>x.split(':')[0]));
+const highIds=new Set(['gold-star','hammer','mother','maternal-glory']);
+const sizes={victory:92,glory:59,'labour-glory':57,lenin:56,october:65,'red-banner':62,'labour-banner':58,friendship:63,honour:58,'personal-courage':61,'gold-star':48,hammer:48,mother:48,'maternal-glory':49,'red-star':65,nevsky:66,service:70,patriotic:64};
+const notes={mother:'Материнская награда. Показ на военном кителе условный, для сравнения внешнего вида.','maternal-glory':'Материнская награда; на военном кителе показана исключительно в учебных целях.',victory:'Знак располагается отдельно ниже нагрудных наград, на левой стороне груди.'};
+const data=CATALOG.map(a=>{
+ let position=rightIds.has(a.id)?'right':highIds.has(a.id)?'high':a.id==='victory'?'victory':'left';
+ let type=a.hall==='heroes'?'distinction':a.name.startsWith('Орден')?'order':'medal';
+ let v=graded[a.id]||[g('Без степеней',position==='right'?'Знак без колодки, крепится справа на груди награждённого.':position==='high'?'Знак размещается выше остальных наград слева на груди награждённого.':position==='victory'?'Знак без колодки, носится отдельно слева на груди.':'Знак на колодке, носится слева на груди награждённого.')];
+ return {...a,type,position,note:notes[a.id]||'',grades:v.map(item=>({...item,degree:item.degree||1,metal:item.metal||a.metal,size:item.size||sizes[a.id]||(type==='medal'?48:62),ribbon:item.ribbon||ribbons[a.id]||[red],enamel:item.enamel||a.enamel||red}))};
+});
+const byId=Object.fromEntries(data.map(a=>[a.id,a]));
+const catNames={order:'Орден',distinction:'Знак отличия',medal:'Медаль'};
+const boxes={full:'0 0 1086 1448',left:'550 215 420 710',right:'116 215 420 710'};
+const $=s=>document.querySelector(s);
+const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let seq=0,view='full',compareView='full',current='glory',grade=0,comparison=false,message='';
+let worn=new Map([[current,0]]);
+const preferred={};
+const queryAward=new URLSearchParams(location.search).get('award');
+if(Object.hasOwn(byId,queryAward)){current=queryAward;worn=new Map([[current,0]]);}
+function defs(p){
+ const grad=(id,colors)=>'<linearGradient id="'+p+id+'" x1="0%" x2="95%" y1="0%" y2="100%">'+colors.map((c,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+c+'"/>').join('')+'</linearGradient>';
+ return '<defs>'+grad('gold',['#806024','#fce098','#bc872e','#f6d884','#8b5a18'])+grad('silver',['#606765','#eff0e5','#858a89','#deded6','#777d79'])+grad('platinum',['#66696e','#f2f4f3','#a0a4a9','#e7e9ed','#7c8189'])+grad('brass',['#735523','#d2a84c','#ae8039','#f1cd77','#917135'])+grad('red',['#671320','#dc4247','#ac1b2b','#74101b'])+grad('cloth',['#fff8e4','#726b60'])+'<filter id="'+p+'shadow" x="-35%" y="-35%" width="170%" height="170%"><feDropShadow dx="1.5" dy="3" stdDeviation="2.2" flood-opacity=".5"/></filter></defs>';
+}
+const fill=(p,id)=>'url(#'+p+id+')';
+const pts=(outer,inner,n,offset=-Math.PI/2)=>Array.from({length:n*2},(_,i)=>{let r=i%2?inner:outer,t=offset+i*Math.PI/n;return (r*Math.cos(t)).toFixed(2)+','+(r*Math.sin(t)).toFixed(2)}).join(' ');
+const star=(r,inner,n,paint,stroke='#746b54',sw=1.2)=>'<polygon points="'+pts(r,inner,n)+'" fill="'+paint+'" stroke="'+stroke+'" stroke-width="'+sw+'" stroke-linejoin="round"/>';
+const loop=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const text=(word,y,size=11,paint='#302b24',weight='bold')=>'<text x="0" y="'+y+'" text-anchor="middle" font-family="Arial,sans-serif" font-size="'+size+'" font-weight="'+weight+'" fill="'+paint+'">'+safe(word)+'</text>';
+const circle=(r,c,s='#695a42',width=1.4)=>'<circle r="'+r+'" fill="'+c+'" stroke="'+s+'" stroke-width="'+width+'"/>';
+const rays=(paint,n=36,outer=47)=>star(outer,outer*.58,5,paint)+loop(n,i=>'<path transform="rotate('+i*360/n+')" d="M0 -19L0 -'+(i%Math.round(n/5)===0?outer-2:outer*.69)+'" stroke="#fff4dd" stroke-width=".8" opacity=".53"/>');
+const profile=(paint)=>'<path d="M-19 19Q-7 12 -9 5L-14 -1L-10 -6Q-15 -19 0 -21Q16 -23 15 -7L9 0L10 6Q14 13 19 19Z" fill="'+paint+'" stroke="#514d40" stroke-width=".9"/>';
+const wreath=(c)=>loop(9,i=>{let a=-130+i*12;return '<g transform="rotate('+a+')"><ellipse cx="0" cy="-30" rx="3.1" ry="7.5" transform="rotate(18 0 -30)" fill="'+c+'"/></g><g transform="rotate('+(-a)+')"><ellipse cy="-30" rx="3.1" ry="7.5" transform="rotate(-18 0 -30)" fill="'+c+'"/></g>'});
+function labelRibbon(p,word,y=30){return '<path d="M-23 '+(y-10)+'Q0 '+(y-3)+' 23 '+(y-10)+'L20 '+(y+3)+'Q0 '+(y+10)+' -20 '+(y+3)+'Z" fill="'+fill(p,'red')+'" stroke="#8c672a"/>'+text(word,y+2,9,'#f8e3bf');}
+function emblem(p,a,v){
+ const m=fill(p,v.metal),au=fill(p,'gold'),ag=fill(p,'silver'),cen=fill(p,v.center||v.metal),ruby=fill(p,'red');
+ const id=a.id;let o='';
+ if(id==='gold-star'||id==='hammer'||id==='mother'){
+  o=(id==='mother'?star(48,30,10,ag):'')+star(43,18,5,au,'#76551f',1.8);
+  o+=loop(5,i=>'<path transform="rotate('+i*72+')" d="M0 -43L0 0L16 -6Z" fill="#fff1b1" opacity=".27"/>');if(id==='hammer')o+=text('☭',12,29,'#7c5424');return o;
+ }
+ if(id==='glory'){return star(47,24,5,m,'#665b48',2.2)+circle(25,cen)+wreath(cen)+'<path d="M-11 13V-5H-5V1H0V-21L5 -12L9 -21V0H15V13Z" fill="#74674c" stroke="#e8d8a8" stroke-width=".9"/>'+labelRibbon(p,'СЛАВА',20);}
+ if(id==='labour-glory')return rays(m,35)+wreath(au)+circle(27,v.enamel)+text('☭',9,32,cen)+text('СССР',-24,9,'#ffdea4')+labelRibbon(p,'ТРУД',28);
+ if(id==='patriotic')return rays(m,35)+star(43,19,5,ruby,au,2.4)+circle(21,'#eee8d9',au,2)+circle(15,ruby,au,1.5)+text('☭',9,24,cen)+text('ОТЕЧ.',-15,7,'#8e2924')+text('ВОЙНА',23,7,'#8e2924');
+ if(id==='red-star')return star(46,19,5,ruby,ag,2.4)+circle(20,ag)+profile('#5a615d')+text('СССР',28,8,'#e5e0d1');
+ if(id==='service')return star(48,30,4,m)+ '<g transform="rotate(45)">'+star(46,24,4,'#548fc8',v.degree===1?au:ag,3)+'</g>'+circle(24,'#ebeadf',v.degree===1?au:ag,2)+circle(19,'#3275a6')+star(14,6,5,cen)+text('СССР',23,7,'#343c37');
+ if(id==='victory')return star(50,27,5,ag,'#655e50',2)+star(43,19,5,ruby,'#dcded9',5)+loop(10,i=>'<circle transform="rotate('+i*36+')" cx="0" cy="'+(i%2===0?-47:-25)+'" r="3" fill="#efefe6"/>')+circle(21,'#4e8daf',au,2)+text('СССР',-7,7,'#f4e3b2')+'<path d="M-10 10V-2H-4V-13L0 -19L4 -13V-2H10V10Z" fill="#ded6ba"/>'+labelRibbon(p,'ПОБЕДА',24);
+ if(id==='nakhimov'||id==='ushakov'){
+  o=rays(m,35);if(id==='nakhimov')o+=star(43,23,5,ruby,'#524444',2.2);
+  else o+='<path d="M0 -40V31M-23 13Q-18 37 0 35Q18 37 23 13M-10 -30H10" fill="none" stroke="#262720" stroke-width="6"/>';
+  o+=circle(28,'#28578b',cen,3)+loop(24,i=>'<circle transform="rotate('+i*15+')" cy="-30" r="1.6" fill="'+cen+'"/>')+profile(cen)+text(id==='ushakov'?'УШАКОВ':'НАХИМОВ',-18,7,'#ecd9a3');if(v.wreath)o+=wreath(au);return o;
+ }
+ if(['suvorov','kutuzov','khmelnitsky','nevsky'].includes(id)){
+  o=v.smooth?star(46,24,5,m):rays(m,40);if(id==='nevsky')o+=star(43,22,5,ruby,ag,1.4);
+  const bg=id==='kutuzov'?v.enamel:id==='suvorov'?'#777a71':id==='nevsky'?'#c2c3b9':'#b8aa87';
+  o+=circle(27,bg,cen,2.4)+profile(cen)+text(({suvorov:'СУВОРОВ',kutuzov:'КУТУЗОВ',khmelnitsky:'ХМЕЛЬН.',nevsky:'НЕВСКИЙ'})[id],-17,7,id==='kutuzov'?'#554732':'#f3d9ae');
+  if(v.topStar)o+='<g transform="translate(0 -35)">'+star(7,3,5,ruby,au,1)+'</g>';if(v.wreath||id==='suvorov'&&v.degree===1)o+=wreath(cen);return o;
+ }
+ if(id==='maternal-glory'){
+  return '<ellipse rx="34" ry="44" fill="'+ag+'" stroke="#635c4c" stroke-width="2"/>'+wreath(cen)+'<path d="M-12 26L-18 1L-13 -21L-4 -14L4 5L11 26Z" fill="#747775"/><circle cx="-10" cy="-23" r="7" fill="#8f9189"/><circle cx="7" cy="-6" r="5" fill="#8f9189"/><path d="M4 -2Q-8 9 -15 5L-9 17Q7 17 10 5Z" fill="#c6c8bc"/><path d="M-26 -34Q0 -46 30 -28L28 -8Q0 -23 -25 -11Z" fill="'+v.enamel+'" stroke="'+cen+'" stroke-width="2"/>'+text('СЛАВА',-24,9,v.degree===3?'#3e423c':'#f8e5c4')+text(v.degree,22,12,'#41413a');
+ }
+ if(id==='lenin'){return '<ellipse rx="34" ry="45" fill="'+au+'" stroke="#694c20" stroke-width="2"/>'+wreath(au)+circle(23,'#b7bcb8',au,2)+profile(ag)+labelRibbon(p,'ЛЕНИН',30);}
+ if(id==='red-banner'){return '<ellipse rx="34" ry="44" fill="'+ag+'" stroke="#756a52"/>'+wreath(au)+'<path d="M-31 -28L-29 -44Q0 -47 31 -30L28 -8Q0 -18 -29 -9Z" fill="'+ruby+'" stroke="'+au+'" stroke-width="2"/>'+text('СССР',-27,10,'#f2dfb6')+star(24,12,5,ruby,au,2)+labelRibbon(p,'СССР',31);}
+ if(id==='labour-banner'){return star(46,41,20,ag)+circle(29,'#5e8fa6',ag,2)+text('☭',7,25,au)+labelRibbon(p,'ТРУД',25)+'<path d="M-26 -34L-24 -44Q0 -48 27 -32L25 -16Q0 -24 -26 -18Z" fill="'+ruby+'" stroke="'+au+'"/>';}
+ if(id==='honour'){return '<ellipse rx="33" ry="45" fill="'+ag+'" stroke="#625c4e" stroke-width="2"/>'+wreath(ag)+text('СССР',-28,10,'#a12424')+'<path d="M-19 22L-15 -4L-18 -14H-7L-3 -3L-2 22M4 23L6 -6L11 -14H19L21 23" fill="'+ag+'" stroke="#68675c" stroke-width="1.5"/>'+labelRibbon(p,'ПОЧЁТ',30);}
+ if(id==='october'||id==='friendship'||id==='personal-courage'){
+  return rays(m,40)+star(42,19,5,ruby,au,2)+circle(20,id==='friendship'?'#b8b8b2':'#eee9d9',au,2)+text(id==='friendship'?'☭':id==='october'?'1917':'СССР',5,id==='friendship'?19:9,'#756349')+(id==='personal-courage'?labelRibbon(p,'МУЖЕСТВО',28):'');
+ }
+ // Circular medals: raised rim, central relief and identifiable inscription.
+ o=circle(43,m,'#5d553e',1.9)+circle(37,'none','#fff1c4',1.2);
+ if(['victory-medal','japan','home-front','partisan'].includes(id))o+=profile('#817457');
+ else if(['courage','merit'].includes(id))o+=star(13,6,5,'#8e7c58','#cfc0a4',.8);
+ else if(a.hall==='defense')o+='<path d="M-27 5L-22 -13L-12 -13V1L-4 -26L4 -10L13 -10V3L20 -19L27 5Z" fill="#82734e" stroke="#d7be82"/>';
+ else if(id==='virgin'||id==='labour-valor'||id==='labour-distinction')o+=text('☭',4,24,'#766549');
+ else if(id==='drowning')o+='<path d="M-28 1Q-14 -8 0 1T28 1M-28 8Q-14 0 0 8T28 8" stroke="#7b7261" stroke-width="3" fill="none"/>';
+ else o+=star(12,5,5,'#887449');
+ const words=(a.mark||a.name.replace(/^Медаль\s*«|»$/g,'')).split(' ');
+ const short=words.join(' ').slice(0,18);const lines=short.split(' ');let line1=lines.slice(0,Math.ceil(lines.length/2)).join(' '),line2=lines.slice(Math.ceil(lines.length/2)).join(' ');
+ o+=text(line1,20,Math.min(11,54/Math.max(1,line1.length)*1.5),'#4a4030');if(line2)o+=text(line2,31,Math.min(10,55/Math.max(1,line2.length)*1.5),'#4a4030');
+ return o;
+}
+function badge(p,a,v,x,y,size,shadow=true){return '<g transform="translate('+x+' '+y+') scale('+size/100+')" '+(shadow?'filter="'+fill(p,'shadow')+'"':'')+'>'+emblem(p,a,v)+'</g>';}
+function mount(p,a,v,x,y,w,kind='pent'){
+ let h=w*.72,cols=v.ribbon,draw='';
+ if(kind==='bow'){
+  cols=v.degree===1?[white,white,blue,blue,white,white]:v.degree===2?[blue,white,white,white,white,blue]:[blue,white,white,blue,white,white,blue];h=w*.38;
+ } else if(kind==='rect')h=w*.34;
+ const path=kind==='pent'?'M'+(-w/2)+' 0H'+w/2+'L'+(w*.25)+' '+h+'H'+(-w*.25)+'Z':kind==='bow'?'M'+(-w/2)+' 0L0 '+h*.25+'L'+w/2+' 0V'+h+'L0 '+h*.75+'L'+(-w/2)+' '+h+'Z':'M'+(-w/2)+' 0H'+(w/2)+'V'+h+'H'+(-w/2)+'Z';
+ const id=p+'c'+(++seq);
+ draw='<clipPath id="'+id+'"><path d="'+path+'"/></clipPath><g clip-path="url(#'+id+')">'+cols.map((c,i)=>'<rect x="'+(-w/2+i*w/cols.length)+'" y="0" width="'+(w/cols.length+.25)+'" height="'+h+'" fill="'+c+'"/>').join('')+'<path d="'+path+'" fill="'+fill(p,'cloth')+'" opacity=".10"/></g><path d="'+path+'" fill="none" stroke="#5d5039" stroke-width="1"/>';
+ return '<g transform="translate('+x+' '+y+')" filter="'+fill(p,'shadow')+'">'+draw+'<circle cx="0" cy="'+(h+3)+'" r="3.5" fill="none" stroke="#c6b48a" stroke-width="2"/></g>';
+}
+function getGrade(a,v){return {a,v};}
+function scene(entries,box='full',label='Китель с выбранными наградами'){
+ let p='d'+(++seq)+'_',out=[];
+ let left=entries.filter(e=>e.a.position==='left').sort((a,b)=>leftSequence.indexOf(a.a.id)-leftSequence.indexOf(b.a.id));
+ let right=entries.filter(e=>e.a.position==='right').sort((a,b)=>rightSequence.indexOf(a.a.id+':'+a.v.degree)-rightSequence.indexOf(b.a.id+':'+b.v.degree));
+ let high=entries.filter(e=>e.a.position==='high').sort((a,b)=>['gold-star','hammer','mother','maternal-glory'].indexOf(a.a.id)-['gold-star','hammer','mother','maternal-glory'].indexOf(b.a.id));
+ // On frontal view, the wearer's left is on the viewer's right.
+ const lc=left.length>20?5:left.length>8?4:3,lr=Math.ceil(left.length/lc),ls=Math.min(1,370/(Math.max(1,lr)*95));
+ left.forEach(({a,v},i)=>{
+  let w=53*ls,step=lc===5?49:lc===4?62:68,x=652+i%lc*step,y=443+Math.floor(i/lc)*94*ls;
+  out.push(mount(p,a,v,x,y,w),badge(p,a,v,x,y+w*.72+v.size*.45*ls+5,v.size*ls));
+ });
+ const rc=right.length>8?3:2,rs=right.length>10?.86:1;
+ right.forEach(({a,v},i)=>{
+  let x=rc===3?258+i%rc*80:305+i%rc*84,y=480+Math.floor(i/rc)*86*rs;
+  out.push(badge(p,a,v,x,y,v.size*rs));
+ });
+ high.forEach(({a,v},i)=>{
+  const x=661+i*61,y=356,w=a.id==='maternal-glory'?50:43;
+  out.push(mount(p,a,v,x,y,w,a.id==='maternal-glory'?'bow':'rect'),badge(p,a,v,x,y+34,v.size));
+ });
+ entries.filter(e=>e.a.position==='victory').forEach(({a,v})=>out.push(badge(p,a,v,749,Math.min(885,Math.max(696,443+lr*94*ls+65)),v.size)));
+ return '<svg viewBox="'+(boxes[box]||boxes.full)+'" role="img" aria-label="'+safe(label)+'" xmlns="http://www.w3.org/2000/svg">'+defs(p)+'<image href="assets/soviet-base.webp" width="1086" height="1448"/>'+out.join('')+'</svg>';
+}
+function mini(a,v){let p='m'+(++seq)+'_';return '<svg class="mini" viewBox="-58 -64 116 122" aria-hidden="true">'+defs(p)+emblem(p,a,v)+'</svg>';}
+function onBody(){return [...worn].map(([id,i])=>getGrade(byId[id],byId[id].grades[i]));}
+function degreeOf(id,index){return byId[id].grades[index];}
+function choose(id){
+ current=id;compareView='full';grade=worn.get(id)??preferred[id]??0;comparison=false;message='';render();
+}
+function wear(id,index){worn.set(id,index);}
+function chooseGrade(index){
+ grade=index;preferred[current]=index;
+ if(worn.has(current))wear(current,index);
+ render();
+}
+function render(){
+ const a=byId[current],v=a.grades[grade];
+ $('#preview').innerHTML=scene(onBody(),view);
+ $('#summary').textContent=worn.size?'Выбрано наград: '+worn.size:'Китель без наград';
+ $('#notice').textContent=[...worn.keys()].some(id=>byId[id].note)?'Некоторые знаки показаны условно — см. примечания.':'';
+ $('#selected').replaceChildren();
+ if(!worn.size)$('#selected').textContent='Выберите награду в каталоге.';
+ for(const [id,i] of worn){
+  const btn=document.createElement('button');btn.className='chip';btn.textContent=byId[id].name+' · '+degreeOf(id,i).label+' ×';btn.setAttribute('aria-label','Снять: '+byId[id].name);btn.onclick=()=>{worn.delete(id);render();};$('#selected').append(btn);
+ }
+ $('#clear').disabled=!worn.size;$('#award-name').textContent=a.name;
+ let photo=$('#photo');if(photo.getAttribute('src')!==a.photo){photo.hidden=false;photo.src=a.photo;}
+ const photoLink=$('#grade-photo');photoLink.hidden=!a.gradePhoto;photoLink.href=a.gradePhoto||'#';
+ $('#degree-title').textContent=a.grades.length===1?'Вариант награды':'Степень награды';
+ $('#degrees').replaceChildren();
+ a.grades.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v.label;b.setAttribute('aria-pressed',String(i===grade));b.onclick=()=>{chooseGrade(i);$('#degrees').children[i].focus({preventScroll:true});};$('#degrees').append(b);});
+ $('#degree-description').textContent=v.desc+(a.grades.length>1?' '+(a.position==='right'?'Правая сторона груди, без колодки.':a.position==='high'?'Выше остальных наград слева.':'Левая сторона груди, на колодке.'):'');
+ $('#award-note').hidden=!a.note;$('#award-note').textContent=a.note||'';
+ $('#wear').textContent=worn.has(current)?'Снять с кителя':'Надеть на китель';
+ $('#wear').onclick=()=>{if(worn.has(current))worn.delete(current);else wear(current,grade);render();};
+ $('#compare').hidden=a.grades.length<2;renderCatalog();renderCompare();
+}
+function renderCatalog(){
+ const s=$('#search').value.toLocaleLowerCase('ru').replace(/ё/g,'е').trim(),cat=$('#category').value;
+ const list=data.filter(a=>(cat==='all'||a.type===cat)&&(!s||(a.name+' '+a.grades.map(v=>v.label).join(' ')).toLocaleLowerCase('ru').replace(/ё/g,'е').includes(s)));
+ $('#catalog-count').textContent=list.length+' из '+data.length;
+ const catalog=$('#catalog'),scroll=catalog.scrollTop;catalog.replaceChildren();
+ if(!list.length){const p=document.createElement('p');p.textContent='Награды не найдены.';catalog.append(p);}
+ for(const a of list){
+  const i=worn.get(a.id)??preferred[a.id]??0;
+  let b=document.createElement('button');b.className='award-row';b.setAttribute('aria-pressed',String(a.id===current));b.dataset.id=a.id;
+  b.innerHTML=mini(a,a.grades[i])+'<span class="label">'+safe(a.name)+'<small>'+catNames[a.type]+' · '+(a.grades.length>1?a.grades.length+' степени':'без степеней')+'</small></span>'+(worn.has(a.id)?'<span class="row-state">На кителе</span>':'');
+  b.onclick=()=>{choose(a.id);if(window.matchMedia('(max-width:760px)').matches){const top=$('#detail').getBoundingClientRect().top+window.scrollY-document.querySelector('figure').offsetHeight-12;window.scrollTo({top:Math.max(0,top),behavior:'auto'});$('#wear').focus({preventScroll:true});}else $('#catalog').querySelector('[data-id="'+a.id+'"]').focus({preventScroll:true});};catalog.append(b);
+ }
+ catalog.scrollTop=scroll;
+}
+function renderCompare(){
+ const a=byId[current];$('#comparison').hidden=!comparison||a.grades.length<2;if($('#comparison').hidden)return;
+ $('#compare-title').textContent='Сравнение: '+a.name;document.querySelectorAll('#compare-zoom button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.compareView===compareView)));
+ const grid=$('#compare-grid');grid.replaceChildren();
+ a.grades.forEach((v,i)=>{
+  let card=document.createElement('article');card.className='compare-card';
+  // A detail of the medal is provided at the same scale on every card, in addition to the fitting.
+  let p='x'+(++seq)+'_'; const detail='<svg viewBox="-65 -65 130 130" role="img" aria-label="'+safe(v.label)+' — крупный план знака" style="height:84px;width:84px;background:#282c26;border-radius:8px;align-self:start">'+defs(p)+emblem(p,a,v)+'</svg>';
+  card.innerHTML=scene([getGrade(a,v)],compareView,a.name+' — '+v.label)+'<div class="desc"><h3>'+safe(v.label)+'</h3>'+detail+'<p>'+safe(v.desc)+'</p><button'+(i===grade?' aria-pressed="true"':' aria-pressed="false"')+'>Примерить</button></div>';
+  card.querySelector('button').onclick=()=>{grade=i;preferred[current]=i;wear(current,i);render();$('#preview').scrollIntoView({block:'start'});};grid.append(card);
+ });
+}
+$('#compare').onclick=()=>{comparison=!comparison;if(comparison){compareView=byId[current].position==='right'?'right':'left';}renderCompare();if(comparison)$('#comparison').scrollIntoView({block:'start'});};
+document.querySelectorAll('#compare-zoom button').forEach(b=>b.onclick=()=>{compareView=b.dataset.compareView;renderCompare();});
+$('#close-compare').onclick=()=>{comparison=false;renderCompare();$('#compare').focus();};
+$('#clear').onclick=()=>{worn.clear();render();};
+$('#search').addEventListener('input',renderCatalog);$('#category').addEventListener('change',renderCatalog);
+document.querySelectorAll('figure nav button').forEach(b=>b.onclick=()=>{
+ view=b.dataset.view;document.querySelectorAll('figure nav button').forEach(n=>n.setAttribute('aria-pressed',String(n===b)));$('#preview').innerHTML=scene(onBody(),view);
+});
+render();
+</script>
+</body>
+</html>
