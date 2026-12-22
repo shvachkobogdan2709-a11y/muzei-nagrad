@@ -1,0 +1,27 @@
+name: Imperial fitting browser check
+on:
+  pull_request:
+    paths:
+      - imperial.html
+      - tests/imperial-browser-check.cjs
+      - .github/workflows/imperial-check.yml
+  push:
+    branches: [imperial-award-degrees]
+    paths:
+      - imperial.html
+      - tests/imperial-browser-check.cjs
+      - .github/workflows/imperial-check.yml
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/imperial-browser-check.cjs
