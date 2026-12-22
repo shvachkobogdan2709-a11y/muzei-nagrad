@@ -1,0 +1,565 @@
+{
+  "note": "Изображения вырезаны из ранее опубликованных материалов музея, кроме трёх указанных файлов Wikimedia Commons. Исходные цвета не перерисованы; фон удалён, формат WebP. Часть исходников — иллюстрации и реконструкции.",
+  "external": {
+    "border": {
+      "author": "RIA Novosti archive, image #775416 / D. Chernov",
+      "source": "https://commons.wikimedia.org/wiki/File:RIAN_archive_775416_Medal_%22For_Distinction_in_Guarding_the_State_Border_of_the_USSR%22_(cropped).jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    },
+    "caucasus": {
+      "author": "Grzegorz Chladek; crop by Grafikm fr",
+      "source": "https://commons.wikimedia.org/wiki/File:Medal_defense_of_Caucasus.jpg",
+      "license": "CC BY-SA 2.5",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/"
+    },
+    "arctic": {
+      "author": "Fdutil; edited by PlanespotterA320 and Toghrul R",
+      "source": "https://commons.wikimedia.org/wiki/File:Medal_For_the_Defence_of_the_Soviet_Transarctic_OBVERSE.jpg",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
+    }
+  },
+  "catalog": {
+    "gold-star": [
+      {
+        "file": "gold-star-0.webp",
+        "w": 283,
+        "h": 540,
+        "source": "gold-star.jpg",
+        "coverage": 38
+      }
+    ],
+    "hammer": [
+      {
+        "file": "hammer-0.webp",
+        "w": 239,
+        "h": 441,
+        "source": "hammer.jpg",
+        "coverage": 25
+      }
+    ],
+    "lenin": [
+      {
+        "file": "lenin-0.webp",
+        "w": 235,
+        "h": 478,
+        "source": "lenin.jpg",
+        "coverage": 62
+      }
+    ],
+    "october": [
+      {
+        "file": "october-0.webp",
+        "w": 236,
+        "h": 487,
+        "source": "october.jpg",
+        "coverage": 54
+      }
+    ],
+    "labour-banner": [
+      {
+        "file": "labour-banner-0.webp",
+        "w": 230,
+        "h": 486,
+        "source": "labour-banner.jpg",
+        "coverage": 59
+      }
+    ],
+    "friendship": [
+      {
+        "file": "friendship-0.webp",
+        "w": 232,
+        "h": 488,
+        "source": "friendship.jpg",
+        "coverage": 46
+      }
+    ],
+    "honour": [
+      {
+        "file": "honour-0.webp",
+        "w": 226,
+        "h": 484,
+        "source": "honour.jpg",
+        "coverage": 47
+      }
+    ],
+    "mother": [
+      {
+        "file": "mother-0.webp",
+        "w": 232,
+        "h": 391,
+        "source": "mother.jpg",
+        "coverage": 27
+      }
+    ],
+    "maternal-glory": [
+      {
+        "file": "maternal-glory-0.webp",
+        "w": 140,
+        "h": 236,
+        "source": "maternal-glory-all.jpg",
+        "coverage": 51
+      },
+      {
+        "file": "maternal-glory-1.webp",
+        "w": 155,
+        "h": 278,
+        "source": "maternal-glory-all.jpg",
+        "coverage": 65
+      },
+      {
+        "file": "maternal-glory-2.webp",
+        "w": 157,
+        "h": 268,
+        "source": "maternal-glory-all.jpg",
+        "coverage": 62
+      }
+    ],
+    "personal-courage": [
+      {
+        "file": "personal-courage-0.webp",
+        "w": 238,
+        "h": 500,
+        "source": "personal-courage.jpg",
+        "coverage": 64
+      }
+    ],
+    "red-banner": [
+      {
+        "file": "red-banner-0.webp",
+        "w": 230,
+        "h": 479,
+        "source": "red-banner.jpg",
+        "coverage": 49
+      }
+    ],
+    "red-star": [
+      {
+        "file": "red-star-0.webp",
+        "w": 360,
+        "h": 359,
+        "source": "red-star.jpg",
+        "coverage": 30
+      }
+    ],
+    "victory": [
+      {
+        "file": "victory-0.webp",
+        "w": 360,
+        "h": 341,
+        "source": "victory.jpg",
+        "coverage": 43
+      }
+    ],
+    "glory": [
+      {
+        "file": "glory-0.webp",
+        "w": 263,
+        "h": 540,
+        "source": "glory-all.jpg",
+        "coverage": 38
+      },
+      {
+        "file": "glory-1.webp",
+        "w": 276,
+        "h": 540,
+        "source": "glory-all.jpg",
+        "coverage": 38
+      },
+      {
+        "file": "glory-2.webp",
+        "w": 255,
+        "h": 540,
+        "source": "glory-all.jpg",
+        "coverage": 37
+      }
+    ],
+    "patriotic": [
+      {
+        "file": "patriotic-0.webp",
+        "w": 360,
+        "h": 350,
+        "source": "patriotic-all.jpg",
+        "coverage": 31
+      },
+      {
+        "file": "patriotic-1.webp",
+        "w": 360,
+        "h": 342,
+        "source": "patriotic-all.jpg",
+        "coverage": 31
+      }
+    ],
+    "suvorov": [
+      {
+        "file": "suvorov-0.webp",
+        "w": 360,
+        "h": 323,
+        "source": "suvorov-all.jpg",
+        "coverage": 48
+      },
+      {
+        "file": "suvorov-1.webp",
+        "w": 360,
+        "h": 320,
+        "source": "suvorov-all.jpg",
+        "coverage": 46
+      },
+      {
+        "file": "suvorov-2.webp",
+        "w": 360,
+        "h": 311,
+        "source": "suvorov-all.jpg",
+        "coverage": 48
+      }
+    ],
+    "kutuzov": [
+      {
+        "file": "kutuzov-0.webp",
+        "w": 360,
+        "h": 336,
+        "source": "kutuzov-all.jpg",
+        "coverage": 58
+      },
+      {
+        "file": "kutuzov-1.webp",
+        "w": 360,
+        "h": 347,
+        "source": "kutuzov-all.jpg",
+        "coverage": 54
+      },
+      {
+        "file": "kutuzov-2.webp",
+        "w": 360,
+        "h": 344,
+        "source": "kutuzov-all.jpg",
+        "coverage": 56
+      }
+    ],
+    "nevsky": [
+      {
+        "file": "nevsky-0.webp",
+        "w": 360,
+        "h": 354,
+        "source": "nevsky.jpg",
+        "coverage": 57
+      }
+    ],
+    "khmelnitsky": [
+      {
+        "file": "khmelnitsky-0.webp",
+        "w": 360,
+        "h": 350,
+        "source": "khmelnitsky-all.jpg",
+        "coverage": 46
+      },
+      {
+        "file": "khmelnitsky-1.webp",
+        "w": 360,
+        "h": 339,
+        "source": "khmelnitsky-all.jpg",
+        "coverage": 46
+      },
+      {
+        "file": "khmelnitsky-2.webp",
+        "w": 326,
+        "h": 330,
+        "source": "khmelnitsky-all.jpg",
+        "coverage": 51
+      }
+    ],
+    "ushakov": [
+      {
+        "file": "ushakov-0.webp",
+        "w": 360,
+        "h": 333,
+        "source": "ushakov-all.jpg",
+        "coverage": 32
+      },
+      {
+        "file": "ushakov-1.webp",
+        "w": 360,
+        "h": 338,
+        "source": "ushakov-all.jpg",
+        "coverage": 28
+      }
+    ],
+    "nakhimov": [
+      {
+        "file": "nakhimov-0.webp",
+        "w": 360,
+        "h": 359,
+        "source": "nakhimov-all.jpg",
+        "coverage": 27
+      },
+      {
+        "file": "nakhimov-1.webp",
+        "w": 360,
+        "h": 361,
+        "source": "nakhimov-all.jpg",
+        "coverage": 28
+      }
+    ],
+    "service": [
+      {
+        "file": "service-0.webp",
+        "w": 213,
+        "h": 222,
+        "source": "service-all.jpg",
+        "coverage": 52
+      },
+      {
+        "file": "service-1.webp",
+        "w": 213,
+        "h": 223,
+        "source": "service-all.jpg",
+        "coverage": 52
+      },
+      {
+        "file": "service-2.webp",
+        "w": 214,
+        "h": 224,
+        "source": "service-all.jpg",
+        "coverage": 52
+      }
+    ],
+    "courage": [
+      {
+        "file": "courage-0.webp",
+        "w": 238,
+        "h": 475,
+        "source": "courage.jpg",
+        "coverage": 55
+      }
+    ],
+    "merit": [
+      {
+        "file": "merit-0.webp",
+        "w": 268,
+        "h": 497,
+        "source": "merit.jpg",
+        "coverage": 58
+      }
+    ],
+    "partisan": [
+      {
+        "file": "partisan-0.webp",
+        "w": 284,
+        "h": 540,
+        "source": "partisan-all.jpg",
+        "coverage": 29
+      },
+      {
+        "file": "partisan-1.webp",
+        "w": 293,
+        "h": 540,
+        "source": "partisan-all.jpg",
+        "coverage": 29
+      }
+    ],
+    "border": [
+      {
+        "file": "border-0.webp",
+        "w": 293,
+        "h": 540,
+        "source": "border-archive.jpg",
+        "coverage": 58
+      }
+    ],
+    "victory-medal": [
+      {
+        "file": "victory-medal-0.webp",
+        "w": 191,
+        "h": 353,
+        "source": "victory-medal.jpg",
+        "coverage": 38
+      }
+    ],
+    "berlin": [
+      {
+        "file": "berlin-0.webp",
+        "w": 258,
+        "h": 488,
+        "source": "berlin.jpg",
+        "coverage": 58
+      }
+    ],
+    "koenigsberg": [
+      {
+        "file": "koenigsberg-0.webp",
+        "w": 259,
+        "h": 492,
+        "source": "koenigsberg.jpg",
+        "coverage": 62
+      }
+    ],
+    "japan": [
+      {
+        "file": "japan-0.webp",
+        "w": 263,
+        "h": 495,
+        "source": "japan.jpg",
+        "coverage": 52
+      }
+    ],
+    "twenty": [
+      {
+        "file": "twenty-0.webp",
+        "w": 248,
+        "h": 468,
+        "source": "twenty.jpg",
+        "coverage": 50
+      }
+    ],
+    "leningrad": [
+      {
+        "file": "leningrad-0.webp",
+        "w": 218,
+        "h": 401,
+        "source": "leningrad.jpg",
+        "coverage": 34
+      }
+    ],
+    "moscow": [
+      {
+        "file": "moscow-0.webp",
+        "w": 248,
+        "h": 493,
+        "source": "moscow.jpg",
+        "coverage": 53
+      }
+    ],
+    "arctic": [
+      {
+        "file": "arctic-0.webp",
+        "w": 278,
+        "h": 540,
+        "source": "arctic-wiki.jpg",
+        "coverage": 59
+      }
+    ],
+    "caucasus": [
+      {
+        "file": "caucasus-0.webp",
+        "w": 245,
+        "h": 467,
+        "source": "caucasus-wiki.jpg",
+        "coverage": 59
+      }
+    ],
+    "stalingrad": [
+      {
+        "file": "stalingrad-0.webp",
+        "w": 219,
+        "h": 403,
+        "source": "stalingrad.jpg",
+        "coverage": 37
+      }
+    ],
+    "sevastopol": [
+      {
+        "file": "sevastopol-0.webp",
+        "w": 218,
+        "h": 399,
+        "source": "sevastopol.jpg",
+        "coverage": 34
+      }
+    ],
+    "odessa": [
+      {
+        "file": "odessa-0.webp",
+        "w": 222,
+        "h": 400,
+        "source": "odessa.jpg",
+        "coverage": 36
+      }
+    ],
+    "kiev": [
+      {
+        "file": "kiev-0.webp",
+        "w": 241,
+        "h": 462,
+        "source": "kiev.jpg",
+        "coverage": 46
+      }
+    ],
+    "labour-glory": [
+      {
+        "file": "labour-glory-0.webp",
+        "w": 129,
+        "h": 257,
+        "source": "labour-glory-all.jpg",
+        "coverage": 61
+      },
+      {
+        "file": "labour-glory-1.webp",
+        "w": 130,
+        "h": 255,
+        "source": "labour-glory-all.jpg",
+        "coverage": 63
+      },
+      {
+        "file": "labour-glory-2.webp",
+        "w": 122,
+        "h": 264,
+        "source": "labour-glory-all.jpg",
+        "coverage": 68
+      }
+    ],
+    "labour-valor": [
+      {
+        "file": "labour-valor-0.webp",
+        "w": 261,
+        "h": 496,
+        "source": "labour-valor.jpg",
+        "coverage": 57
+      }
+    ],
+    "labour-distinction": [
+      {
+        "file": "labour-distinction-0.webp",
+        "w": 260,
+        "h": 481,
+        "source": "labour-distinction.jpg",
+        "coverage": 54
+      }
+    ],
+    "home-front": [
+      {
+        "file": "home-front-0.webp",
+        "w": 270,
+        "h": 496,
+        "source": "home-front.jpg",
+        "coverage": 64
+      }
+    ],
+    "virgin": [
+      {
+        "file": "virgin-0.webp",
+        "w": 272,
+        "h": 500,
+        "source": "virgin.jpg",
+        "coverage": 60
+      }
+    ],
+    "drowning": [
+      {
+        "file": "drowning-0.webp",
+        "w": 250,
+        "h": 493,
+        "source": "drowning.jpg",
+        "coverage": 62
+      }
+    ],
+    "veteran": [
+      {
+        "file": "veteran-0.webp",
+        "w": 266,
+        "h": 491,
+        "source": "veteran.jpg",
+        "coverage": 52
+      }
+    ]
+  }
+}
