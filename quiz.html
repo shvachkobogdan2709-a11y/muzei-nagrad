@@ -554,10 +554,8 @@ dialog{border-radius:12px;background:#16161b}
 @media (max-width:370px){.brand-t b{font-size:15.5px}.brand-t small{font-size:10.5px}}
 #halls .imperial-fitting{display:none}
 body[data-era="empire"] #halls .imperial-fitting{display:block;margin:16px 0}
-#halls .imperial-fitting .btn{max-width:100%;white-space:normal;text-align:center}
 #halls .soviet-fitting{display:none}
 body[data-era="ussr"] #halls .soviet-fitting{display:block;margin:16px 0}
-#halls .soviet-fitting .btn{max-width:100%;white-space:normal;text-align:center}
 </style>
 
 <style>body{margin:0}[hidden]{display:none!important}img{max-width:100%}:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}</style>
@@ -581,7 +579,7 @@ body[data-era="ussr"] #halls .soviet-fitting{display:block;margin:16px 0}
 </style>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js"></script>
 <style>main > .mp-hidden{display:none!important}</style>
-<link rel="stylesheet" href="hall-design.css">
+<link rel="stylesheet" href="hall-design.css?v=2">
 <script defer src="assets/atlas-uniform-v1.js?v=92f436ff"></script>
 <link rel="stylesheet" href="assets/neuroguide-v2.css?v=2">
 </head>
@@ -671,10 +669,24 @@ body[data-era="ussr"] #halls .soviet-fitting{display:block;margin:16px 0}
 <div class="hall-intro"><span class="eyebrow">История · Награды · Люди</span><h1>Залы музея</h1><p>Тематические экспозиции, посвящённые государственным наградам разных исторических эпох.</p></div>
     <div class="eras" id="eras" role="tablist" aria-label="Эпохи"></div>
     <div class="soviet-fitting">
-        <a class="btn ghost" href="soviet.html?v=2">Примерить награды СССР на кителе</a>
+        <a class="fitting-card" href="soviet.html?v=2" aria-label="Виртуальная примерочная — СССР">
+          <span class="fitting-visual"><img src="assets/soviet-base.webp" alt="" width="108" height="144" loading="lazy" decoding="async"></span>
+          <span class="fitting-copy">
+            <span class="fitting-title">Виртуальная примерочная</span>
+            <span class="fitting-description">Награды СССР на кителе и сравнение степеней.</span>
+            <span class="fitting-action">Открыть примерочную <span aria-hidden="true">→</span></span>
+          </span>
+        </a>
     </div>
     <div class="imperial-fitting">
-        <a class="btn ghost" href="imperial.html?v=2">Примерить награды Российской империи</a>
+        <a class="fitting-card" href="imperial.html?v=2" aria-label="Виртуальная примерочная — Российская империя">
+          <span class="fitting-visual"><img src="assets/imperial-base.webp" alt="" width="108" height="144" loading="lazy" decoding="async"></span>
+          <span class="fitting-copy">
+            <span class="fitting-title">Виртуальная примерочная</span>
+            <span class="fitting-description">Награды Российской империи на мундире и сравнение степеней.</span>
+            <span class="fitting-action">Открыть примерочную <span aria-hidden="true">→</span></span>
+          </span>
+        </a>
     </div>
     <h2 class="hall-subtitle">Разделы зала</h2>
 <div class="toolbar">

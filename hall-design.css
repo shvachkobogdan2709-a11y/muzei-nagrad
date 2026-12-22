@@ -27,3 +27,68 @@ header.top:has(a[data-page="start"][aria-current="page"]){
   box-shadow:none;
 }
 html:has(header.top a[data-page="start"][aria-current="page"]) body{background-image:radial-gradient(ellipse 70% 40% at 15% 0%,rgba(154,29,34,.12),transparent 70%);background-color:var(--velvet)}
+
+
+/* Virtual fitting room: visually belongs to the selected museum era. */
+#halls .fitting-card{
+  display:grid;
+  grid-template-columns:104px minmax(0,1fr);
+  align-items:center;
+  gap:20px;
+  max-width:590px;
+  width:100%;
+  padding:12px 20px 12px 12px;
+  border:1px solid #ad8b59;
+  border-radius:14px;
+  background:linear-gradient(112deg,#30271e 0%,#1e1b18 40%,#16171a 100%);
+  box-shadow:0 6px 22px #0005,inset 0 0 0 1px #c9a46a0c;
+  text-decoration:none;
+  color:#efe6d6;
+  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+#halls .fitting-card:hover{
+  border-color:#e0bb83;
+  background:linear-gradient(112deg,#3b2e20 0%,#26211b 40%,#1d1b1b 100%);
+  box-shadow:0 8px 26px #0007,0 0 18px #c9a46a1c;
+  text-decoration:none;
+}
+#halls .fitting-card:focus-visible{outline:2px solid #f4d7a4;outline-offset:3px}
+#halls .fitting-visual{
+  display:block;
+  width:100%;
+  aspect-ratio:3/4;
+  overflow:hidden;
+  border:1px solid #9a7c4b;
+  border-radius:9px;
+  background:#242520;
+}
+#halls .fitting-visual img{display:block;width:100%;height:100%;object-fit:contain}
+#halls .fitting-copy{min-width:0;display:grid;justify-items:start;gap:6px}
+#halls .fitting-title{
+  font:600 clamp(24px,2.4vw,32px)/1.05 var(--display);
+  text-wrap:balance;
+  color:#f0d7ae;
+}
+#halls .fitting-description{font:400 14px/1.45 var(--body);color:#e0d5c3}
+#halls .fitting-action{
+  margin-top:5px;
+  display:inline-flex;
+  gap:9px;
+  align-items:center;
+  font:600 13px/1.4 var(--body);
+  color:#f4d6a5;
+  border-bottom:1px solid #b18d58;
+  padding-bottom:3px;
+}
+#halls .fitting-action span{font-size:17px;line-height:1}
+@media(max-width:700px){
+  #halls .fitting-card{max-width:none;grid-template-columns:90px minmax(0,1fr);padding:10px 13px 10px 10px;gap:13px}
+  #halls .fitting-title{font-size:26px}
+  #halls .fitting-description{font-size:13px}
+}
+@media(max-width:380px){
+  #halls .fitting-card{grid-template-columns:70px minmax(0,1fr);gap:10px;padding:9px}
+  #halls .fitting-title{font-size:23px}
+  #halls .fitting-action{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#halls .fitting-card{transition:none}}
