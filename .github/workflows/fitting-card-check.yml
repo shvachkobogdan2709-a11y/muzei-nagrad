@@ -1,0 +1,31 @@
+name: Museum fitting card browser check
+on:
+  pull_request:
+    paths:
+      - index.html
+      - exhibition.html
+      - hall-design.css
+      - tests/fitting-card-browser-check.cjs
+      - .github/workflows/fitting-card-check.yml
+  push:
+    branches: [fitting-room-card]
+    paths:
+      - index.html
+      - exhibition.html
+      - hall-design.css
+      - tests/fitting-card-browser-check.cjs
+      - .github/workflows/fitting-card-check.yml
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/fitting-card-browser-check.cjs
