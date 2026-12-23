@@ -1,0 +1,10 @@
+import assert from "node:assert/strict";
+import {prepare,renderSelection} from "../supabase/functions/museum-neuroguide-cloud-test/core.mjs";
+import catalog from "../supabase/functions/museum-neuroguide-cloud-test/catalog.json" with {type:"json"};
+const p=prepare({question:"Когда учрежден орден Славы?",ids:["glory"]},catalog);
+assert(p);assert.match(renderSelection('{"selection":[{"id":"glory","field":"est"}]}',p,catalog).text,/8 ноября 1943/);
+assert.equal(renderSelection('{"selection":[{"id":"victory","field":"est"}]}',p,catalog),null);
+assert.equal(renderSelection('{"selection":[{"id":"glory","field":"arbitrary"}]}',p,catalog),null);
+assert.equal(prepare({question:"x".repeat(201),ids:["glory"]},catalog),null);
+assert.equal(renderSelection("bad output",p,catalog),null);
+console.log("PASS model output validation and grounded museum facts");

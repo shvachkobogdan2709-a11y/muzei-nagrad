@@ -3990,7 +3990,7 @@ function ask(text){
         const cards=ai.cards.filter(a=>byId[a.id]===a);
         if(cards.length){
           setTopic(cards[0]);
-          answer='<span class="g-step-h">Ответ локального ИИ · эксперимент</span><p>'+esc(ai.text)+'</p><p class="g-note">Проверьте сведения по карточкам:</p>'+cards.map(a=>srcLine(a)+exhibitViews(a)).join("");
+          answer='<span class="g-step-h">Ответ облачного ИИ · эксперимент</span><p>'+esc(ai.text)+'</p><p class="g-note">Проверьте сведения по карточкам:</p>'+cards.map(a=>srcLine(a)+exhibitViews(a)).join("");
         }
       }
     } catch(e) { /* A local-model failure never blocks the museum answer. */ }
@@ -4278,6 +4278,6 @@ renderGrads(); document.body.dataset.era=era; renderEras(); renderChips(); rende
 
 <script defer src="assets/guide-light.js?v=1"></script>
 <script defer src="assets/neuroguide-v2.js?v=2"></script>
-<script defer src="assets/neuroguide-ai.js?v=1"></script>
+<script defer src="assets/neuroguide-ai.js?v=2"></script>
 </body>
 </html>
