@@ -64,11 +64,9 @@
 #guide[data-robot-state="idle"] .g-wave,#guide[data-robot-state="greet"] .g-wave{visibility:hidden;height:4px;margin-top:0}
 #guide[data-robot-state="thinking"] .g-portrait-info strong::before{background:#b18035}
 #guide[data-robot-state="speaking"] .g-portrait-info strong::before,#guide[data-robot-state="listening"] .g-portrait-info strong::before{background:#3089aa}
-#guide .g-modes[data-compact="true"]{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr) minmax(0,1.27fr);align-items:stretch;gap:7px;padding:9px 12px;background:#fbf9f4;border-bottom:1px solid #ded8cb;overflow:visible;position:relative;z-index:3}
+#guide .g-modes[data-compact="true"]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);align-items:stretch;gap:7px;padding:9px 12px;background:#fbf9f4;border-bottom:1px solid #ded8cb;overflow:visible;position:relative;z-index:3}
 #guide .g-modes[data-compact="true"]>button,#guide .g-mode-summary{width:100%;min-width:0;min-height:44px;padding:7px 8px;display:flex;justify-content:center;align-items:center;text-align:center;font:600 13px/1.2 var(--body);white-space:normal;overflow-wrap:anywhere;border-radius:9px;border:1px solid #d9d4c8;background:#fffdf9;color:#28493e;cursor:pointer}
 #guide #gRoutes{border-color:#b9a16e;background:#f7efdc;color:#65491f}
-#guide #gAI[aria-pressed="true"]{background:#dcece3;border-color:#8bb4a0;color:#194b35}
-#guide #gAI[aria-pressed="true"]::before{content:"";width:7px;height:7px;flex:none;background:#278656;border-radius:50%;margin-right:5px}
 #guide .g-mode-picker{min-width:0;display:block}
 #guide .g-mode-summary{list-style:none;justify-content:space-between;gap:6px;padding-inline:9px}
 #guide .g-mode-summary::-webkit-details-marker{display:none}
@@ -112,3 +110,14 @@
 }
 @media(max-width:350px){#guide .g-modes[data-compact="true"]>button,#guide .g-mode-summary{font-size:12px;padding-inline:5px}#guide .g-portrait-info strong{font-size:14px}#guide .g-title b{font-size:19px}}
 @media(max-height:500px){#guide{height:calc(100dvh - 20px);bottom:10px}#guide .g-portrait-stage{padding-block:5px}#guide .g-portrait{max-width:82px}#guide .g-portrait-info p{display:none}#guide .g-mode-menu{max-height:35dvh}}
+
+/* First-use consent is a normal chat card; settings remain in the mode menu. */
+#guide .g-ai-consent{border-color:#b9c9b9;background:#f1f5ee}
+#guide .g-ai-consent strong{color:#244638;font-size:15px}
+#guide .g-ai-consent p{margin:6px 0;font-size:13px;line-height:1.55}
+#guide .g-ai-consent small{display:block;color:#546a5c;font-size:12px}
+#guide .g-ai-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+#guide .g-ai-actions button,#guide .g-ai-settings{font:600 13px/1.3 var(--body);min-height:40px;padding:8px 11px;border:1px solid #bdc9bc;border-radius:8px;background:#fffdf9;color:#28493e;cursor:pointer}
+#guide .g-ai-actions button[data-consent="allow"]{background:#285444;color:white;border-color:#285444}
+#guide .g-ai-settings{grid-column:1/-1;text-align:left;background:#f5f2e9;border-color:#ded6c4}
+#guide .g-ai-actions button:focus-visible,#guide .g-ai-settings:focus-visible{outline:2px solid #b48e4b;outline-offset:2px}
