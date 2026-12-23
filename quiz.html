@@ -3902,15 +3902,16 @@ function speechText(el){
     .replace(/(?<![а-яё])РФ(?![а-яё])/gi,"Российская Федерация")
     .replace(/≈\s*/g,"около ").replace(/№\s*/g,"номер ").replace(/(^|\s)ст\./g,"$1степени").replace(/[«»"]/g,"").replace(/(\d)\s*млн\.?/g,"$1 миллионов").replace(/(\d)\s*тыс\.?/g,"$1 тысяч").replace(/вкл\./g,"включая").replace(/\s+—\s+/g,", ").replace(/\s+([,.:])/g,"$1").replace(/\.{2,}/g,".").replace(/:(\S)/g,": $1").replace(/\s+/g," ").trim();
 }
-let neuralAudio=null, neuralUrl=null, speechRun=0;
+let neuralAudio=null, neuralUrl=null, neuralSettle=null, speechRun=0;
 function voiceLabel(btn,label,title){
   if(!btn)return;const span=btn.querySelector("span");if(span)span.textContent=label;btn.title=title||label;
 }
-function clearNeural(){
-  speechRun++;ngVoice("speech","idle");
+function releaseNeural(){
   if(neuralAudio){neuralAudio.onended=neuralAudio.onerror=neuralAudio.onplaying=neuralAudio.onwaiting=null;neuralAudio.pause();neuralAudio=null;}
   if(neuralUrl){URL.revokeObjectURL(neuralUrl);neuralUrl=null;}
+  if(neuralSettle){const settle=neuralSettle;neuralSettle=null;settle(false);}
 }
+function clearNeural(){speechRun++;ngVoice("speech","idle");releaseNeural();}
 function clearSpeech(){
   clearNeural();if(TTS)TTS.cancel();
   if(playing){playing.classList.remove("playing");voiceLabel(playing,"Прослушать","Голос Нейрогида");playing=null;}
@@ -3921,35 +3922,46 @@ async function speak(msg){
   const btn=msg.querySelector(".g-say"), run=speechRun, text=speechText(msg);
   if(!text)return;
   const active=()=>run===speechRun;
+  const engine=window.museumGuideHybrid;
+  const chunks=engine?engine.split(text):[text];let index=0, fallbackStarted=false;
   ngVoice("speech","thinking");
   if(btn){btn.classList.add("playing");playing=btn;}
   const done=()=>{if(active())clearSpeech();};
   const fallback=()=>{
-    if(!active())return;
-    if(neuralAudio){neuralAudio.onended=neuralAudio.onerror=neuralAudio.onplaying=neuralAudio.onwaiting=null;neuralAudio.pause();neuralAudio=null;}
-    if(neuralUrl){URL.revokeObjectURL(neuralUrl);neuralUrl=null;}
+    if(!active()||fallbackStarted)return;fallbackStarted=true;releaseNeural();
     if(!TTS){done();voiceLabel(btn,"Голос недоступен","Попробуйте ещё раз");return;}
     pickVoice();
-    const u=new SpeechSynthesisUtterance(text);u.lang="ru-RU";if(ruVoice)u.voice=ruVoice;u.rate=.94;u.pitch=.90;
+    const u=new SpeechSynthesisUtterance(chunks.slice(index).join(" "));u.lang="ru-RU";if(ruVoice)u.voice=ruVoice;u.rate=.94;u.pitch=.90;
     voiceLabel(btn,"Остановить","Резервная системная озвучка");
     u.onstart=u.onresume=()=>{if(active())ngVoice("speech","speaking");};
     u.onpause=()=>{if(active())ngVoice("speech","idle");};
     u.onend=done;u.onerror=()=>{if(active()){done();voiceLabel(btn,"Прослушать","Системный голос недоступен — попробуйте снова");}};
     try{TTS.speak(u);}catch(error){done();}
   };
+  const synth=(i)=>engine.predict(chunks[i],p=>{
+    if(active()&&i===0&&p.total>0)voiceLabel(btn,"Загрузка "+Math.min(100,Math.round(p.loaded/p.total*100))+"%","Нажмите, чтобы остановить");
+  },()=>active()&&!fallbackStarted).then(result=>({result}),error=>({error}));
   try{
-    if(navigator.connection?.saveData||!window.museumGuideHybrid){fallback();return;}
+    if(navigator.connection?.saveData||!engine){fallback();return;}
     voiceLabel(btn,"Готовлю голос…","Гибридный голос Дмитрия; модель загружается один раз, около 63 МБ");
-    const result=await window.museumGuideHybrid.predict(text,p=>{
-      if(active()&&p.total>0)voiceLabel(btn,"Загрузка "+Math.min(100,Math.round(p.loaded/p.total*100))+"%","Нажмите, чтобы остановить");
-    },active);
-    if(!active())return;
-    neuralUrl=URL.createObjectURL(result.blob);neuralAudio=new Audio(neuralUrl);
-    neuralAudio.playbackRate=.97;
-    neuralAudio.onended=done;neuralAudio.onerror=fallback;
-    neuralAudio.onplaying=()=>{if(active()){ngVoice("speech","speaking");voiceLabel(btn,"Остановить",result.processed?"Дмитрий · гибридный голос":"Дмитрий · нейросетевой голос");}};
-    neuralAudio.onwaiting=()=>{if(active())ngVoice("speech","thinking");};
-    await neuralAudio.play();
+    let pending=synth(0);
+    for(index=0;index<chunks.length;index++){
+      const outcome=await pending;if(!active())return;if(outcome.error)throw outcome.error;
+      const result=outcome.result;
+      neuralUrl=URL.createObjectURL(result.blob);neuralAudio=new Audio(neuralUrl);
+      neuralAudio.playbackRate=.97;
+      const audio=neuralAudio;
+      const ended=new Promise(resolve=>{neuralSettle=resolve;audio.onended=()=>resolve(true);audio.onerror=()=>resolve(false);});
+      audio.onplaying=()=>{if(active()){ngVoice("speech","speaking");voiceLabel(btn,"Остановить",result.processed?"Дмитрий · гибридный голос":"Дмитрий · нейросетевой голос");}};
+      audio.onwaiting=()=>{if(active())ngVoice("speech","thinking");};
+      await audio.play();if(!active())return;
+      // Prepare at most one following segment while the current one is audible.
+      if(index+1<chunks.length)pending=synth(index+1);
+      const completed=await ended;if(!active())return;releaseNeural();
+      if(!completed)throw new Error("Ошибка воспроизведения");
+      if(index+1<chunks.length)ngVoice("speech","thinking");
+    }
+    done();
   }catch(error){fallback();}
 }
 const SAY_ICON='<svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
@@ -3988,7 +4000,7 @@ function ask(text){
     t.innerHTML=answer;
     if(guideTopic&&answer.includes('data-open="'+guideTopic.id+'"')&&!answer.includes('data-guide-view')) t.insertAdjacentHTML("beforeend",exhibitViews(guideTopic));
     if(activeTheme)t.insertAdjacentHTML("beforeend",'<div class="g-nav">'+routeButton(themePos,"Вернуться к остановке")+(themePos+1<activeTheme.items.length?routeButton(themePos+1,"Далее →",true):"")+'</div>');
-    finishBot(t,true); },380);
+    finishBot(t,true); },0);
 }
 /* ---- голос: вопрос через микрофон (Chrome, Edge, Safari, Android) ---- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition, mic=document.getElementById("gMic");
@@ -4268,8 +4280,8 @@ renderGrads(); document.body.dataset.era=era; renderEras(); renderChips(); rende
 </script>
 
 <script defer src="assets/guide-light.js?v=1"></script>
-<script defer src="assets/neuroguide-voice.js?v=1"></script>
+<script defer src="assets/neuroguide-voice.js?v=2"></script>
 <script defer src="assets/neuroguide-v2.js?v=4"></script>
-<script defer src="assets/neuroguide-ai.js?v=3"></script>
+<script defer src="assets/neuroguide-ai.js?v=4"></script>
 </body>
 </html>
