@@ -91,6 +91,24 @@ const {chromium}=require("playwright");
       msg=await ask("Когда учредили орден Славы?");
       assert.match(await msg.innerText(),/8 ноября 1943/);
       assert.equal(await msg.locator("[data-history-answer]").count(),0);
+      await page.evaluate(()=>{
+        window.__voiceChunks=[];
+        window.museumGuideHybrid={...window.museumGuideHybrid,predict:async text=>{
+          window.__voiceChunks.push(text);
+          return {blob:new Blob(["test"],{type:"audio/wav"}),processed:true};
+        }};
+        window.Audio=class {
+          play(){this.onplaying?.();this.timer=setTimeout(()=>this.onended?.(),20);return Promise.resolve();}
+          pause(){clearTimeout(this.timer);}
+        };
+      });
+      await msg.locator(".g-say").click();
+      await page.waitForFunction(()=>window.__voiceChunks.length>0&&!document.querySelector(".g-say.playing"));
+      const spoken=await page.evaluate(()=>window.__voiceChunks.join(" "));
+      assert.match(spoken,/восьмого ноября тысяча девятьсот сорок третьего года/i);
+      assert.doesNotMatch(spoken,/Прослушать|Источники/);
+      assert(await page.evaluate(()=>window.__voiceChunks.every(x=>x.length<=118)));
+      console.log("PASS voice playback queue, prepared dates, and exclusion of UI labels",viewport);
       assert.equal(requests.length,0,"History guide must work before network consent");
       assert.deepEqual(errors,[]);
       console.log("PASS local history, context, sources, existing award answers and privacy",viewport);

@@ -3917,21 +3917,16 @@ function setVoiceBtn(){ vBtn.setAttribute("aria-pressed",voiceOn); vBtn.title=vB
 setVoiceBtn();
 vBtn.addEventListener("click",()=>{ voiceOn=!voiceOn; setVoiceBtn(); if(!voiceOn) stopSpeak(); try{localStorage.setItem("guide-voice",voiceOn?"on":"off");}catch(e){} });
 function speechText(el){
-  const c=el.cloneNode(true); c.querySelectorAll(".g-say,.g-rec,.g-sugg,.g-chip span,.g-src,.g-nav,.g-step-h").forEach(x=>x.remove());
+  const c=el.cloneNode(true);
+  c.querySelectorAll(".g-say,.g-rec,.g-sugg,.g-chip span,.g-src,.g-nav,.g-step-h,.g-typing,img,svg,[data-guide-view]").forEach(x=>x.remove());
   const hasList=!!c.querySelector("li");
-  c.querySelectorAll(".g-chips").forEach(x=>{ const n=[...x.querySelectorAll(".g-chip")].map(b=>b.textContent.trim()); x.replaceWith(!hasList&&n.length>1?" "+n.join(". ")+". ":" "); });
-  c.querySelectorAll("li").forEach(li=>{ li.prepend(" "); li.append(". "); });
-  c.querySelectorAll("p,.g-sec,h3,h4").forEach(x=>{x.prepend(" ");x.append(/[.!?…]\s*$/.test(x.textContent)?" ":". ");});
+  c.querySelectorAll(".g-chips").forEach(x=>{const n=[...x.querySelectorAll(".g-chip")].map(b=>b.textContent.trim());x.replaceWith(!hasList&&n.length>1?" "+n.join(". ")+". ":" ");});
+  c.querySelectorAll("button,input,textarea,select,script,style").forEach(x=>x.remove());
   c.querySelectorAll("b.k").forEach(x=>{if(!/[:.!?]\s*$/.test(x.textContent))x.append(": ");});
-  const days=["","первого","второго","третьего","четвёртого","пятого","шестого","седьмого","восьмого","девятого","десятого","одиннадцатого","двенадцатого","тринадцатого","четырнадцатого","пятнадцатого","шестнадцатого","семнадцатого","восемнадцатого","девятнадцатого","двадцатого","двадцать первого","двадцать второго","двадцать третьего","двадцать четвёртого","двадцать пятого","двадцать шестого","двадцать седьмого","двадцать восьмого","двадцать девятого","тридцатого","тридцать первого"];
-  const months=["","января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
-  return c.textContent
-    .replace(/(?<!\d)(\d{1,2})[./](\d{1,2})[./](\d{4})(?!\d)(?:\s*г\.(?![а-яё]))?/gi,(m,d,mo,y)=>days[+d]&&months[+mo]?days[+d]+" "+months[+mo]+" "+y+" года":m)
-    .replace(/(?<!\d)(\d{1,2})\s+(января|февраля|марта|апреля|мая|июня|июля|августа|сентября|октября|ноября|декабря)/gi,(m,d,mo)=>days[+d]?days[+d]+" "+mo:m)
-    .replace(/(\d{4})\s*г\.(?![а-яё])/gi,"$1 года")
-    .replace(/(?<![а-яё])СССР(?![а-яё])/gi,"Союз ССР")
-    .replace(/(?<![а-яё])РФ(?![а-яё])/gi,"Российская Федерация")
-    .replace(/≈\s*/g,"около ").replace(/№\s*/g,"номер ").replace(/(^|\s)ст\./g,"$1степени").replace(/[«»"]/g,"").replace(/(\d)\s*млн\.?/g,"$1 миллионов").replace(/(\d)\s*тыс\.?/g,"$1 тысяч").replace(/вкл\./g,"включая").replace(/\s+—\s+/g,", ").replace(/\s+([,.:])/g,"$1").replace(/\.{2,}/g,".").replace(/:(\S)/g,": $1").replace(/\s+/g," ").trim();
+  c.querySelectorAll("li,p,.g-sec,h3,h4").forEach(x=>{x.prepend(" ");x.append(/[.!?…]\s*$/.test(x.textContent)?" ":". ");});
+  c.querySelectorAll("b:not(.k)").forEach(x=>{if(x.nextElementSibling?.matches("p,.g-sec,div")&&!/[.!?…]\s*$/.test(x.textContent))x.append(". ");});
+  const text=c.textContent.replace(/\s+/g," ").trim();
+  return window.museumGuideHybrid?.prepare?.(text)||text;
 }
 let neuralAudio=null, neuralUrl=null, neuralSettle=null, speechRun=0;
 function voiceLabel(btn,label,title){
@@ -3954,7 +3949,7 @@ async function speak(msg){
   if(!text)return;
   const active=()=>run===speechRun;
   const engine=window.museumGuideHybrid;
-  const chunks=engine?engine.split(text):[text];let index=0, fallbackStarted=false;
+  const chunks=engine?engine.split(text):text.split(/(?<=[.!?…])\s+/);let index=0, fallbackStarted=false;
   ngVoice("speech","thinking");
   if(btn){btn.classList.add("playing");playing=btn;}
   const done=()=>{if(active())clearSpeech();};
@@ -3962,12 +3957,18 @@ async function speak(msg){
     if(!active()||fallbackStarted)return;fallbackStarted=true;releaseNeural();
     if(!TTS){done();voiceLabel(btn,"Голос недоступен","Попробуйте ещё раз");return;}
     pickVoice();
-    const u=new SpeechSynthesisUtterance(chunks.slice(index).join(" "));u.lang="ru-RU";if(ruVoice)u.voice=ruVoice;u.rate=.94;u.pitch=.90;
+    let fallbackIndex=index;
     voiceLabel(btn,"Остановить","Резервная системная озвучка");
-    u.onstart=u.onresume=()=>{if(active())ngVoice("speech","speaking");};
-    u.onpause=()=>{if(active())ngVoice("speech","idle");};
-    u.onend=done;u.onerror=()=>{if(active()){done();voiceLabel(btn,"Прослушать","Системный голос недоступен — попробуйте снова");}};
-    try{TTS.speak(u);}catch(error){done();}
+    const next=()=>{
+      if(!active())return;if(fallbackIndex>=chunks.length){done();return;}
+      const u=new SpeechSynthesisUtterance(chunks[fallbackIndex]);u.lang="ru-RU";if(ruVoice)u.voice=ruVoice;u.rate=.90;u.pitch=.90;
+      u.onstart=u.onresume=()=>{if(active())ngVoice("speech","speaking");};
+      u.onpause=()=>{if(active())ngVoice("speech","idle");};
+      u.onend=()=>{fallbackIndex++;next();};
+      u.onerror=()=>{if(active()){done();voiceLabel(btn,"Прослушать","Системный голос недоступен — попробуйте снова");}};
+      try{TTS.speak(u);}catch(error){done();}
+    };
+    next();
   };
   const synth=(i)=>engine.predict(chunks[i],p=>{
     if(active()&&i===0&&p.total>0)voiceLabel(btn,"Загрузка "+Math.min(100,Math.round(p.loaded/p.total*100))+"%","Нажмите, чтобы остановить");
@@ -3980,7 +3981,7 @@ async function speak(msg){
       const outcome=await pending;if(!active())return;if(outcome.error)throw outcome.error;
       const result=outcome.result;
       neuralUrl=URL.createObjectURL(result.blob);neuralAudio=new Audio(neuralUrl);
-      neuralAudio.playbackRate=.97;
+      neuralAudio.playbackRate=.95;
       const audio=neuralAudio;
       const ended=new Promise(resolve=>{neuralSettle=resolve;audio.onended=()=>resolve(true);audio.onerror=()=>resolve(false);});
       audio.onplaying=()=>{if(active()){ngVoice("speech","speaking");voiceLabel(btn,"Остановить",result.processed?"Дмитрий · гибридный голос":"Дмитрий · нейросетевой голос");}};
@@ -4311,7 +4312,7 @@ renderGrads(); document.body.dataset.era=era; renderEras(); renderChips(); rende
 </script>
 
 <script defer src="assets/guide-light.js?v=1"></script>
-<script defer src="assets/neuroguide-voice.js?v=2"></script>
+<script defer src="assets/neuroguide-voice.js?v=3"></script>
 <script defer src="assets/neuroguide-v2.js?v=4"></script>
 <script defer src="assets/neuroguide-ai.js?v=9"></script>
 </body>
