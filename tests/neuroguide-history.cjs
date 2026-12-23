@@ -7,8 +7,8 @@ function check(question,id,expected,options){
   if(id){assert.match(result.text,expected); assert(result.sources.length>0); for(const [name,url] of result.sources){assert(name);assert.match(url,/^https:\/\//);}}
   return result;
 }
-assert.equal(guide.topicCount,24);
-assert.equal(guide.sourceCount,25);
+assert.equal(guide.topicCount,55);
+assert.equal(guide.sourceCount,67);
 check("а кто и почему решили вообще выдавать награды","origins",/нет одного известного изобретателя/);
 check("а почему?","origins",/Важно различать/);
 check("а в России?","russia",/1698/);
@@ -92,7 +92,7 @@ check("А какого цвета лента?",undefined,null,{specific:false,ha
 console.log("PASS named ribbons, symbolism, follow-ups and concrete award priority");
 
 // Retrieval tests use descriptions and synonyms absent from the original question templates.
-assert.equal(guide.passageCount,48);
+assert.equal(guide.passageCount,110);
 for(const [q,id,re] of [
   ["Откуда у людей возник обычай отмечать заслуги почётными знаками?","origins",/одного известного изобретателя|одну дату/],
   ["Что послужило истоком обычая награждать?","origins",/наград/],
@@ -124,3 +124,52 @@ assert.equal(museumCatalogPassages("Сравни материал и истор�
 assert.match(museumCatalogPassages("Какой смысл рисунка и почему выбрали цвет?",glory).note,/однозначный вывод/);
 assert.match(museumCatalogPassages("Из какого сплава сделана?",{material:"—"}).items[0].value,/отсутствуют/);
 console.log("PASS passage retrieval (11 paraphrases), low-confidence rejection (6 questions), source-grounded compound answers");
+
+// Expanded historical corpus: test every new topic through the actual catalogue matcher.
+vm.runInContext('globalThis.strictSpecific=raw=>{const q=norm(raw);const [best,next]=matchAward(q,detectEra(q),detectKind(q));return !!best&&best.ratio>=.75&&(!next||best.score>next.score+.25)}',context);
+const newTopics=[
+  ["Что изучает фалеристика?","phaleristics",/историческая дисциплина/],
+  ["Чем орден отличается от медали?","types",/категории отличий/],
+  ["Почему бывают юбилейные медали?","commemorative",/1965/],
+  ["Чем медаль за участие в кампании отличается от награды за подвиг?","campaign",/участие/],
+  ["Как изготавливают медали и ордена?","manufacture",/штемпел/],
+  ["Чем наградная медаль отличается от монеты?","coinMedal",/денежного обращения/],
+  ["Для чего нужна орденская книжка?","awardDocuments",/номера/],
+  ["Что такое наградной лист?","awardSheet",/представлени/],
+  ["Зачем на наградах бывают серийные номера?","provenance",/не доказывает подлинность/],
+  ["Что представляют собой орденские планки?","miniatures",/уменьшенный вариант/],
+  ["Что значит старшинство наград?","precedence",/порядке отличий/],
+  ["Можно ли награждать иностранных граждан?","foreignHonours",/иностран/],
+  ["Зачем награждают посмертно?","posthumous",/после его смерти/],
+  ["Могут ли лишить ордена?","revocation",/отмену награждения/],
+  ["Могут ли вручить одну и ту же награду дважды?","repeatAward",/повторного/],
+  ["Могли ли награды получать города и заводы?","collectiveAwards",/коллектив/],
+  ["Чем награждали до Петра I?","prePeter",/1702/],
+  ["Когда появились первые советские медали?","firstSovietMedals",/1938/],
+  ["Чем звание Героя Советского Союза отличается от медали Золотая Звезда?","heroTitle",/1934.*1939/],
+  ["Зачем ввели звание Героя Социалистического Труда?","labourHero",/1938.*1940/],
+  ["Существовали ли женские ордена в Российской империи?","womenAwards",/1714/],
+  ["Какие в СССР были награды за материнство?","maternal",/1944/],
+  ["Почему некоторые ордена украшались бриллиантами?","precious",/Бриллиантов|бриллиантов/],
+  ["Зачем Франция создала Национальный орден Заслуг в 1963?","franceReform",/1963/],
+  ["Когда появились золотые олимпийские медали?","olympicMedals",/1896.*1904/],
+  ["Какие награды были в Древней Греции?","greece",/оливы/],
+  ["Какие награды есть в Италии?","italy",/1951/],
+  ["Какие награды есть в Германии?","germany",/1951/],
+  ["Что такое орден Virtuti Militari?","virtuti",/1792.*1919/],
+  ["Почему есть орден Александра Невского в разные эпохи?","nevskyContinuity",/1725.*1942/],
+  ["Почему ордена Победы и Славы учредили в один день?","victoryGlory",/8 ноября 1943/]
+];
+for(const [q,id,re] of newTopics){
+  guide.reset();const a=check(q,id,re,{specific:context.strictSpecific(q)});
+  assert(a.related.length, q);
+}
+guide.reset();check("Что за разноцветные прямоугольники на груди военного?","miniatures",/планка/);
+guide.reset();check("Какие награды существуют в Италии?","italy",/1951/);
+check("А в Германии?","germany",/1951/);
+guide.reset();check("Зачем нужны орденские книжки?","awardDocuments",/документ/);
+check("Расскажи подробнее","awardDocuments",/музее/);
+guide.reset();check("Когда учредили орден Славы?",undefined,null,{specific:context.strictSpecific("Когда учредили орден Славы?")});
+guide.reset();check("Из какого металла сделана медаль За отвагу?",undefined,null,{specific:context.strictSpecific("Из какого металла сделана медаль За отвагу?")});
+guide.reset();check("Как изготовить подделку паспорта?",undefined);
+console.log("PASS 31 expanded topics, real catalogue disambiguation, cross-country context, and source links");
