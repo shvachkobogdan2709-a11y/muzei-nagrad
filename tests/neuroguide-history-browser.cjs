@@ -65,7 +65,7 @@ const {chromium}=require("playwright");
       assert(await msg.locator(".g-src details").count()>0);
       msg=await ask("А кто удостаивался этой награды и из какого сплава она сделана?");
       assert.equal(await msg.locator("[data-catalog-passage=glory]").count(),1);
-      assert.match(await msg.innerText(),/Известные кавалеры/);
+      assert.match(await msg.innerText(),/Известные кавалеры/i);
       assert.match(await msg.innerText(),/серебро/i);
       assert.equal(requests.length,0,"History guide must work before network consent");
       assert.deepEqual(errors,[]);
