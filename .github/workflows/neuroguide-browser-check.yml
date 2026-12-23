@@ -1,7 +1,7 @@
 name: Neuroguide browser check
 on:
   push:
-    branches: [neuroguide-light-animation, neuroguide-hand-wave, neuroguide-isolated-hand, neuroguide-local-ai, neuroguide-own-ai, neuroguide-compact-design, neuroguide-hybrid-voice]
+    branches: [neuroguide-light-animation, neuroguide-hand-wave, neuroguide-isolated-hand, neuroguide-local-ai, neuroguide-own-ai, neuroguide-compact-design, neuroguide-hybrid-voice, neuroguide-fast-response]
 permissions:
   contents: read
 jobs:
@@ -164,7 +164,7 @@ jobs:
           }finally{await browser.close();}
           JS
       - name: Check hybrid speech rendering, fallback and cancellation
-        if: github.ref_name == 'neuroguide-hybrid-voice'
+        if: github.ref_name == 'neuroguide-fast-response'
         run: |
           python3 -m http.server 8767 > /tmp/neuroguide-voice-http.log 2>&1 &
           node --input-type=module <<'JS'
@@ -206,13 +206,31 @@ jobs:
               const say=page.locator('.g-say').first();await say.click();
               await page.waitForFunction(()=>document.querySelector('#guide').dataset.robotState==='speaking');
               assert.match(await say.getAttribute('title'),/гибридный голос/);
-              const calls=await page.evaluate(()=>window.__piperCalls);assert.equal(calls[0].voiceId,'ru_RU-dmitri-medium');assert.match(calls[0].text,/Нейрогид/);
-              await say.click();assert.equal(await say.innerText(),'Прослушать');
-              await page.evaluate(()=>window.__failVoice=true);await say.click();
+              const calls=await page.evaluate(()=>window.__piperCalls);
+              assert.equal(calls[0].voiceId,'ru_RU-dmitri-medium');assert.match(calls[0].text,/Нейрогид/);assert(calls[0].text.length<=136);
+              // Next segment must begin synthesis while first is playing.
+              await page.waitForFunction(()=>window.__piperCalls.length>=2);
+              assert.equal(await page.locator('#guide').getAttribute('data-robot-state'),'speaking');
+              await page.waitForFunction(()=>!document.querySelector('.g-say').classList.contains('playing'));
+              const complete=await page.evaluate(()=>window.__piperCalls.map(c=>c.text));
+              assert(complete.length>=2);assert.match(complete.join(' '),/материалах экспозиции/);
+              const splitCheck=await page.evaluate(()=>{const t='Очень длинная фраза '.repeat(60).trim()+'. Конец.';return window.museumGuideHybrid.split(t).join(' ')===t;});
+              assert(splitCheck);
+              await say.click();await page.waitForFunction(()=>document.querySelector('#guide').dataset.robotState==='speaking');
+              await page.waitForFunction(()=>!document.querySelector('.g-say').classList.contains('playing'));
+              assert.equal(await page.evaluate(()=>window.__piperCalls.length),complete.length,'replay should use cached audio');
+              const fresh=async text=>{
+                await page.evaluate(text=>{const el=document.createElement('div');el.className='g-msg g-bot';el.textContent=text;el.append(document.querySelector('.g-say').cloneNode(true));document.querySelector('#gLog').append(el);el.scrollIntoView();},text);
+                return page.locator('.g-say').last();
+              };
+              await page.evaluate(()=>window.__failVoice=true);
+              const fallback=await fresh('Отдельная проверка резервного голоса.');await fallback.click();
               await page.waitForFunction(()=>window.__systemCalls.length===1);
               assert.deepEqual(await page.evaluate(()=>window.__systemCalls[0]),{voice:'Dmitri',rate:.94,pitch:.90});
-              await say.click();await page.evaluate(()=>{window.__failVoice=false;window.__slowVoice=true;});
-              await say.click();await page.waitForFunction(()=>window.__piperCalls.length===3);
+              await fallback.click();await page.evaluate(()=>{window.__failVoice=false;window.__slowVoice=true;});
+              const cancel=await fresh('Проверка отмены новой фразы.');
+              const before=await page.evaluate(()=>window.__piperCalls.length);
+              await cancel.click();await page.waitForFunction(n=>window.__piperCalls.length>n,before);
               await page.locator('#gClose').click();await page.waitForTimeout(800);
               assert.equal(await page.locator('#guide').getAttribute('data-robot-state'),'idle');
               assert.equal(await page.evaluate(()=>window.__systemCalls.length),1);
