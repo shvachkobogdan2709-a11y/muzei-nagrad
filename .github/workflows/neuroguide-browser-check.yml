@@ -1,7 +1,7 @@
 name: Neuroguide browser check
 on:
   push:
-    branches: [neuroguide-light-animation, neuroguide-hand-wave, neuroguide-isolated-hand, neuroguide-local-ai, neuroguide-own-ai, neuroguide-compact-design, neuroguide-hybrid-voice, neuroguide-fast-response]
+    branches: [neuroguide-light-animation, neuroguide-hand-wave, neuroguide-isolated-hand, neuroguide-local-ai, neuroguide-own-ai, neuroguide-compact-design, neuroguide-hybrid-voice, neuroguide-fast-response, neuroguide-auto-connect]
 permissions:
   contents: read
 jobs:
@@ -61,7 +61,7 @@ jobs:
               if(name==='index')await page.locator('#guide').screenshot({path:'screenshots/guide-'+width+'.png'});
               if(await page.locator('.g-mode-picker').count()){
                 assert(await page.locator('#gModes').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-                for(const sel of ['#gRoutes','#gAI','.g-mode-summary','#gForm']){
+                for(const sel of ['#gRoutes','.g-mode-summary','#gForm']){
                   const b=await page.locator(sel).boundingBox();assert(b&&b.x>=rect.x-1&&b.x+b.width<=rect.x+rect.width+1&&b.y>=rect.y-1&&b.y+b.height<=rect.y+rect.height+1,sel+' bounds');
                 }
                 await page.locator('.g-mode-summary').click();
@@ -164,7 +164,7 @@ jobs:
           }finally{await browser.close();}
           JS
       - name: Check hybrid speech rendering, fallback and cancellation
-        if: github.ref_name == 'neuroguide-fast-response'
+        if: github.ref_name == 'neuroguide-fast-response' || github.ref_name == 'neuroguide-auto-connect'
         run: |
           python3 -m http.server 8767 > /tmp/neuroguide-voice-http.log 2>&1 &
           node --input-type=module <<'JS'
@@ -239,39 +239,61 @@ jobs:
             }
           }finally{await browser.close();}
           JS
-      - name: Check answer cache and context
-        if: github.ref_name == 'neuroguide-fast-response'
+      - name: Check automatic AI consent, cache, revocation and offline fallback
+        if: github.ref_name == 'neuroguide-auto-connect'
         run: |
-          python3 -m http.server 8769 >/tmp/neuroguide-speed-ai.log 2>&1 &
+          python3 -m http.server 8769 >/tmp/neuroguide-auto-ai.log 2>&1 &
           node --input-type=module <<'JS'
           import { chromium } from 'playwright';
           import assert from 'node:assert/strict';
           const browser=await chromium.launch();
           try{
-            const page=await browser.newPage();
+            const page=await browser.newPage({viewport:{width:390,height:844}});
+            const errors=[];page.on('pageerror',e=>errors.push(e.message));
             await page.addInitScript(()=>localStorage.setItem('guide-voice','off'));
             await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8769/')?r.continue():r.abort());
-            let requests=0;
+            let gets=0,posts=0,fail=false;
             await page.route('**/functions/v1/museum-neuroguide-own-test',async r=>{
               const method=r.request().method();
               const headers={'access-control-allow-origin':'*','access-control-allow-methods':'GET,POST,OPTIONS','access-control-allow-headers':'*'};
               if(method==='OPTIONS')return r.fulfill({status:204,headers});
-              if(method==='GET')return r.fulfill({json:{ready:true},headers});
-              requests++;const data=r.request().postDataJSON();return r.fulfill({json:{ids:data.ids,text:'Проверочный ответ о музейной награде.'},headers});
+              if(method==='GET'){gets++;return r.fulfill({status:fail?503:200,json:{ready:!fail},headers});}
+              posts++;const data=r.request().postDataJSON();return r.fulfill({json:{ids:data.ids,text:'Проверочный ответ о музейной награде.'},headers});
             });
-            await page.goto('http://127.0.0.1:8769/index.html',{waitUntil:'domcontentloaded'});
-            await page.locator('#heroGuide').click();await page.locator('#gAI').click();
-            await page.getByRole('button',{name:'Подключить ИИ'}).click();await page.waitForFunction(()=>document.querySelector('#gAI').getAttribute('aria-pressed')==='true');
+            const open=async name=>{
+              await page.goto('http://127.0.0.1:8769/'+name+'.html',{waitUntil:'domcontentloaded'});
+              if(await page.locator('#heroGuide').isVisible())await page.locator('#heroGuide').click();
+              else if(await page.locator('#navGuide').isVisible())await page.locator('#navGuide').click();
+              else await page.locator('#guideBtn').click();
+            };
             const ask=(question,id)=>page.evaluate(({question,id})=>window.museumAI.answer(question,'<button data-open="'+id+'">Экспонат</button>',null),{question,id});
-            const first=await ask('За что выдавали награду?','glory');
-            assert(first&&first.cards.length>0);assert.equal(requests,1);
-            const second=await ask('За что выдавали награду?','glory');
-            assert.deepEqual(first,second);assert.equal(requests,1);
-            await ask('За что выдавали награду?','lenin');assert.equal(requests,2);
-            await page.locator('#gAI').click();await page.locator('#gAI').click();await page.getByRole('button',{name:'Подключить ИИ'}).last().click();
-            await page.waitForFunction(()=>document.querySelector('#gAI').getAttribute('aria-pressed')==='true');
-            await ask('За что выдавали награду?','glory');assert.equal(requests,3);
-            console.log('PASS answer cache, context and reset');
+            const settings=async()=>{await page.locator('.g-mode-summary').click();await page.getByRole('button',{name:'Обработка вопросов'}).click();await page.locator('.g-ai-consent').waitFor();};
+            await open('index');
+            await page.locator('.g-ai-consent').waitFor();
+            assert.equal(await page.locator('#gAI').count(),0);
+            assert.equal(await ask('За что выдавали награду?','glory'),null);assert.equal(gets,0);assert.equal(posts,0);
+            await page.screenshot({path:'screenshots/ai-consent.png'});
+            await page.getByRole('button',{name:'Без передачи'}).click();
+            assert.equal(await page.locator('.g-ai-consent').count(),0);
+            await open('exhibition');assert.equal(await page.locator('.g-ai-consent').count(),0);
+            assert.equal(await ask('За что выдавали награду?','glory'),null);assert.equal(gets,0);assert.equal(posts,0);
+            await settings();await page.getByRole('button',{name:'Разрешить'}).click();
+            await page.waitForFunction(()=>document.querySelector('#guide').dataset.aiState==='ready');assert.equal(gets,1);assert.equal(posts,0);
+            const first=await ask('За что выдавали награду?','glory');assert(first&&first.cards.length>0);assert.equal(posts,1);
+            assert.deepEqual(await ask('За что выдавали награду?','glory'),first);assert.equal(posts,1);
+            await ask('За что выдавали награду?','lenin');assert.equal(posts,2);
+            await open('guides');await page.waitForFunction(()=>document.querySelector('#guide').dataset.aiState==='ready');
+            assert.equal(gets,2);assert.equal(posts,2);assert.equal(await page.locator('.g-ai-consent').count(),0);
+            await settings();await page.getByRole('button',{name:'Без передачи'}).click();
+            assert.equal(await ask('За что выдавали награду?','glory'),null);assert.equal(posts,2);
+            await open('heroes');assert.equal(gets,2);assert.equal(await page.locator('.g-ai-consent').count(),0);
+            fail=true;await settings();await page.getByRole('button',{name:'Разрешить'}).click();
+            await page.waitForFunction(()=>document.querySelector('#guide').dataset.aiState==='offline');
+            assert.equal(await ask('За что выдавали награду?','glory'),null);assert.equal(posts,2);
+            await page.locator('#gInput').fill('За что давали орден Славы?');await page.locator('#gForm button[type=submit]').click();
+            await page.waitForFunction(()=>!document.querySelector('.g-typing'));
+            assert.match(await page.locator('#gLog .g-msg').last().innerText(),/Славы|Слава/i);
+            assert.deepEqual(errors,[]);console.log('PASS consent, automatic reconnect, refusal, revocation, cache, offline fallback');
           }finally{await browser.close();}
           JS
       - uses: actions/upload-artifact@v4
