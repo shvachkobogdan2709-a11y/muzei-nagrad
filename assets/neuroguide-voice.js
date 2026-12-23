@@ -4,7 +4,7 @@
   const voiceId="ru_RU-dmitri-medium";
   let modulePromise=null, queue=Promise.resolve();
   function load(){
-    return modulePromise ||= import("https://esm.sh/@mintplex-labs/piper-tts-web?bundle").catch(error=>{modulePromise=null;throw error;});
+    return modulePromise ||= import("https://esm.sh/@mintplex-labs/piper-tts-web@1.0.5?bundle&deps=onnxruntime-web@1.18.0").catch(error=>{modulePromise=null;throw error;});
   }
   function deadline(p,ms){
     let timer;
