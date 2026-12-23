@@ -1,0 +1,270 @@
+{
+  "trainRows": 1064,
+  "holdoutAccuracy": 0.8181818181818182,
+  "holdout": [
+    {
+      "question": "когда установили эту награду",
+      "expected": "est",
+      "predicted": "est",
+      "confidence": 0.995
+    },
+    {
+      "question": "назови год появления ордена",
+      "expected": "est",
+      "predicted": "people",
+      "confidence": 0.525
+    },
+    {
+      "question": "какая официальная дата создания",
+      "expected": "est",
+      "predicted": "est",
+      "confidence": 0.985
+    },
+    {
+      "question": "к какому году относится учреждение",
+      "expected": "est",
+      "predicted": "est",
+      "confidence": 0.989
+    },
+    {
+      "question": "какими заслугами можно было удостоиться медали",
+      "expected": "statute",
+      "predicted": "statute",
+      "confidence": 0.889
+    },
+    {
+      "question": "каким людям присуждался этот знак",
+      "expected": "statute",
+      "predicted": "unknown",
+      "confidence": 0.391
+    },
+    {
+      "question": "по каким критериям награждали",
+      "expected": "statute",
+      "predicted": "statute",
+      "confidence": 0.962
+    },
+    {
+      "question": "за какие действия его получали",
+      "expected": "statute",
+      "predicted": "statute",
+      "confidence": 0.971
+    },
+    {
+      "question": "какое изображение находится на знаке",
+      "expected": "look",
+      "predicted": "look",
+      "confidence": 0.996
+    },
+    {
+      "question": "опиши расцветку ленточки",
+      "expected": "look",
+      "predicted": "overview",
+      "confidence": 0.641
+    },
+    {
+      "question": "что видно на аверсе",
+      "expected": "look",
+      "predicted": "look",
+      "confidence": 0.876
+    },
+    {
+      "question": "каков внешний вид медали",
+      "expected": "look",
+      "predicted": "look",
+      "confidence": 0.997
+    },
+    {
+      "question": "какой металл пошел на изготовление",
+      "expected": "material",
+      "predicted": "material",
+      "confidence": 0.898
+    },
+    {
+      "question": "из каких материалов выполнен знак",
+      "expected": "material",
+      "predicted": "material",
+      "confidence": 0.983
+    },
+    {
+      "question": "серебряный ли этот орден",
+      "expected": "material",
+      "predicted": "material",
+      "confidence": 0.475
+    },
+    {
+      "question": "что входит в состав изделия",
+      "expected": "material",
+      "predicted": "material",
+      "confidence": 0.667
+    },
+    {
+      "question": "назови конкретных людей получивших награду",
+      "expected": "people",
+      "predicted": "people",
+      "confidence": 0.899
+    },
+    {
+      "question": "кто стал обладателем этого знака",
+      "expected": "people",
+      "predicted": "people",
+      "confidence": 0.891
+    },
+    {
+      "question": "фамилии известных награжденных",
+      "expected": "people",
+      "predicted": "people",
+      "confidence": 1.0
+    },
+    {
+      "question": "какие знаменитые кавалеры были",
+      "expected": "people",
+      "predicted": "statute",
+      "confidence": 0.587
+    },
+    {
+      "question": "как случилось что награду придумали",
+      "expected": "history",
+      "predicted": "look",
+      "confidence": 0.728
+    },
+    {
+      "question": "какая предыстория у ордена",
+      "expected": "history",
+      "predicted": "history",
+      "confidence": 0.979
+    },
+    {
+      "question": "расскажи об обстоятельствах возникновения",
+      "expected": "history",
+      "predicted": "overview",
+      "confidence": 0.64
+    },
+    {
+      "question": "с чем связано создание медали",
+      "expected": "history",
+      "predicted": "compare",
+      "confidence": 0.982
+    },
+    {
+      "question": "приведи занятный факт",
+      "expected": "fact",
+      "predicted": "fact",
+      "confidence": 0.989
+    },
+    {
+      "question": "какая любопытная особенность у знака",
+      "expected": "fact",
+      "predicted": "fact",
+      "confidence": 0.905
+    },
+    {
+      "question": "что в нем необычного",
+      "expected": "fact",
+      "predicted": "fact",
+      "confidence": 0.99
+    },
+    {
+      "question": "расскажи что-нибудь примечательное",
+      "expected": "fact",
+      "predicted": "fact",
+      "confidence": 0.893
+    },
+    {
+      "question": "каково число вручений",
+      "expected": "count",
+      "predicted": "count",
+      "confidence": 0.996
+    },
+    {
+      "question": "сколько человек удостоились ордена",
+      "expected": "count",
+      "predicted": "count",
+      "confidence": 0.915
+    },
+    {
+      "question": "назови количество кавалеров",
+      "expected": "count",
+      "predicted": "count",
+      "confidence": 0.813
+    },
+    {
+      "question": "скольким людям присудили медаль",
+      "expected": "count",
+      "predicted": "count",
+      "confidence": 0.554
+    },
+    {
+      "question": "разъясни различия двух наград",
+      "expected": "compare",
+      "predicted": "compare",
+      "confidence": 0.877
+    },
+    {
+      "question": "сопоставь эти медали между собой",
+      "expected": "compare",
+      "predicted": "compare",
+      "confidence": 1.0
+    },
+    {
+      "question": "каковы сходства этих орденов",
+      "expected": "compare",
+      "predicted": "compare",
+      "confidence": 0.824
+    },
+    {
+      "question": "чем различаются два знака",
+      "expected": "compare",
+      "predicted": "compare",
+      "confidence": 0.522
+    },
+    {
+      "question": "хочу узнать об экспонате в общих чертах",
+      "expected": "overview",
+      "predicted": "overview",
+      "confidence": 0.485
+    },
+    {
+      "question": "что ты можешь рассказать о награде",
+      "expected": "overview",
+      "predicted": "overview",
+      "confidence": 0.987
+    },
+    {
+      "question": "поясни что представляет собой орден",
+      "expected": "overview",
+      "predicted": "overview",
+      "confidence": 0.586
+    },
+    {
+      "question": "сделай обзор медали",
+      "expected": "overview",
+      "predicted": "material",
+      "confidence": 0.786
+    },
+    {
+      "question": "какой курс валют",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "confidence": 0.577
+    },
+    {
+      "question": "подскажи рецепт пирога",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "confidence": 0.996
+    },
+    {
+      "question": "покажи расписание поездов",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "confidence": 0.429
+    },
+    {
+      "question": "сколько времени сейчас",
+      "expected": "unknown",
+      "predicted": "unknown",
+      "confidence": 0.503
+    }
+  ]
+}
