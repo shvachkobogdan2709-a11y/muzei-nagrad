@@ -6,14 +6,18 @@ const {createMuseumStress}=require("../assets/neuroguide-voice.js");
   const factory=require(path.join(dir,"piper_phonemize.js"));
   const data=fs.readFileSync(path.join(dir,"piper_phonemize.data"));
   const wasm=fs.readFileSync(path.join(dir,"piper_phonemize.wasm"));
-  const rows=[];
-  const mod=await factory({wasmBinary:wasm,getPreloadedPackage:()=>data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),
-    locateFile:f=>path.join(dir,path.basename(f)),print:v=>{try{const row=JSON.parse(v);if(row.phoneme_ids)rows.push(row);}catch{}},printErr:()=>{}});
   const stress=createMuseumStress();
   const sentence="Фалеристика, орден Первозванного, Георгиевский крест, Суворов.";
   const words=[sentence,...stress.hints(sentence).map(h=>h.word),"Медаль, награда, орден, праздник, бронза, звезда, награждение, империя, Ушаков."];
-  try{mod.callMain(["-l","ru","--input",JSON.stringify(words.map(text=>({text}))),"--espeak_data","/espeak-ng-data"]);}catch(error){if(rows.length!==words.length)throw error;}
-  assert.equal(rows.length,words.length,"Piper phonemizer must return one row per input");
+  const rows=[];
+  for(const word of words){
+    let row=null;
+    const mod=await factory({noInitialRun:true,wasmBinary:wasm,getPreloadedPackage:()=>data.buffer.slice(data.byteOffset,data.byteOffset+data.byteLength),
+      locateFile:f=>path.join(dir,path.basename(f)),print:v=>{try{const parsed=JSON.parse(v);if(parsed.phoneme_ids)row=parsed;}catch{}},printErr:v=>console.log("Piper:",v)});
+    try{mod.callMain(["-l","ru","--input",JSON.stringify([{text:word}]),"--espeak_data","/espeak-ng-data"]);}catch(error){if(!row)throw error;}
+    assert(row,"Piper phonemizer must return one row per input");
+    rows.push(row);
+  }
   const map={};
   for(const {phonemes:p,phoneme_ids:ids} of rows){
     assert(Array.isArray(p));

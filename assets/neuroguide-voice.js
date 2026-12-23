@@ -265,17 +265,25 @@ if(typeof window!=="undefined")(()=>{
   }
   async function phonemize(model,text){
     const missing=stress.hints(text).filter(h=>!sampleCache.has(h.word)).map(h=>h.word);
-    const input=[text,...missing],rows=[];let problem="";
-    const m=await model.factory({
-      print:v=>{try{const json=JSON.parse(v);if(Array.isArray(json.phoneme_ids))rows.push(json);}catch{}},
-      printErr:v=>{problem=String(v).slice(0,200);},
-      locateFile:url=>url.endsWith(".wasm")?wasmBase+".wasm":url.endsWith(".data")?wasmBase+".data":url
-    });
-    try{m.callMain(["-l",model.config.espeak.voice,"--input",JSON.stringify(input.map(text=>({text}))),"--espeak_data","/espeak-ng-data"]);}catch(error){if(rows.length!==input.length)throw error;}
-    if(rows.length!==input.length)throw Error("Неполный результат фонемизации "+problem);
-    for(let i=0;i<missing.length;i++)sampleCache.set(missing[i],rows[i+1]);
-    return stress.fix(rows[0],Object.fromEntries(sampleCache),text,model.config.phoneme_id_map);
+    // The distributed WASM has a fixed heap. One input per instance is
+    // essential: repeated eSpeak processing in a single call can exhaust it.
+    const one=async(input)=>{
+      let row=null,problem="";
+      const m=await model.factory({
+        noInitialRun:true,
+        print:v=>{try{const json=JSON.parse(v);if(Array.isArray(json.phoneme_ids))row=json;}catch{}},
+        printErr:v=>{problem=String(v).slice(0,200);},
+        locateFile:url=>url.endsWith(".wasm")?wasmBase+".wasm":url.endsWith(".data")?wasmBase+".data":url
+      });
+      try{m.callMain(["-l",model.config.espeak.voice,"--input",JSON.stringify([{text:input}]),"--espeak_data","/espeak-ng-data"]);}catch(error){if(!row)throw error;}
+      if(!row)throw Error("Неполный результат фонемизации "+problem);
+      return row;
+    };
+    const result=await one(text);
+    for(const word of missing)try{sampleCache.set(word,await one(word));}catch{sampleCache.set(word,null);}
+    return stress.fix(result,Object.fromEntries(sampleCache),text,model.config.phoneme_id_map);
   }
+
   function wavFromSamples(pcm,rate){
     const out=new ArrayBuffer(44+pcm.length*2),v=new DataView(out);
     const str=(off,s)=>{for(let i=0;i<s.length;i++)v.setUint8(off+i,s.charCodeAt(i));};
