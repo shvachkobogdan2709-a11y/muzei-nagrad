@@ -641,7 +641,7 @@ function createMuseumHistoryGuide(){
     previous={id};
     return {id,method:retrieved?"passage":"reference",title:topic.title,text:(!/(?:георгиевск|гвардейск)/.test(q)&&id==="guardRibbon"&&!detail?"Если речь о чёрно-оранжевой Георгиевской или гвардейской ленте: ":"")+(detail?topic.detail:topic.text),detail:topic.detail,sources:topic.refs.map(k=>sources[k]),related:topic.more.map(k=>kb[k].title)};
   }
-  return {answer,reset(){previous=null;},passageCount:passageSearch.passageCount,topicCount:Object.keys(kb).length,sourceCount:Object.keys(sources).length};
+  return {answer,reset(){previous=null;},passageCount:passageSearch.passageCount,topicCount:Object.keys(kb).length,sourceCount:Object.keys(sources).length,sourceEntries:()=>Object.entries(sources).map(([id,[title,url]])=>({id,title,url}))};
 }
 /* Extract multiple independently requested aspects from one verified exhibit.
    The caller supplies only an unambiguous exhibit selected by the catalogue. */
@@ -671,10 +671,133 @@ function museumCatalogPassages(raw,award){
   return {items,note:uncertain?"Это сведения из карточки экспоната. Если точная причина или значение символа в них не указаны, однозначный вывод сделать нельзя.":""};
 }
 
-if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumHistoryGuide,museumCatalogPassages};
+
+/* Unified public bibliography. The guide's own reference table is the source
+   of truth; the original exhibition links are merged without duplicate URLs. */
+const MUSEUM_BIBLIOGRAPHY_GROUPS=[
+  {
+    "title": "Архивные документы и законодательство",
+    "ids": "labour russia russiaDetail orderArchive awardSheet archiveFAQ motherArchives virtuti1919 victoryArchive legacy"
+  },
+  {
+    "title": "Российские музеи",
+    "ids": "empire peter soviet georgeContinuity preciousSHM peterMedals poltavaMedal catherineDress ordBook ordBookExample jubilee1965"
+  },
+  {
+    "title": "Зарубежные музеи и коллекции",
+    "ids": "egypt roman romanMuseum medieval royalMintTools royalMintMedal olympicMuseum ancientOlympia"
+  },
+  {
+    "title": "Исторические и научные публикации",
+    "ids": "redBanner georgeHistory georgeColours phalerEncyclopedia researchSport orderJewels britanniaService mintGlossary mintMarks firstMedals heroUSSR heroLabour motherHistory honourCollectives cityHonours eprs nevskyHistory victoryHistory"
+  },
+  {
+    "title": "Наградные системы разных стран",
+    "ids": "finland france franceSystem britain britainNom poland japan japanDesign canada canadaDesign canadaMerit canadaTypes canadaWear canadaPrecedence gbGallantry gbForfeiture gbForeign franceMerit italyPresident germanyCanada virtutiCity"
+  }
+];
+function createMuseumBibliography(sourceEntries,legacyEntries=[]){
+  const categories=MUSEUM_BIBLIOGRAPHY_GROUPS.map(({title,ids})=>({title,ids:new Set(ids.split(" ")),entries:[]}));
+  const byUrl=new Map();
+  for(const entry of sourceEntries){
+    if(!entry||typeof entry.title!=="string"||!/^https:\/\//.test(entry.url))continue;
+    byUrl.set(entry.url,{...entry});
+  }
+  for(const entry of legacyEntries){
+    if(!entry||typeof entry.title!=="string"||!/^https:\/\//.test(entry.url))continue;
+    // Keep the existing catalogue labels (including edition notes).
+    const old=byUrl.get(entry.url);
+    byUrl.set(entry.url,{...entry,id:old?.id||"legacy"});
+  }
+  for(const entry of byUrl.values()){
+    const category=categories.find(c=>c.ids.has(entry.id))||categories[3];
+    category.entries.push(entry);
+  }
+  for(const category of categories)category.entries.sort((a,b)=>a.title.localeCompare(b.title,"ru"));
+  return {total:byUrl.size,categories:categories.map(({title,entries})=>({title,entries}))};
+}
+function renderMuseumBibliography(section,sourceEntries){
+  if(!section||!sourceEntries?.length||section.querySelector("[data-museum-bibliography]"))return;
+  const panel=section.querySelector("h3")?.parentElement;
+  if(!panel)return;
+  const legacy=[...panel.querySelectorAll("a[href]")].map(a=>({title:a.textContent.trim(),url:a.getAttribute("href")}));
+  const bibliography=createMuseumBibliography(sourceEntries,legacy);
+  const note=[...panel.querySelectorAll("p")].find(p=>!p.querySelector("a"))?.cloneNode(true);
+  const doc=section.ownerDocument;
+  const el=(tag,cls,text)=>{const node=doc.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;};
+  const style=el("style","","");
+  style.textContent=`
+    #sources .mb-library{display:grid;gap:12px;max-width:980px}
+    #sources .mb-library [hidden]{display:none!important}
+    #sources .mb-toolbar{display:grid;gap:8px;margin-bottom:4px}
+    #sources .mb-search-label{font-weight:600;color:var(--ink,#efe6d6)}
+    #sources .mb-search{width:100%;box-sizing:border-box;min-height:44px;background:var(--panel,#17171c);color:var(--ink,#efe6d6);border:1px solid var(--gold-dim,#7e6846);border-radius:8px;padding:10px 14px;font:inherit}
+    #sources .mb-search:focus-visible,#sources .mb-group summary:focus-visible,#sources .mb-group a:focus-visible{outline:2px solid var(--gold,#c9a46a);outline-offset:3px}
+    #sources .mb-status,#sources .mb-note{color:var(--muted,#a49c90);font-size:.92em;margin:0}
+    #sources .mb-group{background:var(--panel,#17171c);border:1px solid var(--gold-dim,#7e6846);border-radius:10px;overflow-wrap:anywhere}
+    #sources .mb-group summary{cursor:pointer;padding:15px 16px;font-weight:600;color:var(--gold,#c9a46a);line-height:1.5}
+    #sources .mb-group summary::marker{color:var(--gold,#c9a46a)}
+    #sources .mb-count{font-size:.9em;color:var(--muted,#a49c90);font-weight:400;margin-left:8px;white-space:nowrap}
+    #sources .mb-group ol{margin:0;padding:0 20px 10px 43px}
+    #sources .mb-group li{padding:10px 0;border-top:1px solid var(--line,rgba(239,230,214,.12));line-height:1.5}
+    #sources .mb-group li::marker{color:var(--muted,#a49c90)}
+    #sources .mb-group a{color:var(--ink,#efe6d6);text-decoration:underline;text-decoration-color:var(--gold-dim,#7e6846);text-underline-offset:3px}
+    #sources .mb-group a:hover{color:var(--gold,#c9a46a)}
+    #sources .mb-domain{display:block;color:var(--muted,#a49c90);font-size:.82em;line-height:1.4;margin-top:3px}
+    #sources .mb-note{margin-top:5px;line-height:1.6}
+    @media(max-width:600px){#sources .mb-group summary{padding:12px}#sources .mb-group ol{padding-left:34px;padding-right:12px}}
+  `;
+  const root=el("div","mb-library");root.dataset.museumBibliography="";
+  root.dataset.sourceTotal=String(bibliography.total);
+  const toolbar=el("div","mb-toolbar"),label=el("label","mb-search-label","Поиск по библиотеке источников");
+  label.htmlFor="museum-bibliography-search";
+  const search=el("input","mb-search");search.id=label.htmlFor;search.type="search";search.placeholder="Название, музей, страна или сайт";search.autocomplete="off";
+  const status=el("p","mb-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");
+  toolbar.append(label,search,status);root.append(toolbar);
+  const views=bibliography.categories.map(({title,entries},index)=>{
+    const details=el("details","mb-group");details.open=index===0;
+    const summary=el("summary","");summary.append(el("span","",title));const count=el("span","mb-count");summary.append(count);
+    const list=el("ol","");
+    const items=entries.map(entry=>{
+      const li=el("li",""),a=el("a","",entry.title);a.href=entry.url;a.target="_blank";a.rel="noopener noreferrer";
+      let domain="";try{domain=new URL(entry.url).hostname.replace(/^www\./,"");}catch{}
+      li.append(a,el("span","mb-domain",domain));list.append(li);
+      return {li,hay:entry.title+" "+domain+" "+title+" "+entry.url};
+    });
+    details.append(summary,list);root.append(details);
+    return {details,count,items,wasOpen:details.open};
+  });
+  const normalize=s=>String(s).toLocaleLowerCase("ru").replace(/ё/g,"е").trim();
+  let wasSearching=false;
+  function filter(){
+    const tokens=normalize(search.value).split(/\s+/).filter(Boolean);
+    let shown=0;
+    for(const view of views){
+      if(tokens.length&&!wasSearching)view.wasOpen=view.details.open;
+      let groupCount=0;
+      for(const item of view.items){
+        const matched=tokens.every(word=>normalize(item.hay).includes(word));
+        item.li.hidden=!matched;if(matched)groupCount++;
+      }
+      shown+=groupCount;view.details.hidden=groupCount===0;
+      view.count.textContent=String(groupCount);
+      if(tokens.length)view.details.open=groupCount>0;
+      else if(wasSearching)view.details.open=view.wasOpen;
+    }
+    wasSearching=tokens.length>0;
+    status.textContent=shown===0?"Ничего не найдено. Попробуйте другое слово.":tokens.length?"Найдено "+shown+" из "+bibliography.total:"Всего источников: "+bibliography.total;
+  }
+  search.addEventListener("input",filter);filter();
+  if(note){note.className="mb-note";root.append(note);}
+  section.querySelector(".lead").textContent="Единая библиотека исторических источников экспозиции и справок Нейрогида. Ссылки помогают проверить сведения; наличие источника не означает проверку всех данных карточки.";
+  panel.replaceWith(style,root);
+}
+
+if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumHistoryGuide,museumCatalogPassages,createMuseumBibliography};
 if(typeof window!=="undefined"){
   const historyGuide=createMuseumHistoryGuide();
   window.museumCatalogPassages=museumCatalogPassages;
+  if(typeof document!=="undefined")renderMuseumBibliography(document.getElementById("sources"),historyGuide.sourceEntries());
   window.museumHistory={
     answer:(raw,opts)=>historyGuide.answer(raw,opts),
     render(historical,esc){
