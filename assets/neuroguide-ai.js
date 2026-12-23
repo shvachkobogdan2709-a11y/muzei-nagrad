@@ -697,7 +697,24 @@ if(typeof window!=="undefined"){
   let state="off",sequence=0,controller=null,connectController=null,lastCards=[],retryAt=0,consent=null,consentBox=null;
   try{const saved=localStorage.getItem(keyConsent);if(saved==="allow"||saved==="deny")consent=saved;}catch{}
   const answerCache=new Map();let searchIndex=null;
-  function paint(){panel.dataset.aiState=state;}
+  // The actual trained museum model runs on the visitor's device.
+  let localModel=null,localPromise=null,localRetryAt=0;
+  function paint(){panel.dataset.aiState=localModel?"local":state;}
+  function loadLocal(){
+    if(localModel)return Promise.resolve(localModel);
+    if(localPromise)return localPromise;
+    if(Date.now()<localRetryAt)return Promise.resolve(null);
+    const base=new URL("supabase/functions/museum-neuroguide-own-test/",document.baseURI);
+    const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),8000);
+    const get=async name=>{const r=await fetch(new URL(name,base),{signal:ctrl.signal});if(!r.ok)throw Error("Model unavailable");return r.json();};
+    localPromise=Promise.all([import(new URL("infer.mjs",base).href),get("weights.json"),get("catalog.json")])
+      .then(([mod,weights,catalog])=>{
+        if(typeof mod.answer!=="function"||!weights.version||!Array.isArray(weights.w1)||!Object.keys(catalog).length)throw Error("Invalid model");
+        localModel={answer:mod.answer,weights,catalog};paint();return localModel;
+      }).catch(()=>{localRetryAt=Date.now()+30000;return null;})
+      .finally(()=>{clearTimeout(timer);localPromise=null;});
+    return localPromise;
+  }
   paint();
   function note(text){const box=document.createElement("div");box.className="g-msg g-bot";const p=document.createElement("p");p.textContent=text;box.append(p);log.append(box);log.scrollTop=log.scrollHeight;}
   function stop(next="off"){
@@ -705,7 +722,7 @@ if(typeof window!=="undefined"){
   }
   function unavailable(){stop("offline");retryAt=Date.now()+30000;note("Сейчас нейросеть недоступна. Экскурсия и вопросы работают в обычном режиме.");}
   async function start(force=false){
-    if(consent!=="allow"||state==="ready"||state==="loading"||(!force&&Date.now()<retryAt))return;
+    if(localModel||consent!=="allow"||state==="ready"||state==="loading"||(!force&&Date.now()<retryAt))return;
     state="loading";paint();const id=++sequence,run=new AbortController();connectController=run;
     const timer=setTimeout(()=>run.abort(),8000);
     try{
@@ -718,13 +735,13 @@ if(typeof window!=="undefined"){
   function saveConsent(value){
     consent=value;try{localStorage.setItem(keyConsent,value);}catch{}
     consentBox?.remove();consentBox=null;
-    if(value==="allow"){retryAt=0;start(true);}else stop();
+    if(value==="allow"){retryAt=0;loadLocal().then(model=>{if(!model)start(true);});}else stop();
   }
   function showConsent(fromSettings=false){
     if(consentBox?.isConnected){if(fromSettings)consentBox.scrollIntoView({block:"nearest"});return;}
     const box=document.createElement("div");box.className="g-msg g-bot g-ai-consent";box.setAttribute("role","group");box.setAttribute("aria-label","Обработка вопросов");
     const title=document.createElement("strong");title.textContent="Улучшенные ответы";
-    const p=document.createElement("p");p.textContent="Для работы нейросети текст вопроса (до 200 символов) и выбранные карточки отправляются на сервер музея. Не вводите личные данные. Можно пользоваться Нейрогидом без передачи вопросов.";
+    const p=document.createElement("p");p.textContent="Нейросеть обычно работает прямо в браузере. Если локальная модель недоступна, можно разрешить резервное подключение: текст вопроса (до 200 символов) и выбранные карточки отправляются на сервер музея. Не вводите личные данные.";
     const actions=document.createElement("div");actions.className="g-ai-actions";
     for(const [value,label] of [["allow","Разрешить"],["deny","Без передачи"]]){
       const button=document.createElement("button");button.type="button";button.dataset.consent=value;button.textContent=label;button.addEventListener("click",()=>saveConsent(value));actions.append(button);
@@ -739,7 +756,7 @@ if(typeof window!=="undefined"){
     settings.addEventListener("click",()=>{const details=settings.closest("details");if(details)details.open=false;showConsent(true);consentBox?.querySelector("button")?.focus({preventScroll:true});});
     menu.append(settings);
   }
-  function opened(){if(panel.hidden)return;if(consent===null)showConsent();else if(consent==="allow")start();}
+  function opened(){if(panel.hidden)return;loadLocal().then(model=>{if(panel.hidden||model)return;if(consent===null)showConsent();else if(consent==="allow")start();});}
   new MutationObserver(opened).observe(panel,{attributes:true,attributeFilter:["hidden"]});
   window.addEventListener("storage",e=>{
     if(e.key!==keyConsent&&e.key!==null)return;
@@ -761,29 +778,41 @@ if(typeof window!=="undefined"){
     return ids.map(id=>byId[id]);
   }
 
+  function accept(j,cards,key){
+    if(!j)return null;
+    const selected=cards.filter(a=>Array.isArray(j.ids)&&j.ids.includes(a.id));
+    if(!selected.length||typeof j.text!=="string"||!j.text.trim())return null;
+    lastCards=selected.map(a=>a.id);
+    const result={text:j.text.slice(0,1600),cards:selected};
+    answerCache.set(key,{time:Date.now(),result});if(answerCache.size>32)answerCache.delete(answerCache.keys().next().value);
+    return result;
+  }
   async function answer(question,fallback,topic){
     // Historical references are local even when a visitor allows the neural server.
     if(fallback.includes("data-history-answer=")||fallback.includes("data-catalog-passage="))return null;
-    if(consent!=="allow")return null;
-    if(state==="offline"||state==="off")start();
-    if(state!=="ready"||controller||/маршрут|экскурси|викторин|кител|мундир|3d|3д|модел/i.test(question))return null;
+    if(/маршрут|экскурси|викторин|кител|мундир|3d|3д|модел/i.test(question))return null;
     const cards=records(question,fallback,topic);if(!cards.length)return null;
     if(/Сравнение наград/.test(fallback)&&!/(сравни|разниц|отлича|сопостав)/i.test(question))return null;
     const key=JSON.stringify([question.slice(0,200),cards.map(a=>a.id)]);
     const hit=answerCache.get(key);
     if(hit&&Date.now()-hit.time<300000){answerCache.delete(key);answerCache.set(key,hit);lastCards=hit.result.cards.map(a=>a.id);return hit.result;}
     if(hit)answerCache.delete(key);
+    // Initial model loading is bounded to avoid delaying ordinary museum answers.
+    let model=localModel;
+    if(!model){let timer;model=await Promise.race([loadLocal(),new Promise(resolve=>{timer=setTimeout(()=>resolve(null),1000);})]).finally(()=>clearTimeout(timer));}
+    if(model){
+      try{return accept(model.answer({question:question.slice(0,200),ids:cards.map(a=>a.id)},model.catalog,model.weights),cards,key);}
+      catch(error){localModel=null;localRetryAt=Date.now()+30000;paint();}
+    }
+    if(consent!=="allow"||controller)return null;
+    if(state==="offline"||state==="off")start();
+    if(state!=="ready")return null;
     const id=sequence;const run=new AbortController();controller=run;const timer=setTimeout(()=>run.abort(),10000);
     try{
       const response=await fetch(endpoint,{method:"POST",headers,body:JSON.stringify({question:question.slice(0,200),ids:cards.map(a=>a.id)}),signal:run.signal});
       if(id!==sequence)return null;
       if(!response.ok){if(response.status===422)return null;unavailable();return null;}
-      const j=await response.json();const selected=cards.filter(a=>Array.isArray(j.ids)&&j.ids.includes(a.id));
-      if(!selected.length||typeof j.text!=="string"||!j.text.trim())return null;
-      lastCards=selected.map(a=>a.id);
-      const result={text:j.text.slice(0,1600),cards:selected};
-      answerCache.set(key,{time:Date.now(),result});if(answerCache.size>32)answerCache.delete(answerCache.keys().next().value);
-      return result;
+      return accept(await response.json(),cards,key);
     }catch{if(id===sequence){unavailable();}return null;}
     finally{clearTimeout(timer);if(controller===run)controller=null;}
   }
