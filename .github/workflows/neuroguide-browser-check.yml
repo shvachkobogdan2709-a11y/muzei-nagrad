@@ -1,7 +1,7 @@
 name: Neuroguide browser check
 on:
   push:
-    branches: [neuroguide-light-animation, neuroguide-hand-wave, neuroguide-isolated-hand, neuroguide-local-ai, neuroguide-own-ai, neuroguide-compact-design]
+    branches: [neuroguide-light-animation, neuroguide-hand-wave, neuroguide-isolated-hand, neuroguide-local-ai, neuroguide-own-ai, neuroguide-compact-design, neuroguide-hybrid-voice]
 permissions:
   contents: read
 jobs:
@@ -161,6 +161,64 @@ jobs:
             assert.equal(await page.locator('#gAI').getAttribute('aria-pressed'),'false');
             assert.deepEqual(errors,[]);
             console.log('PASS AI opt-in, context, fallback; inference simulated');
+          }finally{await browser.close();}
+          JS
+      - name: Check hybrid speech rendering, fallback and cancellation
+        if: github.ref_name == 'neuroguide-hybrid-voice'
+        run: |
+          python3 -m http.server 8767 > /tmp/neuroguide-voice-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+          try {
+            for(const name of ['index','exhibition','guides','heroes','quiz','sources','timeline']){
+              const page=await browser.newPage({viewport:{width:390,height:844}});
+              const errors=[];
+              page.on('pageerror',e=>errors.push(e.message));
+              await page.addInitScript(()=>{
+                localStorage.setItem('guide-voice','off');
+                window.__piperCalls=[];window.__systemCalls=[];
+                const voices=[{name:'Female',lang:'ru-RU'},{name:'Dmitri',lang:'ru-RU'}];
+                Object.defineProperty(window,'speechSynthesis',{configurable:true,value:{
+                  getVoices:()=>voices,addEventListener(){},cancel(){if(window.__timer)clearTimeout(window.__timer);},
+                  speak(u){window.__systemCalls.push({voice:u.voice?.name,rate:u.rate,pitch:u.pitch});u.onstart?.();window.__timer=setTimeout(()=>u.onend?.(),900);}
+                }});
+                window.SpeechSynthesisUtterance=class{constructor(text){this.text=text;}};
+              });
+              await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8767/')?r.continue():r.abort());
+              await page.route('https://esm.sh/**',r=>r.fulfill({contentType:'text/javascript',headers:{'access-control-allow-origin':'*'},body:`
+                export async function predict({text,voiceId},progress){
+                  window.__piperCalls.push({text,voiceId});progress?.({loaded:8,total:10});
+                  if(window.__failVoice)throw Error('offline');
+                  if(window.__slowVoice)await new Promise(r=>setTimeout(r,500));
+                  const n=36000, a=new ArrayBuffer(44+n*2), d=new DataView(a);
+                  for(const [o,s] of [[0,'RIFF'],[8,'WAVE'],[12,'fmt '],[36,'data']])for(let i=0;i<s.length;i++)d.setUint8(o+i,s.charCodeAt(i));
+                  d.setUint32(4,a.byteLength-8,true);d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,24000,true);d.setUint32(28,48000,true);d.setUint16(32,2,true);d.setUint16(34,16,true);d.setUint32(40,n*2,true);
+                  for(let i=0;i<n;i++)d.setInt16(44+i*2,Math.round(6000*Math.sin(i*Math.PI*2*220/24000)),true);
+                  return new Blob([a],{type:'audio/wav'});
+                }`}));
+              await page.goto('http://127.0.0.1:8767/'+name+'.html',{waitUntil:'domcontentloaded'});
+              if(await page.locator('#heroGuide').isVisible())await page.locator('#heroGuide').click();
+              else if(await page.locator('#navGuide').isVisible())await page.locator('#navGuide').click();
+              else await page.locator('#guideBtn').click();
+              assert.equal(await page.evaluate(()=>window.__piperCalls.length),0,'no automatic model loading');
+              const say=page.locator('.g-say').first();await say.click();
+              await page.waitForFunction(()=>document.querySelector('#guide').dataset.robotState==='speaking');
+              assert.match(await say.getAttribute('title'),/гибридный голос/);
+              const calls=await page.evaluate(()=>window.__piperCalls);assert.equal(calls[0].voiceId,'ru_RU-dmitri-medium');assert.match(calls[0].text,/Нейрогид/);
+              await say.click();assert.equal(await say.innerText(),'Прослушать');
+              await page.evaluate(()=>window.__failVoice=true);await say.click();
+              await page.waitForFunction(()=>window.__systemCalls.length===1);
+              assert.deepEqual(await page.evaluate(()=>window.__systemCalls[0]),{voice:'Dmitri',rate:.94,pitch:.90});
+              await say.click();await page.evaluate(()=>{window.__failVoice=false;window.__slowVoice=true;});
+              await say.click();await page.waitForFunction(()=>window.__piperCalls.length===3);
+              await page.locator('#gClose').click();await page.waitForTimeout(800);
+              assert.equal(await page.locator('#guide').getAttribute('data-robot-state'),'idle');
+              assert.equal(await page.evaluate(()=>window.__systemCalls.length),1);
+              assert.deepEqual(errors,[]);console.log('PASS hybrid voice',name);
+              await page.close();
+            }
           }finally{await browser.close();}
           JS
       - uses: actions/upload-artifact@v4
