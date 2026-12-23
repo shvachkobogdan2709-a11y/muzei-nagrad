@@ -1,7 +1,7 @@
 name: Neuroguide real voice smoke
 on:
   push:
-    branches: [neuroguide-hybrid-voice]
+    branches: [neuroguide-hybrid-voice, neuroguide-fast-response]
 permissions:
   contents: read
 jobs:
@@ -31,6 +31,13 @@ jobs:
             await page.waitForFunction(()=>!!window.museumGuideHybrid);
             const result=await page.evaluate(async()=>{
               const r=await window.museumGuideHybrid.predict('Здравствуйте! Я Нейрогид. Добро пожаловать в музей наград.',p=>console.log('voice download',p.loaded,p.total));
+              const text='Сегодня мы познакомимся с историей государственных наград России. В экспозиции представлены ордена и медали разных эпох, а также материалы о том, как менялись традиции награждения. Вы можете рассмотреть экспонаты и узнать, за какие заслуги их вручали.';
+              const engine=window.museumGuideHybrid;
+              const begin=performance.now();await engine.predict(text);const fullMs=performance.now()-begin;
+              const first=engine.split(text)[0];const firstStart=performance.now();const initial=await engine.predict(first);const firstMs=performance.now()-firstStart;
+              const cacheStart=performance.now();const cached=await engine.predict(first);const cacheMs=performance.now()-cacheStart;
+              if(cached!==initial||!initial.processed)throw Error('Cache or audio processing failed');
+              console.log('VOICE SPEED MS',JSON.stringify({fullMs,firstMs,cacheMs,fullChars:text.length,firstChars:first.length}));
               const bytes=Array.from(new Uint8Array(await r.blob.arrayBuffer()));
               return {processed:r.processed,bytes};
             });
