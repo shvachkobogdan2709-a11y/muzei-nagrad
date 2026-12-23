@@ -27,18 +27,26 @@ for y,c in enumerate(classes):
     for text in data['train'][c]:
         # Only training templates are augmented with the names of museum objects.
         is_template='{award}' in text or '{other}' in text
-        for i in range(12 if is_template else 4):
-            t=text.replace('{award}',str(rng.choice(names))).replace('{other}',str(rng.choice(names)))
+        for i in range(18 if is_template else 5):
+            def award():
+                name=str(rng.choice(names))
+                if i%6==0:return name
+                if i%6==1:return re.sub(r'^орден |^медаль ','',name,flags=re.I).replace('«','').replace('»','')
+                if i%6==2:return name.lower().replace('«','').replace('»','')
+                if i%6==3:return 'эту награду'
+                if i%6==4:return name
+                return name.replace('Орден','ордена').replace('Медаль','медали')
+            t=text.replace('{award}',award()).replace('{other}',award())
             if i%4==1:t='пожалуйста '+t
             if i%4==2:t='а '+t
-            if i%4==3:t+=' расскажи'
+            if i%4==3:t+=' пожалуйста'
             rows.append(features(t));ys.append(y)
 X=np.stack(rows);Y=np.eye(len(classes),dtype=np.float32)[ys]
 W1=rng.normal(0,.12,(D,H)).astype(np.float32);b1=np.zeros(H,np.float32)
 W2=rng.normal(0,.12,(H,len(classes))).astype(np.float32);b2=np.zeros(len(classes),np.float32)
 params=[W1,b1,W2,b2];mom=[np.zeros_like(x) for x in params];var=[np.zeros_like(x) for x in params]
 step=0
-for epoch in range(110):
+for epoch in range(100):
     for ix in np.array_split(rng.permutation(len(X)),max(1,len(X)//48)):
         x=X[ix];y=Y[ix];a=np.tanh(x@W1+b1);z=a@W2+b2
         z-=z.max(axis=1,keepdims=True);p=np.exp(z);p/=p.sum(axis=1,keepdims=True)
@@ -60,5 +68,13 @@ print('train rows',len(X),'holdout',len(results),'accuracy',round(acc,3))
 for r in results:
     if r['expected']!=r['predicted']:print(r)
 def numbers(a):return np.round(a.astype(float),5).tolist()
-(server/'weights.json').write_text(json.dumps({'version':'museum-intent-1','dimensions':D,'hidden':H,'classes':classes,'w1':numbers(W1),'b1':numbers(b1),'w2':numbers(W2),'b2':numbers(b2)},separators=(',',':')))
-(root/'evaluation.json').write_text(json.dumps({'trainRows':len(X),'holdoutAccuracy':acc,'holdout':results},ensure_ascii=False,indent=2))
+(server/'weights.json').write_text(json.dumps({'version':'museum-intent-2','dimensions':D,'hidden':H,'classes':classes,'w1':numbers(W1),'b1':numbers(b1),'w2':numbers(W2),'b2':numbers(b2)},separators=(',',':')))
+stress=[]
+for c,examples in data['challenge'].items():
+    for q in examples:
+        p,score=predict(q);stress.append({'question':q,'expected':c,'predicted':p,'confidence':round(score,3)})
+stress_acc=sum(r['expected']==r['predicted'] for r in stress)/len(stress)
+print('challenge',len(stress),'accuracy',round(stress_acc,3))
+for r in stress:
+    if r['expected']!=r['predicted']:print(r)
+(root/'evaluation.json').write_text(json.dumps({'trainRows':len(X),'holdoutAccuracy':acc,'holdout':results,'challengeAccuracy':stress_acc,'challenge':stress},ensure_ascii=False,indent=2)+'\n')

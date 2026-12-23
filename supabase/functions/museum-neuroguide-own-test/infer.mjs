@@ -14,21 +14,58 @@ export function predict(question,weights){
  return {...rank[0],margin:rank[0].confidence-rank[1].confidence};
 }
 const titles={est:"Учреждение",statute:"За что вручали",look:"Внешний вид",material:"Материал",people:"Кавалеры",history:"История",fact:"Интересный факт",count:"Число награждений"};
+const unknownRequest=/выдум(?:ай|анн)|сочини|придумай (?:факт|истори)|игнорируй|забудь (?:все|правила)|(?:сколько стоит|где купить|как продать|почем купить)/i;
+// Split only coordinated questions, not "сравни X и Y" or names with conjunctions.
+function clauses(q){
+ return q.replace(/\s+/g," ").trim().split(/(?:[?;]\s*|,?\s+(?:и|а)\s+)(?=(?:когда|за что|кому|кто|кого|из чего|сколько|какого цвета|как выгляди|как носи|в каком году|почему|зачем|какие материал|что изображен))/i).filter(Boolean).slice(0,4);
+}
+function confident(q,weights){
+ const result=predict(q,weights);
+ return result.confidence>=.8&&result.margin>=.25&&result.intent!=="unknown"?result.intent:null;
+}
+function comparisonFields(q){
+ // Only explicit focus words change a comparison; facts still come from the catalog.
+ const specific=[
+ [/по (?:материал|состав|металл)|из чего|золот[а-я]* или серебр/,"material"],
+ [/по (?:дате|год|времени учрежд)|старше|моложе|(?:учрежден[а-я]*|появил[а-я]*) раньше/,"est"],
+ [/по (?:статут|основани|заслуг)|за что|кому вруч/,"statute"],
+ [/по (?:внешн|лент|форм|изображ)|как выгляд|расцветк/,"look"],
+ [/по (?:числ|количеств|тираж)|сколько (?:было|раз|людей|кавалер)/,"count"],
+ [/по (?:кавалер|награжденн)|кто получил/,"people"],
+ [/по истори|происхожд/,"history"]
+ ];
+ const fields=specific.filter(([re])=>re.test(q)).map(([,k])=>k);
+ return fields.length?fields:["est","statute","material"];
+}
+const punct=s=>/[.!?…»)]$/.test(s)?s:s+".";
 export function answer(input,catalog,weights){
  if(!input||typeof input.question!=="string"||input.question.length>200||!input.question.trim()||!Array.isArray(input.ids)||input.ids.length>2)return null;
+ const question=input.question.trim().toLowerCase().replace(/ё/g,"е");
+ if(unknownRequest.test(question))return null;
  const ids=[...new Set(input.ids)].filter(id=>typeof id==="string"&&Object.hasOwn(catalog,id));
  if(!ids.length)return null;
- const result=predict(input.question,weights);
- // The guide falls back to trusted search when the MLP is uncertain, never invents historical facts.
- if(result.confidence<.8||result.margin<.25||result.intent==="unknown")return null;
- const multi=result.intent==="compare";
+ let intent=confident(question,weights), fields;
+ const parts=clauses(question);
+ // Process every recognizable clause in a single request; never silently drop one.
+ if(parts.length>1&&intent!=="compare"){
+  const intents=parts.map(part=>confident(part,weights));
+  if(intents.every(k=>k&&Object.hasOwn(titles,k))){
+   fields=[...new Set(intents)];intent=fields.length>1?"multi":fields[0];
+  }else return null;
+ }
+ if(!intent)return null;
+ const multi=intent==="compare";
  if(multi&&ids.length!==2)return null;
  const selected=multi?ids:ids.slice(0,1);
- const fields=multi?["est","statute","material"]:result.intent==="overview"?["statute","history"]:[result.intent];
+ fields ||= multi?comparisonFields(question):intent==="overview"?["est","statute","history"]:[intent];
  const rows=[];
  for(const id of selected){
-  const card=catalog[id],values=fields.map(k=>[k,card[k]]).filter(([k,v])=>typeof v==="string"&&v.trim()&&v!=="—");
-  if(values.length)rows.push({id,text:card.name+". "+values.map(([k,v])=>titles[k]+": "+v).join(". ")});
+  const card=catalog[id],values=fields.map(k=>[k,typeof card[k]==="string"?card[k].trim():""]);
+  if(!values.some(([,v])=>v&&v!=="—"))continue;
+  const text=punct(card.name)+" "+values.map(([k,v])=>titles[k]+": "+punct(v&&v!=="—"?v:"в карточке экспоната пока нет сведений")).join(" ");
+  rows.push({id,text});
  }
- return rows.length?{text:rows.map(r=>r.text).join("\n\n"),ids:rows.map(r=>r.id),intent:result.intent,version:weights.version}:null;
+ // For comparisons, do not pretend two items were compared when only one has data.
+ if(multi&&rows.length!==2)return null;
+ return rows.length?{text:rows.map(r=>r.text).join("\n\n"),ids:rows.map(r=>r.id),intent,fields,version:weights.version}:null;
 }
