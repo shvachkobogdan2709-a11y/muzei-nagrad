@@ -1,0 +1,45 @@
+name: Neuroguide real voice smoke
+on:
+  push:
+    branches: [neuroguide-hybrid-voice]
+permissions:
+  contents: read
+jobs:
+  real-voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Try real Russian voice and save result
+        run: |
+          python3 -m http.server 8768 > /tmp/voice-http.log 2>&1 &
+          mkdir -p voice-result
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import { writeFile } from 'node:fs/promises';
+          const browser=await chromium.launch();
+          try{
+            const page=await browser.newPage();
+            page.on('console',msg=>console.log('BROWSER',msg.type(),msg.text().slice(0,350)));
+            page.on('requestfailed',req=>console.log('REQUEST FAILED',req.url(),req.failure()));
+            await page.goto('http://127.0.0.1:8768/index.html',{waitUntil:'domcontentloaded'});
+            await page.waitForFunction(()=>!!window.museumGuideHybrid);
+            const result=await page.evaluate(async()=>{
+              const r=await window.museumGuideHybrid.predict('Здравствуйте! Я Нейрогид. Добро пожаловать в музей наград.',p=>console.log('voice download',p.loaded,p.total));
+              const bytes=Array.from(new Uint8Array(await r.blob.arrayBuffer()));
+              return {processed:r.processed,bytes};
+            });
+            if(!result.processed||result.bytes.length<10000)throw Error('Missing processed speech');
+            await writeFile('voice-result/neuroguide-hybrid.wav',Buffer.from(result.bytes));console.log('REAL VOICE OK',result.bytes.length);
+          }finally{await browser.close();}
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: neuroguide-real-voice
+          path: voice-result/
