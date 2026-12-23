@@ -3926,7 +3926,18 @@ function ask(text){
     return;
   }
   stopSpeak(); add(esc(text),"me"); const t=add('<span class="g-typing"><i></i><i></i><i></i></span>',"bot");
-  setTimeout(()=>{ const answer=reply(text); t.innerHTML=answer;
+  setTimeout(async()=>{ let answer=reply(text);
+    try {
+      const ai=await window.museumAI?.answer(text,answer,guideTopic);
+      if(ai){
+        const cards=ai.cards.filter(a=>byId[a.id]===a);
+        if(cards.length){
+          setTopic(cards[0]);
+          answer='<span class="g-step-h">Ответ локального ИИ · эксперимент</span><p>'+esc(ai.text)+'</p><p class="g-note">Проверьте сведения по карточкам:</p>'+cards.map(a=>srcLine(a)+exhibitViews(a)).join("");
+        }
+      }
+    } catch(e) { /* A local-model failure never blocks the museum answer. */ }
+    t.innerHTML=answer;
     if(guideTopic&&answer.includes('data-open="'+guideTopic.id+'"')&&!answer.includes('data-guide-view')) t.insertAdjacentHTML("beforeend",exhibitViews(guideTopic));
     if(activeTheme)t.insertAdjacentHTML("beforeend",'<div class="g-nav">'+routeButton(themePos,"Вернуться к остановке")+(themePos+1<activeTheme.items.length?routeButton(themePos+1,"Далее →",true):"")+'</div>');
     finishBot(t,true); },380);
@@ -4210,5 +4221,6 @@ renderGrads(); document.body.dataset.era=era; renderEras(); renderChips(); rende
 
 <script defer src="assets/guide-light.js?v=1"></script>
 <script defer src="assets/neuroguide-v2.js?v=2"></script>
+<script defer src="assets/neuroguide-ai.js?v=1"></script>
 </body>
 </html>

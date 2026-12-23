@@ -1,7 +1,7 @@
 name: Neuroguide browser check
 on:
   push:
-    branches: [neuroguide-light-animation, neuroguide-hand-wave, neuroguide-isolated-hand]
+    branches: [neuroguide-light-animation, neuroguide-hand-wave, neuroguide-isolated-hand, neuroguide-local-ai]
 permissions:
   contents: read
 jobs:
@@ -85,6 +85,61 @@ jobs:
               await page.close();
             }
           } finally {await browser.close();}
+          JS
+      - name: Check optional AI integration using a simulated model
+        if: github.ref_name == 'neuroguide-local-ai'
+        run: |
+          python3 -m http.server 8766 > /tmp/neuroguide-ai-http.log 2>&1 &
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch();
+          try {
+            const page=await browser.newPage({viewport:{width:390,height:844}});
+            const errors=[];
+            page.on('pageerror',e=>errors.push(e.message));
+            await page.addInitScript(()=>{
+              localStorage.setItem('guide-voice','off');
+              Object.defineProperty(navigator,'gpu',{value:{},configurable:true});
+            });
+            await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8766/')?r.continue():r.abort());
+            let loads=0,fail=false;
+            await page.route('**/assets/neuroguide-ai-worker.js*',r=>{
+              loads++;
+              return r.fulfill({contentType:'text/javascript',body:fail?
+                'self.onmessage=()=>self.postMessage({type:"error"})':
+                'self.onmessage=({data})=>{if(data.type==="load"){self.postMessage({type:"progress",progress:.5});self.postMessage({type:"ready"});}else{const m=data.messages;const last=m[m.length-1];const valid=last.content.includes("Карточки")&&last.content.includes("Славы");self.postMessage({type:"answer",request:data.request,text:valid?(m.length>2?"Контекст сохранён.":"Проверочный ответ о музейной награде."):"НЕТ КОНТЕКСТА"});}}'});
+            });
+            await page.goto('http://127.0.0.1:8766/index.html',{waitUntil:'domcontentloaded'});
+            await page.locator('#heroGuide').click();
+            assert.equal(loads,0);
+            await page.locator('#gAI').click();
+            assert.equal(loads,0);
+            await page.getByRole('button',{name:'Загрузить ИИ'}).click();
+            await page.waitForFunction(()=>document.querySelector('#gAI').getAttribute('aria-pressed')==='true');
+            assert.equal(loads,1);
+            const ask=async q=>{
+              await page.locator('#gInput').fill(q);
+              await page.locator('#gForm button[type=submit]').click();
+              await page.waitForFunction(()=>!document.querySelector('.g-typing'));
+            };
+            await ask('За что вручали орден Славы?');
+            assert.match(await page.locator('#gLog .g-msg').last().innerText(),/Проверочный ответ/);
+            assert(await page.locator('#gLog .g-msg').last().locator('[data-guide-view]').count()>0);
+            await ask('А когда его учредили?');
+            assert.match(await page.locator('#gLog .g-msg').last().innerText(),/Контекст сохранён/);
+            await page.locator('#guide').screenshot({path:'screenshots/ai-390.png'});
+            await page.locator('#gAI').click();
+            await ask('За что давали орден Славы?');
+            assert.doesNotMatch(await page.locator('#gLog .g-msg').last().innerText(),/Проверочный ответ|Ответ локального ИИ/);
+            fail=true;
+            await page.locator('#gAI').click();
+            await page.getByRole('button',{name:'Загрузить ИИ'}).last().click();
+            await page.waitForFunction(()=>document.querySelector('#gLog').innerText.includes('Обычный музейный режим доступен'));
+            assert.equal(await page.locator('#gAI').getAttribute('aria-pressed'),'false');
+            assert.deepEqual(errors,[]);
+            console.log('PASS AI opt-in, context, fallback; inference simulated');
+          }finally{await browser.close();}
           JS
       - uses: actions/upload-artifact@v4
         if: always()
