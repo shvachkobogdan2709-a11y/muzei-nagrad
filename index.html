@@ -3834,6 +3834,11 @@ const guideFacts=[
 ];
 function reply(raw){
  const q=norm(raw);
+ if(window.museumHistory){
+   const specific=matchAward(q,detectEra(q),detectKind(q)).some(m=>m.ratio>=.75);
+   const historical=window.museumHistory.answer(raw,{specific,hasExhibit:!!(guideTopic||guidePair)});
+   if(historical){guideTopic=null;guidePair=null;return window.museumHistory.render(historical,esc);}
+ }
  if(!window.museumLightSearch)return standardReply(raw);
  if(/(^| )(погод[а-я]*|прогноз погоды|рецепт[а-я]*|гороскоп[а-я]*)( |$)/.test(q)&&!detectKind(q))return "В экспозиции ответа не нашёл. Спросите о награде, её истории или внешнем виде.";
  const answer=standardReply(raw);
@@ -4087,7 +4092,7 @@ function step(id){
 }
 window.museumGuideTour=function(m){ open(); setMode(m||"short",false); const nx=nextUnseen(lastId); if(nx) step(nx.id); else setMode(MODE,true); };
 document.getElementById("gModes").addEventListener("click",e=>{ const b=e.target.closest(".g-mode"); if(b&&b.dataset.mode!==MODE) setMode(b.dataset.mode); else if(b) setMode(MODE); });
-const SUGGEST=["На каком ордене солдат с ружьём?","Какая награда самая старая?","За что давали орден Славы?","Что учредили в 1943 году?","Какие модели есть в музее?","Кто получил орден «Победа»?"];
+const SUGGEST=["Кто и зачем придумал награды?","На каком ордене солдат с ружьём?","Какая награда самая старая?","За что давали орден Славы?","Что учредили в 1943 году?","Какие модели есть в музее?","Кто получил орден «Победа»?"];
 let started=false;
 function open(){
   G.panel.hidden=false; G.btn.setAttribute("aria-expanded","true"); G.btn.classList.add("on");
@@ -4294,6 +4299,6 @@ renderGrads(); document.body.dataset.era=era; renderEras(); renderChips(); rende
 <script defer src="assets/guide-light.js?v=1"></script>
 <script defer src="assets/neuroguide-voice.js?v=2"></script>
 <script defer src="assets/neuroguide-v2.js?v=4"></script>
-<script defer src="assets/neuroguide-ai.js?v=5"></script>
+<script defer src="assets/neuroguide-ai.js?v=6"></script>
 </body>
 </html>

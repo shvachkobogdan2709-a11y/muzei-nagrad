@@ -1,0 +1,59 @@
+const assert=require("node:assert/strict");
+const {createMuseumHistoryGuide}=require("../assets/neuroguide-ai.js");
+const guide=createMuseumHistoryGuide();
+function check(question,id,expected,options){
+  const result=guide.answer(question,options);
+  assert.equal(result?.id,id,question);
+  if(id){assert.match(result.text,expected); assert(result.sources.length>0); for(const [name,url] of result.sources){assert(name);assert.match(url,/^https:\/\//);}}
+  return result;
+}
+assert.equal(guide.topicCount,22);
+check("а кто и почему решили вообще выдавать награды","origins",/нет одного известного изобретателя/);
+check("а почему?","origins",/Важно различать/);
+check("а в России?","russia",/1698/);
+check("а в СССР?","ussr",/1918/);
+check("а в современной России?","rf",/2010/);
+check("а во Франции?","france",/1802/);
+check("а в Японии?","japan",/1875/);
+check("а в Канаде?","canada",/1967/);
+check("а в Польше?","poland",/1705/);
+check("а в Великобритании?","britain",/1917/);
+check("Как менялась история наград от древности до современности?","timeline",/Средневековье/);
+guide.reset();
+check("Как развивалась история наград?","timeline",/Средневековье/);
+check("как выглядели награды в древности?","antique",/фалеры/);
+check("а в Древнем Египте?","egypt",/золото почёта/);
+check("а в Древнем Риме?","rome",/фалеры/);
+check("Как появились рыцарские ордена?","medieval",/принадлежность/);
+check("зачем вообще нужны награды?","purpose",/заслуг/);
+check("Что означает символика наград?","symbols",/Универсального значения/);
+check("как носить награды?","wear",/Расположение зависит/);
+check("Почему у орденов бывают степени?","degrees",/уровни/);
+check("Какие награды вручали за труд и в мирное время?","civil",/трудовые/);
+check("Кто решает, кому вручить награды?","rules",/статут/);
+check("Как устроены наградные системы разных стран?","world",/Единой всемирной/);
+check("Какая была первая награда в мире?","origins",/нет одного/);
+check("Когда учредили орден Славы?",undefined,null,{specific:true});
+check("Почему?",undefined);
+check("За что вручали орден Красного Знамени РСФСР?",undefined,null,{specific:true});
+check("Какая сегодня погода?",undefined);
+check("Где купить награды?",undefined);
+check("Сколько наград в музее?",undefined);
+check("Какие модели орденов можно вращать в 3D?",undefined);
+check("Сочини выдуманную историю наград",undefined);
+console.log("PASS historical reference, contextual follow-ups, source links, catalog priority");
+// Test the real museum matcher together with the local history resolver.
+const fs=require("node:fs"),vm=require("node:vm");
+const html=fs.readFileSync(require("node:path").join(__dirname,"../index.html"),"utf8");
+const catalog=JSON.parse(fs.readFileSync(require("node:path").join(__dirname,"../supabase/functions/museum-neuroguide-own-test/catalog.json"),"utf8"));
+const matchCode=html.slice(html.indexOf("const norm=t=>String(t)",html.indexOf("/* ===== ГИД МУЗЕЯ")),html.indexOf("function sentenceWith"));
+const context={AWARDS:Object.entries(catalog).map(([id,a])=>({id,name:a.name})),eraOf:a=>a.id.startsWith("imp-")?"empire":a.id.startsWith("rf-")?"rf":"ussr"};
+vm.createContext(context);
+vm.runInContext(matchCode+';globalThis.specific=raw=>{const q=norm(raw);return matchAward(q,detectEra(q),detectKind(q)).some(m=>m.ratio>=.75)}',context);
+guide.reset();
+for(const [q,id] of [["а кто и почему решили вообще выдавать награды","origins"],["а в России?","russia"],["а в Японии?","japan"],["Что означает символика наград?","symbols"],["Когда учредили орден Славы?",undefined]]){
+  assert.equal(guide.answer(q,{specific:context.specific(q)})?.id,id,q);
+}
+assert(html.includes("window.museumHistory.answer(raw,{specific,hasExhibit:"));
+assert(html.includes("Кто и зачем придумал награды?"));
+console.log("PASS integration with real exhibit matcher");
