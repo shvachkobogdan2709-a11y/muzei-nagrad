@@ -3,6 +3,29 @@
   "use strict";
   const voiceId="ru_RU-dmitri-medium";
   let modulePromise=null, queue=Promise.resolve();
+  // Cache only rendered audio in this page, with strict memory limits.
+  const cache=new Map();let cacheBytes=0;
+  function remember(key,value){
+    if(value.blob.size>12*1024*1024)return;
+    if(cache.has(key)){cacheBytes-=cache.get(key).blob.size;cache.delete(key);}
+    cache.set(key,value);cacheBytes+=value.blob.size;
+    while(cache.size>48||cacheBytes>12*1024*1024){const k=cache.keys().next().value;cacheBytes-=cache.get(k).blob.size;cache.delete(k);}
+  }
+  function split(text){
+    const chunks=[];let rest=text.trim();
+    while(rest){
+      const max=chunks.length?240:135;
+      if(rest.length<=max){chunks.push(rest);break;}
+      const head=rest.slice(0,max+1);
+      const positions=[...head.matchAll(/[.!?…](?=\s)/g)].map(m=>m.index+1);
+      const clauses=[...head.matchAll(/[,;:](?=\s)/g)].map(m=>m.index+1);
+      let cut=positions.filter(p=>p>=25).pop()||clauses.filter(p=>p>=45).pop()||head.lastIndexOf(" ");
+      if(cut<1)cut=rest.indexOf(" ",max);
+      if(cut<1){chunks.push(rest);break;}
+      chunks.push(rest.slice(0,cut).trim());rest=rest.slice(cut).trim();
+    }
+    return chunks;
+  }
   function load(){
     return modulePromise ||= import("https://esm.sh/@mintplex-labs/piper-tts-web@1.0.5?bundle&deps=onnxruntime-web@1.18.0").catch(error=>{modulePromise=null;throw error;});
   }
@@ -40,17 +63,21 @@
     }catch(error){return {blob,processed:false};}
   }
   function predict(text,progress,active=()=>true){
+    const key=text.trim();
+    if(!active())return Promise.reject(new Error("Отменено"));
+    if(cache.has(key)){const value=cache.get(key);cache.delete(key);cache.set(key,value);return Promise.resolve(value);}
     const job=queue.then(async()=>{
       if(!active())throw new Error("Отменено");
+      if(cache.has(key))return cache.get(key);
       const tts=await load();
       if(!active())throw new Error("Отменено");
       const blob=await tts.predict({text,voiceId},progress);
       if(!active())throw new Error("Отменено");
       if(!(blob instanceof Blob)||!blob.size)throw new Error("Пустая озвучка");
-      return color(blob);
+      const value=await color(blob);if(active())remember(key,value);return value;
     });
     queue=job.catch(()=>{});
     return deadline(job,45000);
   }
-  window.museumGuideHybrid=Object.freeze({voiceId,predict,color});
+  window.museumGuideHybrid=Object.freeze({voiceId,predict,color,split});
 })();
