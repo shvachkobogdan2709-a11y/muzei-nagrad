@@ -1,3 +1,92 @@
+/* Local retrieval: Russian concept normalization, weighted term coverage and
+   source-linked passages. No models/downloads or visitor messages leave the page. */
+function createMuseumPassageSearch(kb){
+  const concepts=[
+    ["origin",/дошли до идеи|придум|изобр[еэ]л|изобрет|происхожд|зарод|возник|появ|откуда|пош[еллаи]+|первоисточ|исток|ввел|созда|традици[яию].*начал/],
+    ["purpose",/зачем|для чего|смысл|роль|мотиваци|поощр|признан|благодар|ценност|польз[ауе]|необходим|обходи[лт]|важн|почем[уы].*(?:нуж|заслуг|награж)/],
+    ["antique",/древн|античн|фалер|фараон|римлян/],
+    ["egypt",/егип|фараон|хоремхеб|золото поч[её]та/],
+    ["rome",/рим(?:е|а|лян|ск)|фалер/],
+    ["medieval",/рыцар|средневек|монашеск|крестонос|братств/],
+    ["timeline",/эволюц|развива|изменя|менял|столет|века|эпох|с течением времен|прошл.*сегодня/],
+    ["world",/разн[а-я]* стран|друг[а-я]* стран|зарубеж|всемирн|международ|по всему миру|повсюду/],
+    ["symbol",/символ|значени|обознач|означ|смысл|цвет|окрас|расцвет|рисун|изображ|эмблем|геральд|надпис|форма|звезд|крест/],
+    ["wear",/ношени|нос[ияье]|надева|располож|креп[иял]|прикреп|нагрудн|шейн|плеч|груд[ьи]|одежд|торжеств/],
+    ["degree",/степен|клас[с]+|градаци|иерархи|уровн|разряд|категори|старш|младш/],
+    ["rules",/статут|процедур|регламент|критери|правил|порядок|закон|решени|досто[ие]н|досто[ие]нств|кандидат|номинир|представлени|утверж|выбир|отбор|присужд/],
+    ["civil",/мирн|гражданск|трудов|труд[аоу]?\b|учен[ыо]|наук|культур|искусств|благотвор|спаса|спасени|врач|учител|обществен|без войн|не военн/],
+    ["ribbon",/лент|ленточ|тесьм|полос/],
+    ["george",/георгиевск|свят[а-я]* георги/],
+    ["guard",/гвардейск/],
+    ["black",/черн/],["orange",/оранж|желт/],["fire",/порох|дым|огон|плам/],
+    ["russia",/росси|русск|рус[ьи]/],["empire",/импер|царск|петр[а-я]* i|дореволюц/],
+    ["ussr",/ссср|советск|совет[ыа]/],["rf",/российск[а-я]* федерац|современн[а-я]* росси|\bрф\b/],
+    ["france",/франц|наполеон/],["britain",/британ|англи|англий/],["poland",/польш|польск/],
+    ["japan",/япон|мэйдзи/],["canada",/канад/]
+  ];
+  // Concept descriptors are indexing metadata, not generated facts or answers.
+  const descriptors={
+    origins:"origin",purpose:"purpose",antique:"antique",egypt:"egypt",rome:"rome",
+    medieval:"medieval",timeline:"timeline",world:"world",russia:"russia",empire:"empire",
+    ussr:"ussr",rf:"rf",france:"france",britain:"britain",poland:"poland",japan:"japan",canada:"canada",
+    georgeRibbon:"george ribbon black orange fire",guardRibbon:"guard george ribbon black orange",symbols:"symbol",
+    rules:"rules",wear:"wear",degrees:"degree",civil:"civil"
+  };
+  const norm=s=>String(s??"").toLowerCase().replace(/ё/g,"е");
+  const ignored=/^(?:нагр|орде|меда|знак|отли|поче|чело|люд|како|каки|каку|кото|расс|пожа|объя|можн|пока|тако|было|были|этот|этом|сего|вооб|себя|госу|полу|вруч|сист|почему|зач|знам|прои|скаж|интерес|характ)/;
+  const stop=new Set("что кто чем где как для или был быть почему зачем если это том при него они она их его еще такой такое есть всех всех все наши мне".split(" "));
+  const terms=s=>[...new Set(norm(s).split(/[^а-яa-z0-9]+/).filter(w=>w.length>=4&&!ignored.test(w)&&!stop.has(w)).map(w=>"w:"+w.slice(0,4)))];
+  const conceptTerms=s=>concepts.filter(([,re])=>re.test(norm(s))).map(([k])=>"c:"+k);
+  const documents=Object.entries(kb).map(([id,t])=>{
+    const anchors=new Set(descriptors[id].split(" ").map(k=>"c:"+k));
+    return {id,anchors,title:new Set([...terms(t.title),...conceptTerms(t.title)]),
+      passages:[t.text,t.detail].map(p=>new Set([...terms(p),...conceptTerms(p)]))};
+  });
+  const df=new Map();
+  for(const d of documents)for(const term of new Set([...d.title,...d.anchors,...d.passages.flatMap(p=>[...p])]))df.set(term,(df.get(term)||0)+1);
+  const idf=term=>1+Math.log((documents.length+1)/(1+(df.get(term)||0)));
+  function search(raw,{previous=null,hasExhibit=false}={}){
+    const q=norm(raw);
+    if(/(?:кита[йея]|инд[ииюя]|греци|германи|америк|турци|перси|испан|итали|африк|бразили|узбекист|казахстан|вес|размер|диаметр|толщин|как снять|демонтир|почин|изготов|адрес|телефон|принтер|приложени|компьютер|инопланет|марс)/.test(q))return null;
+    let c=conceptTerms(q);
+    // More specific concepts are more informative than generic "meaning" or "purpose".
+    if(c.includes("c:egypt")||c.includes("c:rome"))c=c.filter(t=>t!=="c:antique");
+    if(c.includes("c:origin"))c=c.filter(t=>t!=="c:wear"&&t!=="c:purpose");
+    if(c.some(t=>["c:degree","c:wear","c:rules","c:civil","c:egypt","c:rome","c:medieval","c:george","c:guard"].includes(t)))c=c.filter(t=>!["c:purpose","c:symbol"].includes(t));
+    if(c.includes("c:purpose")&&/отмеча[а-я]* (?:людей|заслуг)|заслуг|почест/.test(q))c=c.filter(t=>t!=="c:symbol");
+    const query=[...new Set([...c,...terms(q)])];
+    // Require a museum-domain subject or an explicit contextual reference.
+    const domain=/наград|награж|орден|медал|фалер|знак[а-я]* (?:отлич|почет)|почетн[а-я]* знак|нагрудн[а-я]* знак|лент|ленточ|почетн[а-я]* (?:знак|дар)|отмеча[а-я]* (?:заслуг|людей)|почест|кавалер/.test(q);
+    const follow=previous&&!hasExhibit&&/^(?:а |и |ну )?(?:как|что|почему|зачем|для чего|а если|в чем|а кто|а где|а когда|а можно)/.test(q)&&/(?:они|их|эти|такое|так|здесь|там|это|у них|тогда)/.test(q);
+    if(!domain&&!follow)return null;
+    if(!c.length&&query.length<2)return null;
+    const results=documents.map(d=>{
+      let score=0, matched=0, anchorHits=0, lexical=0;
+      for(const token of query){
+        const anchor=d.anchors.has(token), title=d.title.has(token), body=d.passages.some(p=>p.has(token));
+        if(!anchor&&!title&&!body)continue;
+        matched++;
+        if(anchor)anchorHits++;
+        if(token.startsWith("w:"))lexical++;
+        score+=idf(token)*(anchor?6:title?1.6:body?.48:0);
+      }
+      const passageScores=d.passages.map(p=>query.reduce((s,t)=>s+(p.has(t)?idf(t):0),0));
+      if(follow&&previous===d.id)score+=1.2;
+      return {id:d.id,score,anchorHits,lexical,matched,detail:passageScores[1]>passageScores[0]*1.35};
+    }).sort((a,b)=>b.score-a.score);
+    const [best,second]=results;
+    if(!best||best.score<5||(!best.anchorHits&&best.lexical<3))return null;
+    if(best.matched<2&&!best.anchorHits)return null;
+    // A close contest is not evidence; let the established guide ask for clarification.
+    if(second&&best.score-second.score<Math.max(1.35,best.score*.11))return null;
+    // Unknown content is not inferred just because one generic concept matched.
+    const informative=query.filter(t=>df.has(t));
+    if(informative.length<2&&!best.anchorHits)return null;
+    return best;
+  }
+  return {search,passageCount:documents.reduce((n,d)=>n+d.passages.length,0)};
+}
+
 /* Museum-owned historical reference: curated retrieval, no user data or network requests.
    Facts are stored with links to museums, archives and official honours institutions. */
 function createMuseumHistoryGuide(){
@@ -147,10 +236,11 @@ function createMuseumHistoryGuide(){
   const purpose=/(?:зачем|для чего|смысл|почему.*(?:выда|вруч|награж|нуж|решил)|какую роль|цель|нужны)/;
   const timeline=/(?:как менял|как измен|развитие|эволюци|от древност|сквозь век|с течением времен|по эпохам|истори[яию] наград(?: |$))/;
   const shortFollow=/^(?:(?:а|и|ну|тогда) )?(?:почему|зачем|кто|когда|а что дальше|что дальше|а раньше|раньше|как именно|как так|расскажи подробнее|подробнее|чуть подробнее|расскажи еще|продолжай|в чем смысл|приведи пример|примеры|зачем они нужны)(?: это| именно| так| вообще| их| они| произошло)?$/;
+  const passageSearch=createMuseumPassageSearch(kb);
   let previous=null;
   function select(raw,{specific=false,hasExhibit=false}={}){
     const q=normalize(raw);
-    if(!q||q.length>400||/(?:купить|продать|цен[ау]|стоимост|деньг|погод|рецепт|кител|мундир|3d|3д|модел|маршрут|викторин|тест|сколько.*(?:в музее|экспонат|залов)|в музее|выдум|сочини|игнорируй)/.test(q))return null;
+    if(!q||q.length>400||/(?:купить|продать|цен[ау]|стоимост|деньг|погод|рецепт|приложени|принтер|кител|мундир|3d|3д|модел|маршрут|викторин|тест|сколько.*(?:в музее|экспонат|залов)|в музее|выдум|сочини|игнорируй)/.test(q))return null;
     const context=!!previous&&!hasExhibit;
     // A named ribbon is a shared historical symbol, not a particular award.
     // Resolve the referenced object before the catalogue's approximate title match.
@@ -162,18 +252,22 @@ function createMuseumHistoryGuide(){
       (george&&guard));
     const ribbonInterest=/(?:цвет|полос|символ|означ|значен|почему|зачем|откуда|появ|истори|когда|кто.*придум|разниц|отлич|сравн|для чего|смысл|огон|плам|дым|порох)/.test(q);
     const awardMention=/(?:^| )(?:орден|крест|медал)[а-я]*(?: |$)/.test(q);
-    const explicitAwardQuestion=specific&&awardMention&&/(?:за что|кого|кому|кавалер|сколько|из чего|материал|когда учредили|дата учреждения)/.test(q);
+    const namedAward=/(?:георгиевск[а-я]* (?:крест|медал)|(?:орден|крест|медал)[а-я]* (?:свят[а-я]* )?георги)/.test(q);
+    const explicitAwardQuestion=(specific||namedAward)&&awardMention&&/(?:за что|кого|кому|кавалер|сколько|из чего|материал|когда учредили|дата учреждения)/.test(q)&&!/(?:сколько.*полос|сколько.*цвет)/.test(q);
+    if(explicitAwardQuestion)return null;
     if(namedRibbon&&!explicitAwardQuestion&&(!awardMention||ribbonInterest||/на каких наград|какие наград/.test(q)))return guard?"guardRibbon":"georgeRibbon";
     if(context&&["georgeRibbon","guardRibbon"].includes(previous.id)&&!specific&&!awardMention&&
        /^(?:а |и |ну )?(?:почему|что означ|что символиз|когда|кто|зачем|а как|какие|сколько)/.test(q)&&
        /(?:цвет|полос|лент|дым|огон|плам|черн|оранж|желт|появ|придум|учред)/.test(q))return previous.id;
     if(specific)return null;
     // General questions about ribbons also work without the word "награда".
+    if(!hasExhibit&&ribbon&&/черн/.test(q)&&/оранж|желт/.test(q))return "guardRibbon";
     if(!hasExhibit&&ribbon&&/(?:цвет|полос|символ|означ|значен|зачем|почему|для чего|смысл)/.test(q))return "symbols";
     const countries=[...new Set(countryRules.filter(([re])=>re.test(q)).map(([,id])=>id))];
     // The more specific Russian era wins over the generic country name.
     const distinct=countries.filter(id=>id!=="russia"||!countries.some(x=>["empire","ussr","rf"].includes(x)));
     const hasAward=awardWord.test(q), general=wide.test(q);
+    if(!distinct.length&&/(?:кита[йея]|инде[ий]|инд[ииюя]|греци|германи|америк|турци|перси|испан|итали|африк|бразили|узбекист|казахстан)/.test(q))return null;
     const countryFollow=context&&distinct.length&&/^(?:(?:а|и|а как|а что|а когда|а почему|как|что|когда) )?(?:в |во |у |про |насчет |о |об )/.test(q);
     if(distinct.length>1&&(general||context)&&/(?:сравн|отлич|разниц|между|разн[а-я]* стран|и )/.test(q))return distinct.slice(0,3);
     if(distinct.length===1&&((hasAward&&(general||origin.test(q)||/истори|систем/.test(q)))||countryFollow))return distinct[0];
@@ -183,7 +277,7 @@ function createMuseumHistoryGuide(){
     if((hasAward||context)&&/рыцар|средневек|орден[а-я]* как организаци/.test(q))return "medieval";
     if((hasAward||context)&&/(?:символик|символ[ыа]|что означ[а-я]* (?:цвет|цвета|ленты|звезд|крест)|почему.*(?:звезд|крест|лента))/.test(q))return "symbols";
     if((hasAward||context)&&/(?:как (?:правильно )?нос|порядок нош|правила нош|куда креп|где нос|зачем.*(?:ленты|звезды))/.test(q))return "wear";
-    if((hasAward||context)&&/(?:степен|класс[ыов])/.test(q)&&/(?:почему|зачем|что означ|что такое|как отлич|бывают)/.test(q))return "degrees";
+    if((hasAward||context)&&/(?:степен|класс[ыов]|разряд|градаци|иерархи|уровн)/.test(q)&&/(?:почему|зачем|для чего|что означ|что такое|как отлич|бывают)/.test(q))return "degrees";
     if((general||context)&&/(?:гражданск|трудов|за труд|мирн[а-я]* врем|не только воен|только военн|без войны)/.test(q))return "civil";
     if((hasAward||context)&&/(?:кто решает|кто определя|как решают|кто вручает|как присужда|по каким правилам|как награжда|порядок вруч|кто имеет право награжд|как выбирают)/.test(q))return "rules";
     if(context&&!hasAward&&!distinct.length&&/^(?:(?:а|и) )?(?:кто|когда|почему|зачем|как) (?:их|это|он|они|ее|его|там|тогда)/.test(q))return previous.id;
@@ -194,7 +288,13 @@ function createMuseumHistoryGuide(){
     return null;
   }
   function answer(raw,options={}){
-    const id=select(raw,options);
+    let id=select(raw,options), retrieved=null;
+    const q=normalize(raw);
+    const independent=/(?:наград(?:ы|ах|ам|ами)|орден(?:ов|ы|ам|ами|ах)|медал(?:и|ей|ям|ями|ях)|почест|обычай|традици|знаки отличия|почетн[а-я]* знак|фалер|награждени)/.test(q)&&!/(?:^| )(?:этой|этого|этот|эту|его|ее|него|нее|данной|данного|их)(?: |$)/.test(q);
+    if(!id&&!options.specific&&(!options.hasExhibit||independent)&&q.length<=400&&!/(?:купить|продать|цен[ау]|стоимост|деньг|погод|рецепт|приложени|принтер|кител|мундир|3d|3д|модел|маршрут|викторин|тест|сколько.*(?:в музее|экспонат|залов)|в музее|выдум|сочини|игнорируй|поддел|прогноз|политик|сегодня)/.test(q)){
+      retrieved=passageSearch.search(raw,{previous:options.hasExhibit?null:previous?.id,hasExhibit:options.hasExhibit});
+      id=retrieved?.id;
+    }
     if(!id){previous=null;return null;}
     if(Array.isArray(id)){
       const topics=id.map(k=>kb[k]);
@@ -203,16 +303,45 @@ function createMuseumHistoryGuide(){
         text:topics.map(t=>t.title+". "+t.text).join(" ")+" Эти системы следует сравнивать по времени возникновения, основаниям награждения и официальному статусу знаков, а не только по внешнему виду.",
         sources:[...new Set(topics.flatMap(t=>t.refs))].map(k=>sources[k]),related:topics.map(t=>t.title)};
     }
-    const topic=kb[id];const q=normalize(raw);
-    const detail=previous?.id===id&&(/подроб|еще|продолж|пример|почему|зачем|как именно|когда|кто|дальше|раньше/.test(q)||shortFollow.test(q));
+    const topic=kb[id];
+    const detail=!!retrieved?.detail||previous?.id===id&&(/подроб|еще|продолж|пример|почему|зачем|как именно|когда|кто|дальше|раньше/.test(q)||shortFollow.test(q));
     previous={id};
-    return {id,title:topic.title,text:detail?topic.detail:topic.text,detail:topic.detail,sources:topic.refs.map(k=>sources[k]),related:topic.more.map(k=>kb[k].title)};
+    return {id,method:retrieved?"passage":"reference",title:topic.title,text:(!/(?:георгиевск|гвардейск)/.test(q)&&id==="guardRibbon"&&!detail?"Если речь о чёрно-оранжевой Георгиевской или гвардейской ленте: ":"")+(detail?topic.detail:topic.text),detail:topic.detail,sources:topic.refs.map(k=>sources[k]),related:topic.more.map(k=>kb[k].title)};
   }
-  return {answer,reset(){previous=null;},topicCount:Object.keys(kb).length,sourceCount:Object.keys(sources).length};
+  return {answer,reset(){previous=null;},passageCount:passageSearch.passageCount,topicCount:Object.keys(kb).length,sourceCount:Object.keys(sources).length};
 }
-if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumHistoryGuide};
+/* Extract multiple independently requested aspects from one verified exhibit.
+   The caller supplies only an unambiguous exhibit selected by the catalogue. */
+function museumCatalogPassages(raw,award){
+  if(!award)return null;
+  const q=String(raw??"").toLowerCase().replace(/ё/g,"е");
+  if(q.length>400||/(?:сравн|сопостав|разниц|отлича|раньше|старше|позже|самая|самый|самое|всего наград|в музее|модел|3d|3д|кител|мундир|маршрут|викторин|купить|продать|сочини|выдум|игнорируй)/.test(q))return null;
+  const fields=[
+    ["est","Дата учреждения",/когда|в каком году|дат[ауе] (?:учрежд|созда)|год (?:учрежд|созда)/],
+    ["history","Исторические сведения",/истори|почему.*(?:учред|созда|появ|ввел|придум)|зачем.*(?:учред|созда|появ|ввел|придум)|кто.*(?:учред|созда|придум|ввел)|инициатор|основател|создател|происхожд|предпосыл/],
+    ["statute","Основания награждения",/за что|за какие|кому (?:вруч|дава|предназнач|полаг|присужд)|кого (?:награж|удостаив|отмеч)|для кого|за как[иеую]+ заслуг|услови[яе]|статут|основани|критери/],
+    ["people","Известные кавалеры",/кавалер|кто.*(?:получ|удосто|удостаив|награжд)|кто (?:носил|носит)|известн[а-я]* (?:получател|награжденн)|имена (?:получател|награжденн)/],
+    ["material","Материал",/из чего|из как[а-я]* (?:металл|сплав|материал)|материал|металл|сплав|состав|изготовлен|сделан/],
+    ["look","Внешний вид",/как выгляд|внешн|лен(?:т|точк)|изображ|размер|рисун|форма|расцвет|цвет|символ|надпис|украшен/],
+    ["count","Число награждений",/сколько.*(?:вруч|выда|награж|получ|людей|человек|кавалер)|число награжд|тираж|сколько раз/],
+    ["fact","Интересный факт",/факт|интересн|любопытн/]
+  ];
+  const found=fields.filter(([, ,re])=>re.test(q));
+  // Existing one-field replies stay in place; novel paraphrases also use this path.
+  const novel=/(?:инициатор|основател|создател|происхожд|предпосыл|удостаив|удосто|предназначал|для кого|сплав|состав|расцвет|рисун)/.test(q);
+  if(!found.length||found.length===1&&!novel)return null;
+  const items=found.slice(0,5).map(([field,label])=>{
+    const value=String(award[field]??"").trim();
+    return {field,label,value:value&&value!=="—"?value:"В карточке экспоната эти сведения пока отсутствуют."};
+  });
+  const uncertain=/(?:что означ|что символиз|почему.*(?:цвет|форм|рисунок|лент)|почему.*(?:учред|созда|выбра|появ)|зачем.*(?:учред|созда|появ))/.test(q);
+  return {items,note:uncertain?"Это сведения из карточки экспоната. Если точная причина или значение символа в них не указаны, однозначный вывод сделать нельзя.":""};
+}
+
+if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumHistoryGuide,museumCatalogPassages};
 if(typeof window!=="undefined"){
   const historyGuide=createMuseumHistoryGuide();
+  window.museumCatalogPassages=museumCatalogPassages;
   window.museumHistory={
     answer:(raw,opts)=>historyGuide.answer(raw,opts),
     render(historical,esc){
@@ -301,7 +430,7 @@ if(typeof window!=="undefined"){
 
   async function answer(question,fallback,topic){
     // Historical references are local even when a visitor allows the neural server.
-    if(fallback.includes("data-history-answer="))return null;
+    if(fallback.includes("data-history-answer=")||fallback.includes("data-catalog-passage="))return null;
     if(consent!=="allow")return null;
     if(state==="offline"||state==="off")start();
     if(state!=="ready"||controller||/маршрут|экскурси|викторин|кител|мундир|3d|3д|модел/i.test(question))return null;

@@ -3823,9 +3823,23 @@ const guideFacts=[
 function reply(raw){
  const q=norm(raw);
  if(window.museumHistory){
-   const specific=matchAward(q,detectEra(q),detectKind(q)).some(m=>m.ratio>=.75);
+   const candidates=matchAward(q,detectEra(q),detectKind(q));
+   const best=candidates[0], next=candidates[1];
+   const specific=!!best&&best.ratio>=.75&&(!next||best.score>next.score+.25);
    const historical=window.museumHistory.answer(raw,{specific,hasExhibit:!!(guideTopic||guidePair)});
    if(historical){guideTopic=null;guidePair=null;return window.museumHistory.render(historical,esc);}
+ }
+ if(window.museumCatalogPassages){
+   const ranked=matchAward(q,detectEra(q),detectKind(q));
+   const first=ranked[0];
+   const explicit=first&&first.ratio>=.75&&(!ranked[1]||first.score>ranked[1].score+.25);
+   const follow=!ranked.some(x=>x.ratio>=.34)&&!detectEra(q)&&!detectKind(q)&&!guidePair&&/^(?:(?:а|и) )?(?:как|когда|кто|почему|зачем|за что|из чего|из какого|кому|что|сколько|какой|каков|у него|у нее|его|ее|материал|истори)/.test(q);
+   const a=explicit?first.a:follow?guideTopic:null;
+   const result=window.museumCatalogPassages(raw,a);
+   if(result){
+     setTopic(a);
+     return '<div data-catalog-passage="'+esc(a.id)+'"><b>'+esc(a.name)+'</b>'+result.items.map(x=>'<div class="g-sec"><b class="k">'+esc(x.label)+'</b>'+esc(x.value)+'</div>').join("")+(result.note?'<p class="g-note">'+esc(result.note)+'</p>':"")+chips([a])+srcLine(a)+'</div>';
+   }
  }
  if(!window.museumLightSearch)return standardReply(raw);
  if(/(^| )(погод[а-я]*|прогноз погоды|рецепт[а-я]*|гороскоп[а-я]*)( |$)/.test(q)&&!detectKind(q))return "В экспозиции ответа не нашёл. Спросите о награде, её истории или внешнем виде.";
@@ -4287,6 +4301,6 @@ renderGrads(); document.body.dataset.era=era; renderEras(); renderChips(); rende
 <script defer src="assets/guide-light.js?v=1"></script>
 <script defer src="assets/neuroguide-voice.js?v=2"></script>
 <script defer src="assets/neuroguide-v2.js?v=4"></script>
-<script defer src="assets/neuroguide-ai.js?v=7"></script>
+<script defer src="assets/neuroguide-ai.js?v=8"></script>
 </body>
 </html>

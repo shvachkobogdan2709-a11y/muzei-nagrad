@@ -90,3 +90,37 @@ check("Из чего сделана Георгиевская медаль на �
 check("Какого цвета лента ордена Славы?",undefined,null,{specific:true,hasExhibit:true});
 check("А какого цвета лента?",undefined,null,{specific:false,hasExhibit:true});
 console.log("PASS named ribbons, symbolism, follow-ups and concrete award priority");
+
+// Retrieval tests use descriptions and synonyms absent from the original question templates.
+assert.equal(guide.passageCount,48);
+for(const [q,id,re] of [
+  ["Откуда у людей возник обычай отмечать заслуги почётными знаками?","origins",/одного известного изобретателя|одну дату/],
+  ["Что послужило истоком обычая награждать?","origins",/наград/],
+  ["Какой смысл в том, чтобы отмечать людей знаками отличия?","purpose",/заслуг/],
+  ["Какие почести были у фараонов?","egypt",/золото почёта/],
+  ["Что такое фалеры?","rome",/медальон/],
+  ["Как понять значение рисунка на награде?","symbols",/символ|цвет/],
+  ["Как устроена процедура отбора кандидатов на медали?","rules",/статут|процедур/],
+  ["Можно ли заслужить награду, будучи врачом или учителем?","civil",/достижен|критери/],
+  ["Почему на одежде награды располагаются в разных местах?","wear",/ношени|лент/],
+  ["Как отличались почести у рыцарей?","medieval",/орден/],
+  ["Какие почётные дары давали древние римляне?","rome",/фалер|медальон/]
+]){
+  guide.reset();const a=check(q,id,re);assert.equal(a.method,"passage",q);
+}
+for(const q of ["Награды инопланетян","Вручали ли награды за выращивание растений на Марсе?","Как устроена лента в принтере?","Что значит цвет ленты в приложении?","Каким был вес медали в эпоху фараонов?","Когда появились награды в Китае?"]){guide.reset();check(q,undefined);}
+guide.reset();const colors=check("Почему на лентах сочетание черного и оранжевого?","guardRibbon",/Если речь/);
+assert.match(colors.text,/исторический контекст/);
+const {museumCatalogPassages}=require("../assets/neuroguide-ai.js");
+const glory=catalog.glory;
+const combined=museumCatalogPassages("Когда учредили орден Славы, за что его давали и из какого сплава он сделан?",glory);
+assert.deepEqual(combined.items.map(i=>i.field),["est","statute","material"]);
+for(const item of combined.items)assert.equal(item.value,glory[item.field]);
+const followUp=museumCatalogPassages("А кто удостаивался этой награды и из чего она сделана?",glory);
+assert(followUp.items.some(i=>i.field==="people")&&followUp.items.some(i=>i.field==="material"));
+assert.equal(museumCatalogPassages("Когда учредили орден Славы?",glory),null);
+assert.equal(museumCatalogPassages("Когда учредили орден Славы, за что его давали?",null),null);
+assert.equal(museumCatalogPassages("Сравни материал и историю орденов",glory),null);
+assert.match(museumCatalogPassages("Какой смысл рисунка и почему выбрали цвет?",glory).note,/однозначный вывод/);
+assert.match(museumCatalogPassages("Из какого сплава сделана?",{material:"—"}).items[0].value,/отсутствуют/);
+console.log("PASS passage retrieval (11 paraphrases), low-confidence rejection (6 questions), source-grounded compound answers");
