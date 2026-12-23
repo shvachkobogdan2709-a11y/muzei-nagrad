@@ -7,7 +7,8 @@ function check(question,id,expected,options){
   if(id){assert.match(result.text,expected); assert(result.sources.length>0); for(const [name,url] of result.sources){assert(name);assert.match(url,/^https:\/\//);}}
   return result;
 }
-assert.equal(guide.topicCount,22);
+assert.equal(guide.topicCount,24);
+assert.equal(guide.sourceCount,25);
 check("а кто и почему решили вообще выдавать награды","origins",/нет одного известного изобретателя/);
 check("а почему?","origins",/Важно различать/);
 check("а в России?","russia",/1698/);
@@ -66,3 +67,26 @@ assert(pair.sources.length>=4);
 check("А в Японии?","japan",/1875/);
 check("А кто их придумал?","japan",/национальную символику/);
 console.log("PASS cross-era comparison and follow-up");
+
+// Regression: the title matcher mistakes "георгиевской" for several named exhibits.
+guide.reset();
+const exact="почему на георгиевской ленте такие цвета?";
+const ribbonAnswer=check(exact,"georgeRibbon",/пороховым дымом/,{specific:context.specific(exact)});
+assert.match(ribbonAnswer.text,/1769/);
+assert.match(ribbonAnswer.text,/1913/);
+assert.match(ribbonAnswer.text,/не устанавливает их единственного/);
+assert.equal(ribbonAnswer.sources.length,3);
+guide.reset();check(exact,"georgeRibbon",/пороховым дымом/,{specific:true});
+for(const q of ["Что означают цвета георгиевской ленточки?","Кто придумал Георгиевскую ленту?","Сколько полос у Георгиевской ленты?","Почему георгиевская лента чёрно-оранжевая?","Расскажи о ленте георгиевской"]){
+  guide.reset();check(q,"georgeRibbon",/1769/,{specific:context.specific(q)});
+}
+check("А почему именно такие цвета?","georgeRibbon",/историческое толкование/);
+check("Чем отличается Георгиевская лента от гвардейской?","guardRibbon",/исторический контекст/,{specific:true});
+guide.reset();
+check("Что означает гвардейская лента?","guardRibbon",/орден.*Славы/,{specific:false});
+guide.reset();check("Почему у лент разные цвета?","symbols",/Универсального значения/);
+check("За что вручали Георгиевский крест?",undefined,null,{specific:context.specific("За что вручали Георгиевский крест?")});
+check("Из чего сделана Георгиевская медаль на георгиевской ленте?",undefined,null,{specific:true});
+check("Какого цвета лента ордена Славы?",undefined,null,{specific:true,hasExhibit:true});
+check("А какого цвета лента?",undefined,null,{specific:false,hasExhibit:true});
+console.log("PASS named ribbons, symbolism, follow-ups and concrete award priority");
