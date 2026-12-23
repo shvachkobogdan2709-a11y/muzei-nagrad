@@ -57,3 +57,12 @@ for(const [q,id] of [["а кто и почему решили вообще вы�
 assert(html.includes("window.museumHistory.answer(raw,{specific,hasExhibit:"));
 assert(html.includes("Кто и зачем придумал награды?"));
 console.log("PASS integration with real exhibit matcher");
+guide.reset();
+const pair=guide.answer("Сравни наградные системы СССР и Российской империи");
+assert.equal(pair?.id,"comparison");
+assert.match(pair.text,/1918/);
+assert.match(pair.text,/1698/);
+assert(pair.sources.length>=4);
+check("А в Японии?","japan",/1875/);
+check("А кто их придумал?","japan",/национальную символику/);
+console.log("PASS cross-era comparison and follow-up");
