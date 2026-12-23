@@ -6,6 +6,35 @@
   stage.className="g-portrait-stage";
   stage.innerHTML='<div class="g-portrait"><div class="g-portrait-art"><img src="assets/neuroguide-robot.webp" alt="Робот-экскурсовод в пилотке с планшетом"><canvas class="g-hand-motion" hidden aria-hidden="true"></canvas><i class="g-eye left" aria-hidden="true"></i><i class="g-eye right" aria-hidden="true"></i></div><i class="g-portrait-glow" aria-hidden="true"></i></div><div class="g-portrait-info"><strong class="g-robot-status" role="status"></strong><p>Виртуальный экскурсовод</p><div class="g-wave" aria-hidden="true">'+Array.from({length:13},(_,i)=>'<i style="--i:'+i+'"></i>').join("")+'</div></div>';
   panel.insertBefore(stage,panel.querySelector(".g-modes"));
+  // Compact accessible toolbar. Retain the original mode buttons and their handlers.
+  const toolbar=panel.querySelector("#gModes");
+  if(toolbar){
+    const choices=[...toolbar.querySelectorAll(".g-mode")];
+    const details=document.createElement("details");details.className="g-mode-picker";
+    const summary=document.createElement("summary");summary.className="g-mode-summary";
+    const caption=document.createElement("span");caption.className="g-mode-current";
+    summary.append(caption);details.append(summary);
+    const menu=document.createElement("div");menu.className="g-mode-menu";menu.setAttribute("role","group");menu.setAttribute("aria-label","Режим экскурсии");
+    for(const choice of choices)menu.append(choice);
+    details.append(menu);toolbar.append(details);toolbar.dataset.compact="true";
+    const names={ask:"Вопросы",short:"Короткая",full:"Подробная",kid:"Для школьника",ref:"Справка"};
+    const sync=()=>{
+      const active=choices.find(b=>b.getAttribute("aria-pressed")==="true");
+      caption.textContent=active?names[active.dataset.mode]||active.textContent:"Режим";
+      summary.setAttribute("aria-label","Режим: "+(active?.textContent||"выбрать"));
+      summary.title="Выбрать режим экскурсии";
+    };
+    sync();const watcher=new MutationObserver(sync);
+    choices.forEach(b=>watcher.observe(b,{attributes:true,attributeFilter:["aria-pressed"]}));
+    menu.addEventListener("click",e=>{if(e.target.closest(".g-mode")){details.open=false;summary.focus({preventScroll:true});}});
+    document.addEventListener("click",e=>{if(details.open&&!details.contains(e.target))details.open=false;});
+    details.addEventListener("keydown",e=>{if(e.key==="Escape"&&details.open){e.preventDefault();e.stopPropagation();details.open=false;summary.focus({preventScroll:true});}},true);
+    new MutationObserver(()=>{if(panel.hidden)details.open=false;}).observe(panel,{attributes:true,attributeFilter:["hidden"]});
+  }
+  const headerAvatar=panel.querySelector(".g-ava img");
+  if(headerAvatar)headerAvatar.src="assets/neuroguide-robot.webp";
+  const subtitle=panel.querySelector(".g-title small");if(subtitle)subtitle.textContent="По материалам музея";
+
   const labels={idle:"Готов к вопросам",greet:"Добро пожаловать!",thinking:"Готовлю ответ…",speaking:"Рассказываю…",listening:"Слушаю вас…"};
   const status=stage.querySelector(".g-robot-status");
   const voices={speech:"idle",recorded:"idle"};
@@ -103,7 +132,12 @@
       const src=routeImages[button.dataset.route];
       if(!src||button.querySelector("img"))continue;
       const img=document.createElement("img");img.src=src;img.alt="";img.loading="lazy";
-      button.classList.add("g-route-card");button.prepend(img);
+      button.classList.add("g-route-card");
+      const label=button.textContent.trim(),match=label.match(/^(.*?)\s*·\s*(\d+)$/);
+      const content=document.createElement("span");content.className="g-route-label";
+      const title=document.createElement("span");title.className="g-route-title";title.textContent=match?match[1]:label;content.append(title);
+      if(match){const n=Number(match[2]),count=document.createElement("small");count.className="g-route-count";const mod=n%100;count.textContent=n+" "+(mod>=11&&mod<=14?"экспонатов":n%10===1?"экспонат":[2,3,4].includes(n%10)?"экспоната":"экспонатов");content.append(count);}
+      button.replaceChildren(img,content);
     }
     render();
   }

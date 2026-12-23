@@ -1,7 +1,7 @@
 name: Neuroguide browser check
 on:
   push:
-    branches: [neuroguide-light-animation, neuroguide-hand-wave, neuroguide-isolated-hand, neuroguide-local-ai, neuroguide-own-ai]
+    branches: [neuroguide-light-animation, neuroguide-hand-wave, neuroguide-isolated-hand, neuroguide-local-ai, neuroguide-own-ai, neuroguide-compact-design]
 permissions:
   contents: read
 jobs:
@@ -25,7 +25,7 @@ jobs:
           const browser=await chromium.launch();
           try {
             const pages=['index','guides','exhibition','heroes','quiz','sources','timeline'];
-            for (const [name,width,height] of [['index',1280,900],['index',390,844],...pages.slice(1).map(p=>[p,390,844])]) {
+            for (const [name,width,height] of [['index',1280,900],['index',390,844],['index',320,640],['index',740,420],...pages.slice(1).map(p=>[p,390,844])]) {
               const page=await browser.newPage({viewport:{width,height}});
               const errors=[];
               page.on('pageerror',e=>errors.push(e.message));
@@ -59,10 +59,32 @@ jobs:
               const rect=await page.locator('#guide').boundingBox();
               assert(rect.x>=-1&&rect.y>=-1&&rect.x+rect.width<=width+1&&rect.y+rect.height<=height+1);
               if(name==='index')await page.locator('#guide').screenshot({path:'screenshots/guide-'+width+'.png'});
+              if(await page.locator('.g-mode-picker').count()){
+                assert(await page.locator('#gModes').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+                for(const sel of ['#gRoutes','#gAI','.g-mode-summary','#gForm']){
+                  const b=await page.locator(sel).boundingBox();assert(b&&b.x>=rect.x-1&&b.x+b.width<=rect.x+rect.width+1&&b.y>=rect.y-1&&b.y+b.height<=rect.y+rect.height+1,sel+' bounds');
+                }
+                await page.locator('.g-mode-summary').click();
+                await page.waitForSelector('.g-mode-menu',{state:'visible'});
+                const menu=await page.locator('.g-mode-menu').boundingBox();
+                assert(menu&&menu.x>=rect.x&&menu.x+menu.width<=rect.x+rect.width+1&&menu.y+menu.height<=rect.y+rect.height+1);
+                if(name==='index')await page.locator('#guide').screenshot({path:'screenshots/menu-'+width+'.png'});
+                await page.locator('.g-mode[data-mode="full"]').click();
+                assert(await page.locator('.g-mode-menu').isHidden());
+                assert.match(await page.locator('.g-mode-summary').innerText(),/Подробная/);
+                await page.locator('.g-mode-summary').click();
+                await page.locator('.g-mode[data-mode="ask"]').click();
+                assert(await page.locator('.g-mode-menu').isHidden());
+                assert.match(await page.locator('.g-mode-summary').innerText(),/Вопросы/);
+              }
               await page.locator('#gRoutes').click();
               await page.waitForSelector('.g-route-card');
               assert(await page.locator('.g-route-card').count()>=3);
               await page.waitForFunction(()=>[...document.querySelectorAll('.g-route-card img')].every(i=>i.complete&&i.naturalWidth>0));
+              if(await page.locator('.g-mode-picker').count()){
+                assert(await page.locator('.g-route-count').count()>=3);
+                if(name==='index')await page.locator('#guide').screenshot({path:'screenshots/routes-'+width+'.png'});
+              }
               await page.locator('#gInput').fill('За что давали орден Славы?');
               await page.locator('#gForm button[type=submit]').click();
               await page.waitForFunction(()=>!document.querySelector('.g-typing')&&document.querySelector('#gLog .g-msg:last-child')?.classList.contains('g-bot'));
