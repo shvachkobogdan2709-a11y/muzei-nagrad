@@ -1,7 +1,7 @@
-name: Neuroguide cloud check
+name: Neuroguide own neural check
 on:
   push:
-    branches: [neuroguide-cloud-ai]
+    branches: [neuroguide-own-ai]
 permissions:
   contents: read
 jobs:
@@ -13,19 +13,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node tests/neuroguide-cloud.mjs
-      - name: Live test server status (no model credentials)
-        continue-on-error: true
+      - run: node tests/neuroguide-own.mjs
+      - name: Live trained neural model (no external AI API)
         run: |
           node --input-type=module <<'JS'
           import assert from 'node:assert/strict';
-          const url="https://ztdvavicravaqhvymwnp.supabase.co/functions/v1/museum-neuroguide-cloud-test",anon="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp0ZHZhdmljcmF2YXFodnltd25wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwOTg2NTQsImV4cCI6MjExMjY3NDY1NH0.i8bXn5FC5vTXEAAG3hwGArF4JQlaGoUcmypwHAuENuA";
+          const url="https://ztdvavicravaqhvymwnp.supabase.co/functions/v1/museum-neuroguide-own-test",anon="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp0ZHZhdmljcmF2YXFodnltd25wIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwOTg2NTQsImV4cCI6MjExMjY3NDY1NH0.i8bXn5FC5vTXEAAG3hwGArF4JQlaGoUcmypwHAuENuA";
           const headers={apikey:anon,Authorization:'Bearer '+anon,'Content-Type':'application/json'};
           const r=await fetch(url,{headers,signal:AbortSignal.timeout(20000)});
-          assert.equal(r.status,200);const j=await r.json();assert.equal(j.ready,false);assert.equal(j.catalogSize,83);
+          assert.equal(r.status,200);const j=await r.json();assert.equal(j.ready,true);assert.equal(j.mode,'own-neural');assert.equal(j.catalogSize,83);
           const answer=await fetch(url,{method:'POST',headers,body:JSON.stringify({question:'Когда учрежден орден Славы?',ids:['glory']}),signal:AbortSignal.timeout(20000)});
-          assert.equal(answer.status,503);assert.equal((await answer.json()).error,'model_not_configured');
-          console.log('PASS deployed endpoint: correctly disabled without model');
+          assert.equal(answer.status,200);const fact=await answer.json();assert.equal(fact.intent,'est');assert.match(fact.text,/8 ноября 1943/);
+          const unknown=await fetch(url,{method:'POST',headers,body:JSON.stringify({question:'Какая погода сегодня?',ids:['glory']}),signal:AbortSignal.timeout(20000)});
+          assert.equal(unknown.status,422);
+          console.log('PASS deployed own model: real classification, exact fact and unrelated-question rejection');
           JS
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
@@ -42,7 +43,7 @@ jobs:
             await page.addInitScript(()=>localStorage.setItem('guide-voice','off'));
             await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());
             let calls=0,enabled=true,requests=[];
-            await page.route('**/functions/v1/museum-neuroguide-cloud-test',r=>{
+            await page.route('**/functions/v1/museum-neuroguide-own-test',r=>{
               calls++;const method=r.request().method();
               if(method==='POST')requests.push(r.request().postDataJSON());
               const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, apikey, content-type','Access-Control-Allow-Methods':'GET,POST,OPTIONS'};
@@ -57,13 +58,13 @@ jobs:
             const ask=async q=>{await page.locator('#gInput').fill(q);await page.locator('#gForm button[type=submit]').click();await page.waitForFunction(()=>!document.querySelector('.g-typing'));};
             await ask('За что вручали орден Славы?');
             assert.match(await page.locator('#gLog .g-msg').last().innerText(),/Проверочный облачный ответ/);
-            assert(requests[0].ids.includes('glory'));assert.equal(requests[0].previous,'');
+            assert(requests[0].ids.includes('glory'));assert.equal(requests[0].previous,undefined);
             await ask('А когда его учредили?');
-            assert.equal(requests[1].previous,'За что вручали орден Славы?');
+            assert(requests[1].ids.includes('glory'));
             assert(await page.locator('#gLog .g-msg').last().locator('[data-guide-view]').count()>0);
             await page.locator('#gAI').click();enabled=false;
             await page.locator('#gAI').click();await page.getByRole('button',{name:'Подключить ИИ'}).last().click();
-            await page.waitForFunction(()=>document.querySelector('#gLog').innerText.includes('Облачная модель ещё не подключена'));
+            await page.waitForFunction(()=>document.querySelector('#gLog').innerText.includes('Собственная модель ещё не доступна'));
             await ask('За что давали орден Славы?');
             assert.doesNotMatch(await page.locator('#gLog .g-msg').last().innerText(),/Проверочный облачный ответ/);
             assert.deepEqual(errors,[]);

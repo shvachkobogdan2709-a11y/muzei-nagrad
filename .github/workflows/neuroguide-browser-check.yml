@@ -1,7 +1,7 @@
 name: Neuroguide browser check
 on:
   push:
-    branches: [neuroguide-light-animation, neuroguide-hand-wave, neuroguide-isolated-hand, neuroguide-local-ai]
+    branches: [neuroguide-light-animation, neuroguide-hand-wave, neuroguide-isolated-hand, neuroguide-local-ai, neuroguide-own-ai]
 permissions:
   contents: read
 jobs:
