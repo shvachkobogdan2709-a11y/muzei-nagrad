@@ -581,7 +581,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
 </style>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js"></script>
 <style>main > .mp-hidden{display:none!important}</style>
-<link rel="stylesheet" href="hall-design.css?v=3">
+<link rel="stylesheet" href="hall-design.css?v=4">
 <script defer src="assets/atlas-uniform-v1.js?v=92f436ff"></script>
 <link rel="stylesheet" href="assets/neuroguide-v2.css?v=5">
 </head>
@@ -720,33 +720,27 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
       <div class="svo-intro-copy">
         <h2 id="svoTitle">Участники СВО</h2>
         <p>Биографии выпускников школы № 6 посёлка Рефтинский, сведения о награждениях и фотографии из коллекции музея.</p>
-        <a class="btn" href="#svo-biographies">Перейти к материалам <span aria-hidden="true">→</span></a>
+        <a class="svo-source-link" href="#sources">Источники и документы <span aria-hidden="true">→</span></a>
       </div>
       <figure class="svo-intro-exhibit">
         <img src="rf-courage.jpg" alt="Орден Мужества" width="276" height="500" loading="lazy">
         <figcaption>Орден Мужества · экспозиция музея</figcaption>
       </figure>
     </div>
-    <nav class="svo-nav" aria-label="Материалы раздела">
-      <a href="#svo-biographies">Биографии <span aria-hidden="true">→</span></a>
-      <a href="#svo-awards">Награды <span aria-hidden="true">→</span></a>
-      <a href="#svo-photos">Фотографии <span aria-hidden="true">→</span></a>
-      <a href="#sources">Источники <span aria-hidden="true">→</span></a>
-    </nav>
-    <div class="svo-overview">
+    <nav class="svo-overview" aria-label="Материалы раздела">
       <a class="svo-preview" href="#svo-biographies">
         <div class="svo-preview-visual" aria-hidden="true"><img src="tile-2.jpg" alt="" loading="lazy"></div>
-        <div><h3>Истории выпускников</h3><p>Учёба, жизнь и биографические сведения.</p><span class="svo-preview-action">Открыть <span aria-hidden="true">→</span></span></div>
+        <div><svg class="svo-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="9" r="2.5"/><path d="M7.5 16c.8-2 2.4-3 4.5-3s3.7 1 4.5 3"/></svg><h3>Истории выпускников</h3><p>Учёба, жизнь и биографические сведения.</p><span class="svo-preview-action">Открыть <span aria-hidden="true">→</span></span></div>
       </a>
       <a class="svo-preview" href="#svo-awards">
         <div class="svo-preview-visual svo-preview-award" aria-hidden="true"><img src="rf-courage.jpg" alt="" loading="lazy"></div>
-        <div><h3>Награды участников</h3><p>Связанные экспонаты и сведения о награждениях.</p><span class="svo-preview-action">Открыть <span aria-hidden="true">→</span></span></div>
+        <div><svg class="svo-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h10l-2.5 7h-5z"/><circle cx="12" cy="16.5" r="5.5"/><path d="M12 14v5M9.5 16.5h5"/></svg><h3>Награды участников</h3><p>Связанные экспонаты и сведения о награждениях.</p><span class="svo-preview-action">Открыть <span aria-hidden="true">→</span></span></div>
       </a>
       <a class="svo-preview" href="#svo-photos">
         <div class="svo-preview-visual svo-preview-portraits" id="svoPortraitPreview" aria-hidden="true"></div>
-        <div><h3>Фотоархив</h3><p>Портреты из существующих карточек музея.</p><span class="svo-preview-action">Открыть <span aria-hidden="true">→</span></span></div>
+        <div><svg class="svo-card-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m3 17 5-5 4 4 3-3 6 6"/></svg><h3>Фотоархив</h3><p>Фотографии из коллекции школьного музея.</p><span class="svo-preview-action">Открыть <span aria-hidden="true">→</span></span></div>
       </a>
-    </div>
+    </nav>
     <section class="svo-block" id="svo-biographies" aria-labelledby="svoBioTitle">
       <h3 id="svoBioTitle">Биографии выпускников</h3>
       <div class="svo-grid" id="svoGrid"></div>
@@ -4304,12 +4298,12 @@ function renderSvoArchive(){
   const awardGrid=document.getElementById("svoAwardGrid");
   const preview=document.getElementById("svoPortraitPreview");
   const photos=GRADS.filter(g=>g.photo);
-  function imgFor(g,decorative){
+  function imgFor(g){
     const img=document.createElement("img");
-    img.src=g.photo; img.alt=decorative?"":g.name; img.loading="lazy"; img.decoding="async";
+    img.src=g.photo; img.alt=""; img.loading="lazy"; img.decoding="async";
     return img;
   }
-  preview.replaceChildren(...photos.slice(0,2).map(g=>imgFor(g,true)));
+  preview.replaceChildren(...photos.slice(0,2).map(g=>imgFor(g)));
   photoGrid.replaceChildren(...photos.map(g=>{
     const a=document.createElement("a"); a.className="svo-photo"; a.href="#vet-"+g.id;
     a.addEventListener("click",event=>{
@@ -4319,7 +4313,7 @@ function renderSvoArchive(){
       if(card){card.scrollIntoView({block:"start"});card.tabIndex=-1;card.focus({preventScroll:true});}
     });
     const caption=document.createElement("span"); caption.textContent=g.name;
-    a.append(imgFor(g,false),caption); return a;
+    a.append(imgFor(g),caption); return a;
   }));
   const awards=[...new Set(GRADS.flatMap(g=>g.awards||[]))].map(id=>byId[id]).filter(Boolean);
   awardGrid.replaceChildren(...awards.map(a=>{
@@ -4342,8 +4336,8 @@ renderGrads(); renderSvoArchive(); document.body.dataset.era=era; renderEras(); 
  function mask(img){
   if(!img.naturalWidth||img.dataset.masked)return;
   img.dataset.masked="1";
-  const src=img.getAttribute("src");
-  if(cache.has(src)){img.src=cache.get(src);return;}
+  const src=img.getAttribute("src"), svo=!!img.closest("#svo"), key=(svo?"svo:":"")+src;
+  if(cache.has(key)){img.src=cache.get(key);return;}
   try{
    const scale=Math.min(1,640/Math.max(img.naturalWidth,img.naturalHeight));
    const w=Math.max(1,Math.round(img.naturalWidth*scale)),h=Math.max(1,Math.round(img.naturalHeight*scale));
@@ -4352,13 +4346,13 @@ renderGrads(); renderSvoArchive(); document.body.dataset.era=era; renderEras(); 
    const data=ctx.getImageData(0,0,w,h),p=data.data,n=w*h;
    const corners=[0,w-1,(h-1)*w,n-1].map(i=>[p[i*4],p[i*4+1],p[i*4+2]]);
    const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
-   const white=a=>Math.min(...a)>=175&&Math.max(...a)-Math.min(...a)<=45;
+   const white=a=>svo?(Math.min(...a)>=232&&Math.max(...a)-Math.min(...a)<=22):Math.min(...a)>=175&&Math.max(...a)-Math.min(...a)<=45;
    const blue=a=>a[2]>a[0]+25&&a[2]>a[1]+12;
    const edge=[];
    for(let k=0;k<32;k++){const x=Math.round(k*(w-1)/31),y=Math.round(k*(h-1)/31);for(const i of [x,(h-1)*w+x,y*w,y*w+w-1])edge.push([p[i*4],p[i*4+1],p[i*4+2]]);}
-   const mode=[white,blue].find(f=>edge.filter(f).length>=edge.length*.65&&corners.filter(f).length>=2);
+   const mode=(svo?[white]:[white,blue]).find(f=>edge.filter(f).length>=edge.length*.65&&corners.filter(f).length>=2);
    let bg=corners.find(a=>corners.filter(b=>dist(a,b)<35).length>=3);
-   if(!bg&&!mode)return;
+   if((svo&&!mode)||(!bg&&!mode))return;
    const visited=new Uint8Array(n),q=new Int32Array(n);let tail=0,head=0;
    function add(i){if(visited[i])return;visited[i]=1;const j=i*4,a=[p[j],p[j+1],p[j+2]];if(mode?mode(a):dist(a,bg)<=40)q[tail++]=i;}
    for(let x=0;x<w;x++){add(x);add((h-1)*w+x);}
@@ -4366,13 +4360,20 @@ renderGrads(); renderSvoArchive(); document.body.dataset.era=era; renderEras(); 
    while(head<tail){const i=q[head++],x=i%w;if(x>0)add(i-1);if(x<w-1)add(i+1);if(i>=w)add(i-w);if(i<n-w)add(i+w);}
    if(tail<n*.04||tail>n*.94)return;
    for(let k=0;k<tail;k++)p[q[k]*4+3]=0;
-   ctx.putImageData(data,0,0);const url=c.toDataURL("image/png");cache.set(src,url);img.src=url;
+   ctx.putImageData(data,0,0);const url=c.toDataURL("image/png");cache.set(key,url);img.src=url;
   }catch(e){/* Original photograph remains visible. */}
  }
  const root=document.getElementById("hallList");
  root.addEventListener("load",e=>{if(e.target.matches(".card .stand.ph img"))mask(e.target);},true);
  function scan(){root.querySelectorAll(".card .stand.ph img").forEach(img=>{if(img.complete)mask(img);});}
  new MutationObserver(scan).observe(root,{childList:true,subtree:true});scan();
+ // Only the existing local Order of Courage image in the archive presentation.
+ // The catalogue source and full exhibit image are not altered.
+ const archive=document.getElementById("svo");
+ const archiveSelector='img[src="rf-courage.jpg"]';
+ function scanArchive(){archive.querySelectorAll(archiveSelector).forEach(img=>{if(img.complete)mask(img);});}
+ archive.addEventListener("load",e=>{if(e.target.matches(archiveSelector))mask(e.target);},true);
+ scanArchive();
 })();
 </script>
 
