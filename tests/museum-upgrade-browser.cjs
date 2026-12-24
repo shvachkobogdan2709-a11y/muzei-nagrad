@@ -41,9 +41,25 @@ const sources=require("../assets/museum-award-sources.js");
         assert(await dlg.locator("[data-suv-photo]").isVisible());
       }
       await page.evaluate(()=>document.getElementById("dlg").close());
-      await page.locator('.nav a[data-page="tour-guides"]').click();
-      assert.match(await page.title(),/Экскурсоводы/);
-      assert.equal(await page.locator(".museum-lesson").count(),4);
+      await page.locator('.nav a[data-page="tours"]').click();
+      assert.match(await page.title(),/^Экскурсии/);
+      assert(await page.locator("#tours").isVisible());
+      assert(!(await page.locator("#tour-guides").isVisible()));
+      assert.equal(await page.locator("#tours [data-tour-route]").count(),9);
+      assert.equal(await page.locator("#tours .tour-feature-grid button").count(),2);
+      assert.equal(await page.locator("#tours .tour-era-grid button").count(),3);
+      assert.equal(await page.locator("#tours .museum-lesson").count(),4);
+      assert(await fit());
+      for(const [id,n] of [["overview",9],["empire",15],["ussr",46],["rf",22],["all",83]]){
+        await page.locator('#tours [data-tour-route="'+id+'"]').click();
+        const dialog=page.locator("#ngTour");
+        assert(await dialog.isVisible());
+        assert.equal(await page.locator("#ngtRoute").inputValue(),id);
+        assert.equal(await page.locator("#ngtRoute optgroup").count(),2);
+        assert.match(await page.locator("#ngtCount").innerText(),new RegExp(String(n)));
+        assert.equal(await dialog.locator('[data-ngt="auto"]').getAttribute("aria-pressed"),"true");
+        await dialog.locator('[data-ngt="close"]').click();
+      }
       await page.locator('[data-lesson="lesson-civil"]').click();
       const tour=page.locator("#ngTour");
       await tour.waitFor({state:"visible"});
@@ -61,9 +77,20 @@ const sources=require("../assets/museum-award-sources.js");
       assert(await page.locator("[data-museum-bibliography]").isVisible());
       assert(await fit());
       await page.goto(base+"guides.html",{waitUntil:"domcontentloaded"});
-      assert(await page.locator(".museum-lesson").first().isVisible());
+      assert(await page.locator("#tour-guides .tg-card").first().isVisible());
+      assert(!(await page.locator("#tours").isVisible()));
+      assert.equal(await page.locator("#tour-guides .museum-lesson").count(),0);
+      assert(await fit());
+      await page.goto(base+"tours.html",{waitUntil:"domcontentloaded"});
+      assert(await page.locator("#tours .museum-lesson").first().isVisible());
+      assert.equal(await page.locator('.nav a[data-page="tours"]').getAttribute("aria-current"),"page");
+      await page.locator('.nav a[data-page="tour-guides"]').click();
+      assert(await page.locator("#tour-guides .tg-card").first().isVisible());
+      await page.goBack();
+      assert(await page.locator("#tours").isVisible());
+      assert(await fit());
       assert.deepEqual(errors,[]);
-      console.log("PASS all 83 sources, timeline, titles, model fallback, lessons, responsive layout",viewport);
+      console.log("PASS all 83 sources, timeline, titles, model fallback, dedicated tours, team, responsive layout",viewport);
       await page.close();
     }
   }finally{await browser.close();}

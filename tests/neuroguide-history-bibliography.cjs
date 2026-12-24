@@ -8,7 +8,7 @@ const entries=[...allAwardEntries,...historyEntries];
 assert.equal(historyEntries.length,guide.sourceCount);
 assert.equal(new Set(historyEntries.map(e=>e.url)).size,historyEntries.length);
 assert.equal(new Set(allAwardEntries.map(e=>e.url)).size,allAwardEntries.length);
-const pages=["index.html","exhibition.html","guides.html","heroes.html","quiz.html","sources.html","timeline.html"];
+const pages=["index.html","exhibition.html","guides.html","heroes.html","quiz.html","sources.html","timeline.html","tours.html"];
 const oldLinks=filename=>{
   const html=fs.readFileSync(filename,"utf8");
   const section=html.match(/<section\b[^>]*id="sources"[^>]*>[\s\S]*?<\/section>/)?.[0];

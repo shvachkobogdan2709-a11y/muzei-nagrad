@@ -50,3 +50,50 @@ html{scroll-padding-top:100px}
   #guide #gModes button,#guide #gForm button{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
+
+/* Dedicated tour catalogue: retain the museum palette and keep guides separate. */
+#tours .tour-group{margin:30px 0 42px;min-width:0}
+#tours .tour-group h3{margin:0 0 7px;font:600 clamp(25px,3vw,34px)/1.2 var(--display);color:var(--ink)}
+#tours .tour-group-lead{margin:0 0 17px;color:var(--muted);max-width:72ch;line-height:1.55}
+#tours .tour-feature-grid,#tours .museum-lesson-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#tours .tour-era-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:14px}
+#tours .tour-card{display:flex;align-items:center;gap:16px;text-align:left;width:100%;min-width:0;min-height:148px;padding:18px;border:1px solid #80663d;border-radius:14px;background:linear-gradient(145deg,#28241f,#17171c 70%);color:var(--ink);font:inherit;cursor:pointer;box-shadow:0 6px 20px #0003;transition:border-color .2s,box-shadow .2s}
+#tours .tour-card:hover,#tours .tour-card:focus-visible{border-color:var(--gold);box-shadow:0 8px 26px #0005}
+#tours .tour-card-image{flex:0 0 auto;width:104px;height:104px;object-fit:cover;object-position:center;border:1px solid #80663d;border-radius:10px;background:#19191d}
+#tours .tour-card-copy{display:flex;flex-direction:column;align-self:stretch;flex:1;min-width:0;gap:7px;margin:0}
+#tours .tour-card-copy>b{color:var(--gold);font:600 clamp(20px,2.1vw,25px)/1.2 var(--display);overflow-wrap:anywhere}
+#tours .tour-card-copy>small{font:400 14px/1.5 var(--body);color:var(--muted)}
+#tours .tour-card-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+#tours .tour-card-meta span{margin:0;font:inherit;color:inherit}
+#tours .tour-card-meta strong{color:var(--gold);font-weight:600;white-space:nowrap}
+#tours .tour-card--era{min-height:155px}
+#tours .tour-card--era .tour-card-image{width:84px;height:84px}
+#tours .museum-lessons{padding:0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding-top:26px}
+#tours .tour-card--lesson{flex-direction:row;min-height:155px;padding:18px 20px}
+#tours .museum-lesson-grid{margin:0}
+.top .wrap{max-width:1440px;gap:12px}
+.top .brand{flex-shrink:0;max-width:220px}
+.top .nav{min-width:0;gap:0;overflow-x:auto;scrollbar-width:thin}
+.top .nav a,.top .nav-link{padding-inline:9px}
+@media(max-width:1250px){
+  .top .wrap{flex-wrap:wrap}
+  .top .nav{order:3;width:100%;margin:0;justify-content:flex-start;padding-bottom:4px;scrollbar-width:thin}
+  .top .nav::-webkit-scrollbar{display:block;height:4px}
+  .top .nav-qr{margin-left:auto}
+}
+@media(max-width:800px){
+  #tours .tour-era-grid{grid-template-columns:1fr}
+  #tours .tour-card--era{min-height:126px}
+}
+@media(max-width:620px){
+  #tours .tour-feature-grid,#tours .museum-lesson-grid{grid-template-columns:1fr}
+  #tours .tour-card{min-height:130px;padding:14px;gap:12px}
+  #tours .tour-card-image,#tours .tour-card--era .tour-card-image{width:76px;height:76px}
+  #tours .tour-card-copy>b{font-size:21px}
+  #tours .tour-card-copy>small{font-size:13px}
+  #tours .tour-group{margin:24px 0 30px}
+  .top .brand{max-width:calc(100% - 88px);flex-shrink:1}
+  .top .wrap{gap:7px}
+  .top .nav a,.top .nav-link{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){#tours .tour-card{transition:none}}

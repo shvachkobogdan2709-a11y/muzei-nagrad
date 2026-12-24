@@ -586,7 +586,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
 <script defer src="assets/atlas-uniform-v1.js?v=imperial2"></script>
 <link rel="stylesheet" href="assets/neuroguide-v2.css?v=5">
 <link rel="stylesheet" href="assets/neuroguide-tour.css?v=2">
-<link rel="stylesheet" href="assets/museum-polish.css?v=1">
+<link rel="stylesheet" href="assets/museum-polish.css?v=2">
 </head>
 <body>
 <header class="top">
@@ -598,6 +598,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
     <nav class="nav" aria-label="Разделы">
       <a href="#start" class="on">Главная</a>
       <a href="#halls">Залы</a>
+      <a href="#tours">Экскурсии</a>
       <a href="#timeline">Хронология</a>
       <a href="#svo">Участники СВО</a>
       <a href="#quiz">Викторина</a>
@@ -638,7 +639,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
     <a class="qk" href="#svo" style="--img:url(tile-2.jpg)"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.3 5 5.2.5-3.9 3.5 1.1 5.2L12 15l-4.7 2.7 1.1-5.2L4.5 9l5.2-.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 20.5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><b>Участники<br>СВО</b><i>→</i></a>
     <a class="qk" href="#quiz" style="--img:url(tile-3.jpg)"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.3 9.5 4.3 12 6c2.5-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.5-1.2-8 .5-2.5-1.7-5.5-1.7-8-.5z M12 6v13.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><b>Викторина<br>«Проверь себя»</b><i>→</i></a>
     <div class="qk-guide">
-      <div><b>Нейрогид</b><span>Ваш цифровой экскурсовод</span><button type="button" class="btn-o" data-neurotour>Виртуальная экскурсия →</button><button type="button" class="ngt-chat-link" id="heroGuide">Задать вопрос</button><a class="ngt-chat-link" href="#tour-guides">Учебные экскурсии</a></div>
+      <div><b>Нейрогид</b><span>Ваш цифровой экскурсовод</span><a class="btn-o" href="#tours">Выбрать экскурсию →</a><button type="button" class="ngt-chat-link" id="heroGuide">Задать вопрос</button></div>
       <div class="qg-bot"><img src="neurogid-full.jpg" alt="Нейрогид — робот-экскурсовод в пилотке"><i class="qg-scan" aria-hidden="true"></i></div>
       <span class="qg-bubble" id="qgBubble" aria-hidden="true">Здравствуйте!</span>
     </div>
@@ -771,11 +772,39 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
   </section>
 
   <section class="section" id="sources"><span class="eyebrow">Научная основа</span><h2>Источники и документы</h2><p class="lead">Проверенные публикации и архивные документы. Наличие ссылки не означает проверку всех сведений карточки. Библиография пополняется.</p><div style="border:1px solid #80663d;border-radius:12px;padding:20px;overflow-wrap:anywhere"><h3>Первичные документы и справочные материалы</h3><p><a href="https://www.prlib.ru/item/1954977" target="_blank" rel="noopener noreferrer">Указ об учреждении ордена «Победа», 8 ноября 1943 г. — Президентская библиотека, ГА РФ</a></p><p><a href="https://docs.historyrussia.org/ru/nodes/300733" target="_blank" rel="noopener noreferrer">Указ об учреждении ордена Славы, 8 ноября 1943 г. — ГА РФ</a></p><p><a href="https://www.prlib.ru/history/619701" target="_blank" rel="noopener noreferrer">Учреждены ордена Победы и Славы — Президентская библиотека</a></p><p><a href="https://minjust.gov.ru/ru/documents/7992/" target="_blank" rel="noopener noreferrer">Указ Президента РФ № 1099 от 7 сентября 2010 г. — Минюст России (опубликованная редакция по 2020 г.)</a></p><p>Изображения экспозиции могут представлять модели и цифровые реконструкции. Они не являются самостоятельным историческим доказательством.</p></div><div style="border:1px solid #80663d;border-radius:12px;padding:20px;margin-top:12px;overflow-wrap:anywhere"><h3>Сведения о музее</h3><p><a href="#tour-guides">Команда музея</a> — подтверждённые сведения об основателе, руководителе и экскурсоводах.</p></div></section>
+
+  <section class="section" id="tours" aria-labelledby="toursTitle">
+    <span class="eyebrow">Виртуальный музей</span>
+    <h2 id="toursTitle">Экскурсии</h2>
+    <p class="lead">Выберите маршрут с Нейрогидом. Он покажет экспонаты, расскажет об их истории и поможет разобраться в источниках.</p>
+    <section class="tour-group" aria-labelledby="overviewToursTitle">
+      <h3 id="overviewToursTitle">Обзорные экскурсии</h3>
+      <p class="tour-group-lead">Для самостоятельного знакомства с коллекцией и отдельными эпохами.</p>
+      <div class="tour-feature-grid"><button type="button" class="tour-card tour-card--feature" data-neurotour data-tour-route="overview">
+      <img class="tour-card-image" src="neurogid.jpg" alt="" loading="lazy" decoding="async" width="104" height="104"><span class="tour-card-copy"><b>Обзор трёх эпох</b><small>Первое знакомство с наградной коллекцией: от Российской империи до современной России.</small><span class="tour-card-meta"><span>9 экспонатов</span><strong>Начать <span aria-hidden="true">→</span></strong></span></span>
+    </button><button type="button" class="tour-card tour-card--feature" data-neurotour data-tour-route="all">
+      <img class="tour-card-image" src="tile-1.jpg" alt="" loading="lazy" decoding="async" width="104" height="104"><span class="tour-card-copy"><b>Вся коллекция</b><small>Последовательный просмотр всех экспонатов трёх исторических залов.</small><span class="tour-card-meta"><span>83 экспонатов</span><strong>Начать <span aria-hidden="true">→</span></strong></span></span>
+    </button></div>
+      <div class="tour-era-grid"><button type="button" class="tour-card tour-card--era" data-neurotour data-tour-route="empire">
+      <img class="tour-card-image" src="assets/neuroguide-empire.webp" alt="" loading="lazy" decoding="async" width="104" height="104"><span class="tour-card-copy"><b>Российская империя</b><small>История императорской наградной системы.</small><span class="tour-card-meta"><span>15 экспонатов</span><strong>Начать <span aria-hidden="true">→</span></strong></span></span>
+    </button><button type="button" class="tour-card tour-card--era" data-neurotour data-tour-route="ussr">
+      <img class="tour-card-image" src="assets/neuroguide-ussr.webp" alt="" loading="lazy" decoding="async" width="104" height="104"><span class="tour-card-copy"><b>СССР</b><small>Советские ордена и медали: история и назначение.</small><span class="tour-card-meta"><span>46 экспонатов</span><strong>Начать <span aria-hidden="true">→</span></strong></span></span>
+    </button><button type="button" class="tour-card tour-card--era" data-neurotour data-tour-route="rf">
+      <img class="tour-card-image" src="assets/neuroguide-rf.webp" alt="" loading="lazy" decoding="async" width="104" height="104"><span class="tour-card-copy"><b>Российская Федерация</b><small>Современные государственные награды и историческая преемственность.</small><span class="tour-card-meta"><span>22 экспонатов</span><strong>Начать <span aria-hidden="true">→</span></strong></span></span>
+    </button></div>
+    </section>
+    <section class="tour-group museum-lessons" aria-labelledby="museumLessonTitle">
+      <h3 id="museumLessonTitle">Учебные экскурсии</h3>
+      <p class="tour-group-lead">Короткие тематические маршруты с вопросами для обсуждения и итоговым заданием.</p>
+      <div class="museum-lesson-grid"><button type="button" class="museum-lesson tour-card tour-card--lesson" data-neurotour data-lesson="lesson-epochs" data-tour-route="lesson-epochs"><span class="tour-card-copy"><b>Наградные традиции трёх эпох</b><small>Сравнить названия, символы и исторический контекст наград.</small><span class="tour-card-meta"><span>5 экспонатов</span><strong>Начать <span aria-hidden="true">→</span></strong></span></span></button><button type="button" class="museum-lesson tour-card tour-card--lesson" data-neurotour data-lesson="lesson-civil" data-tour-route="lesson-civil"><span class="tour-card-copy"><b>Труд, культура и спасение людей</b><small>Разобраться, как наградные системы отражают общественно значимые заслуги.</small><span class="tour-card-meta"><span>6 экспонатов</span><strong>Начать <span aria-hidden="true">→</span></strong></span></span></button><button type="button" class="museum-lesson tour-card tour-card--lesson" data-neurotour data-lesson="lesson-labour" data-tour-route="lesson-labour"><span class="tour-card-copy"><b>История труда и повседневности СССР</b><small>Рассмотреть трудовые награды как источники по истории общества.</small><span class="tour-card-meta"><span>5 экспонатов</span><strong>Начать <span aria-hidden="true">→</span></strong></span></span></button><button type="button" class="museum-lesson tour-card tour-card--lesson" data-neurotour data-lesson="lesson-sources" data-tour-route="lesson-sources"><span class="tour-card-copy"><b>Историк в музее: работа с источниками</b><small>Научиться отличать исторический документ, музейный предмет, фотографию и цифровую реконструкцию.</small><span class="tour-card-meta"><span>5 экспонатов</span><strong>Начать <span aria-hidden="true">→</span></strong></span></span></button></div>
+    </section>
+  </section>
+
 <section class="section" id="tour-guides">
     <span class="eyebrow">Команда музея</span>
     <h2>Экскурсоводы</h2>
     <p class="lead">Знакомьтесь с командой музея — теми, кто помогает посетителям открывать историю через экспонаты и экскурсии.</p><p><a href="https://reft6.uralschool.ru/sveden/common" target="_blank" rel="noopener noreferrer">Официальный сайт МАОУ «СОШ № 6» — сведения о школе</a></p>
-    <section class="museum-lessons" aria-labelledby="museumLessonTitle"><h3 id="museumLessonTitle">Учебные экскурсии</h3><p>Тематические маршруты с Нейрогидом, историческими источниками и вопросами для обсуждения на уроке.</p><div class="museum-lesson-grid"><button type="button" class="museum-lesson" data-neurotour data-lesson="lesson-epochs"><b>Наградные традиции трёх эпох</b><small>Сравнить названия, символы и исторический контекст наград.</small><span>5 экспонатов · Начать →</span></button><button type="button" class="museum-lesson" data-neurotour data-lesson="lesson-civil"><b>Труд, культура и спасение людей</b><small>Разобраться, как наградные системы отражают общественно значимые заслуги.</small><span>6 экспонатов · Начать →</span></button><button type="button" class="museum-lesson" data-neurotour data-lesson="lesson-labour"><b>История труда и повседневности СССР</b><small>Рассмотреть трудовые награды как источники по истории общества.</small><span>5 экспонатов · Начать →</span></button><button type="button" class="museum-lesson" data-neurotour data-lesson="lesson-sources"><b>Историк в музее: работа с источниками</b><small>Научиться отличать исторический документ, музейный предмет, фотографию и цифровую реконструкцию.</small><span>5 экспонатов · Начать →</span></button></div></section>
+    
     <style>
       #tour-guides .tg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),340px));gap:24px;margin-top:32px;align-items:stretch}
       #tour-guides .tg-card{min-width:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid #80663d;border-radius:14px;background:linear-gradient(155deg,#28241f,#18181a 75%);color:#eee7d9;box-shadow:0 8px 24px #0003;transition:border-color .3s,box-shadow .3s}
@@ -4348,11 +4377,11 @@ function archiveReturnHash(){
 
 /* подсветка пункта меню текущего раздела */
 (function(){
- const pages={start:"index.html",halls:"exhibition.html",timeline:"timeline.html",svo:"heroes.html",quiz:"quiz.html","tour-guides":"guides.html",sources:"sources.html"};
+ const pages={start:"index.html",halls:"exhibition.html",timeline:"timeline.html",tours:"tours.html",svo:"heroes.html",quiz:"quiz.html","tour-guides":"guides.html",sources:"sources.html"};
  const sections=[...document.querySelector("main").children], links=[...document.querySelectorAll(".nav a")];
  function current(){const h=location.hash.slice(1);if(pages[h])return h;if(h.startsWith("hall-"))return "halls";if(h.startsWith("vet-")||h.startsWith("svo-"))return "svo";return Object.keys(pages).find(k=>location.pathname.endsWith("/"+pages[k]))||"start";}
- const titles={start:"",halls:"Залы",timeline:"Хронология",svo:"Участники СВО",quiz:"Викторина","tour-guides":"Экскурсоводы",sources:"Источники"};
- function show(key){document.title=(titles[key]?titles[key]+" — ":"")+"Музей воинской славы";if(key==="svo")syncSvoTabs();sections.forEach(el=>el.classList.toggle("mp-hidden",(pages[el.id]?el.id:"start")!==key));links.forEach(a=>{const active=a.dataset.page===key;a.classList.toggle("on",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});}
+ const titles={start:"",halls:"Залы",timeline:"Хронология",tours:"Экскурсии",svo:"Участники СВО",quiz:"Викторина","tour-guides":"Экскурсоводы",sources:"Источники"};
+ function show(key){document.title=(titles[key]?titles[key]+" — ":"")+"Музей воинской славы";if(key==="svo")syncSvoTabs();sections.forEach(el=>el.classList.toggle("mp-hidden",(pages[el.id]?el.id:"start")!==key));links.forEach(a=>{const active=a.dataset.page===key;a.classList.toggle("on",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});const active=links.find(a=>a.dataset.page===key);const nav=active?.closest(".nav");if(nav&&active){const n=nav.getBoundingClientRect(),r=active.getBoundingClientRect();if(r.left<n.left)nav.scrollLeft+=r.left-n.left-8;else if(r.right>n.right)nav.scrollLeft+=r.right-n.right+8;}}
  function go(key){if(current()!==key||location.hash)history.pushState(null,"",pages[key]);show(key);window.scrollTo({top:0,left:0,behavior:"instant"});requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:"instant"}));}
  function goSvo(k,link){
    const url=pages.svo+"#"+k;
@@ -4474,6 +4503,6 @@ renderGrads(); renderSvoArchive(); syncSvoTabs(); if(location.hash.startsWith("#
 <script defer src="assets/neuroguide-v2.js?v=4"></script>
 <script defer src="assets/neuroguide-ai.js?v=bibliography-2"></script>
 <script defer src="assets/neuroguide-museum.js?v=1"></script>
-<script defer src="assets/neuroguide-tour.js?v=4"></script>
+<script defer src="assets/neuroguide-tour.js?v=5"></script>
 </body>
 </html>

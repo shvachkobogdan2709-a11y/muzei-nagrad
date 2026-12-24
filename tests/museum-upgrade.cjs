@@ -29,8 +29,8 @@ vm.createContext(sandbox);vm.runInContext(data+models+";const byId=Object.fromEn
 const awardIds=vm.runInContext("AWARDS.map(a=>a.id)",sandbox);
 assert.equal(awardIds.length,83);for(const id of awardIds){assert(sources.forAward(id).length,id);assert(sources.forAward(id).every(r=>r.url.startsWith("https://")&&r.scope),id);assert(sources.render(id).includes("award-reference"));}
 assert.equal(new Set(sources.sourceEntries().map(r=>r.url)).size,92);
-for(const path of ["index.html","exhibition.html","guides.html","heroes.html","quiz.html","sources.html","timeline.html"]){
- const s=fs.readFileSync(path,"utf8");assert(s.includes("museum-award-sources.js?v=1"));assert(s.includes("neuroguide-tour.js?v=4"));assert(s.includes("museum-polish.css?v=1"));assert.equal((s.match(/data-lesson="lesson-/g)||[]).length,4);
+for(const path of ["index.html","exhibition.html","guides.html","heroes.html","quiz.html","sources.html","timeline.html","tours.html"]){
+ const s=fs.readFileSync(path,"utf8");assert(s.includes("museum-award-sources.js?v=1"));assert(s.includes("neuroguide-tour.js?v=5"));assert(s.includes("museum-polish.css?v=2"));assert.equal((s.match(/data-lesson="lesson-/g)||[]).length,4);assert.equal((s.match(/data-tour-route="/g)||[]).length,9);assert(s.includes('tours:"tours.html"'));assert(s.indexOf('id="tours"')<s.indexOf('data-lesson="lesson-'));assert(s.indexOf('data-lesson="lesson-')<s.indexOf('id="tour-guides"'));
  for(const m of s.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new vm.Script(m[1]);
 }
 const tour=fs.readFileSync("assets/neuroguide-tour.js","utf8");
@@ -38,15 +38,16 @@ const lessons=JSON.parse(tour.match(/const lessons=(\[[^\n]+\]);/)[1]);
 assert.equal(lessons.length,4);for(const l of lessons){assert.equal(l.items.length,l.questions.length);assert(l.items.every(id=>awardIds.includes(id)));assert(l.goal&&l.end);}
 vm.runInContext(tour,sandbox);
 const click=act=>{const b=buttons[act];b.dataset.ngt=act;dialog.emit("click",{target:{closest:()=>b}})};
-const open=id=>{const b=new El("button");if(id)b.dataset.lesson=id;document.emit("click",{target:{closest:()=>b},preventDefault(){}})};
+const open=id=>{const b=new El("button");if(id)b.dataset.tourRoute=id;document.emit("click",{target:{closest:()=>b},preventDefault(){}})};
 const select=r=>{ids.ngtRoute.value=r;ids.ngtRoute.emit("change",{});};
 function tick(){if(!timers.size)throw Error("No scheduled event");const [id,t]=[...timers].sort((a,b)=>a[1].at-b[1].at)[0];timers.delete(id);now=t.at;t.fn();}
-assert.equal(ids.ngtRoute.children.length,9);assert.equal(ids.ngtVisual.children.length,0);
+assert.equal(ids.ngtRoute.children.length,2);assert.deepEqual(ids.ngtRoute.children.map(g=>g.children.length),[5,4]);assert.equal(ids.ngtVisual.children.length,0);
 open();assert.equal(dialog.open,true);assert.equal(ids.ngtPhase.textContent,"Вступительное слово");click("play");assert.match(reports[0],/^Здравствуйте! Добро пожаловать/);assert.match(reports[0],/трём эпохам/);tick();assert.match(ids.ngtAward.textContent,/Андрея Первозванного/);click("play");assert.equal(timers.size,0);
+for(const [id,n] of [["overview",9],["empire",15],["ussr",46],["rf",22],["all",83]]){click("close");open(id);assert.equal(ids.ngtRoute.value,id);assert.equal(ids.ngtLesson.hidden,true);assert.equal(buttons.auto.getAttribute("aria-pressed"),"true");assert(ids.ngtCount.children.some(c=>String(c.textContent).includes(String(n))));}
 for(const l of lessons){
  click("close");open(l.id);assert.equal(ids.ngtRoute.value,l.id);assert.equal(ids.ngtLesson.textContent,l.goal);assert.match(ids.ngtNarration.textContent,/Цель учебной экскурсии/);assert.equal(buttons.auto.getAttribute("aria-pressed"),"false");click("next");assert.equal(ids.ngtQuestion.hidden,false);assert(ids.ngtQuestion.textContent.includes(l.questions[1]));click("play");
  let tries=0;while(!buttons.play.textContent.includes("Следующий")&&tries++<12)tick();
  assert(buttons.play.textContent.includes("Следующий"));assert(reports.includes(l.questions[1]));assert(marked.includes(l.items[1]));
 }
 click("close");assert.equal(dialog.open,false);assert.equal(timers.size,0);
-console.log("PASS: 83 exhibits, 92 award references, all seven entry pages, JS syntax, four lessons, intro, manual progression and discussion");
+console.log("PASS: 83 exhibits, 92 award references, all eight entry pages, JS syntax, five overview routes and four lessons, intro, manual progression and discussion");

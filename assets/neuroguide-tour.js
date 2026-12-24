@@ -74,7 +74,11 @@
   const $=id=>dialog.querySelector("#"+id);
   const button=act=>dialog.querySelector('[data-ngt="'+act+'"]');
   const select=$("ngtRoute");
-  routes.forEach(r=>{const o=document.createElement("option");o.value=r.id;o.textContent=r.name+" · "+r.items.length;select.append(o);});
+  for(const [label,items] of [["Обзорные экскурсии",routes.filter(r=>!r.goal)],["Учебные экскурсии",routes.filter(r=>r.goal)]]){
+    const group=document.createElement("optgroup");group.label=label;
+    items.forEach(r=>{const o=document.createElement("option");o.value=r.id;o.textContent=r.name.replace(/^Урок · /,"")+" · "+r.items.length;group.append(o);});
+    select.append(group);
+  }
   let webglAvailable;
   function supports3D(){
     if(webglAvailable!==undefined)return webglAvailable;
@@ -284,7 +288,8 @@
   function open(trigger){
     opener=trigger||document.activeElement;
     window.museumTourCloseChat?.();window.museumStopSpeak?.();window.museumStopRec?.();
-    if(trigger?.dataset.lesson&&routes.some(r=>r.id===trigger.dataset.lesson)){select.value=trigger.dataset.lesson;choose();initialized=true;}
+    const requested=trigger?.dataset.tourRoute||trigger?.dataset.lesson;
+    if(requested&&routes.some(r=>r.id===requested)){select.value=requested;choose();initialized=true;}
     if(!initialized){renderStop();status("Готов к экскурсии");initialized=true;}
     if(!dialog.open){dialog.showModal();select.focus({preventScroll:true});}
   }
