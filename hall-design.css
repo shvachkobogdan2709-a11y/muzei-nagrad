@@ -208,3 +208,32 @@ html:has(header.top a[data-page="start"][aria-current="page"]) body{background-i
   #svo .svo-preview>div:last-child{padding:12px 10px}
   #svo .svo-grid .vet-ph:not(.nophoto){aspect-ratio:1/1}
 }
+
+/* Archive navigation: one selected panel, with keyboard-visible focus. */
+#svo .svo-block[hidden]{display:none!important}
+#svo .svo-overview [role="tab"]{position:relative;transition:border-color .16s ease,background .16s ease,box-shadow .16s ease}
+#svo .svo-overview [role="tab"][aria-selected="true"]{
+  border-color:#d4ad72;background:linear-gradient(135deg,#312920,#1d1b1d 68%);
+  box-shadow:inset 0 -3px 0 #c9a46a,0 4px 18px #0005;
+}
+#svo .svo-overview [role="tab"][aria-selected="true"] .svo-preview-action{color:#f1d7ad}
+#svo .svo-overview [role="tab"]:focus-visible{outline:2px solid #f1d7ad;outline-offset:3px}
+#svo .svo-overview [role="tab"][aria-selected="true"] .svo-preview-action::after{content:"";display:inline-block;width:6px;height:6px;margin-left:8px;vertical-align:middle;border-radius:50%;background:#c9a46a}
+#svo .svo-photo{cursor:default}
+#svo .svo-photo-open{display:block;width:100%;border:0;padding:0;background:transparent;cursor:zoom-in;border-radius:5px}
+#svo .svo-photo-open img{display:block}
+#svo .svo-photo-bio{font:500 13px/1.35 var(--body);color:var(--ink);text-decoration:none;padding:0 3px;text-align:center}
+#svo .svo-photo-bio:hover{text-decoration:underline;color:var(--gold)}
+#svo .svo-photo-open:focus-visible,#svo .svo-photo-bio:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#svo .svo-overview [role="tab"]{transition:none}}
+
+/* On narrow screens the same three tabs become a compact control row. */
+@media(max-width:560px){
+  #svo .svo-overview{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
+  #svo .svo-overview .svo-preview{display:block;min-height:88px;border-radius:9px}
+  #svo .svo-overview .svo-preview-visual,#svo .svo-overview .svo-preview p,#svo .svo-overview .svo-preview-action{display:none}
+  #svo .svo-overview .svo-preview>div:last-child{padding:9px 5px;align-items:center;text-align:center;gap:6px}
+  #svo .svo-overview .svo-preview h3{font-size:clamp(16px,4.2vw,20px);line-height:1.04;overflow-wrap:anywhere}
+  #svo .svo-overview .svo-card-icon{width:22px;height:22px}
+  #svo .svo-block{margin-top:22px}
+}
