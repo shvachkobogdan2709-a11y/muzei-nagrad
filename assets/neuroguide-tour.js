@@ -78,7 +78,7 @@
     catch{webglAvailable=false;}return webglAvailable;
   }
   ["empire","ussr","rf"].forEach(era=>{const img=new Image();img.src="assets/neuroguide-"+era+".webp";});
-  let route=routes[0], pos=0, phase=0, phases=[], running=false, finished=false, started=false, awaitingNext=false;
+  let route=routes[0], pos=0, phase=0, phases=[], running=false, finished=false, started=false, awaitingNext=false, welcomeDone=false;
   let voice=true, auto=true;
   try{voice=localStorage.getItem("guide-voice")!=="off";}catch{}
   let token=0, timer=0, voiceGuard=0, modelTimer=0, currentModel=null, mode="photo", chosenView=false;
@@ -87,10 +87,19 @@
   const clean=x=>String(x||"").replace(/\s+/g," ").trim();
   const punct=x=>{x=clean(x);return x&&!/[.!?…»]$/.test(x)?x+".":x;};
   const take=(x,n=2)=>clean(x).split(/(?<=[.!?…])\s+/).slice(0,n).join(" ");
+  const welcomeRoute={
+    overview:"Сегодня мы совершим небольшое путешествие по трём эпохам: Российской империи, Советскому Союзу и Российской Федерации.",
+    empire:"Сегодня мы познакомимся с наградами Российской империи и узнаем, как складывались её наградные традиции.",
+    ussr:"Сегодня мы познакомимся с наградами Советского Союза и историей их учреждения.",
+    rf:"Сегодня мы познакомимся с наградами Российской Федерации и их связью с историей предыдущих эпох.",
+    all:"Сегодня мы познакомимся со всей коллекцией музея: наградами Российской империи, Советского Союза и Российской Федерации."
+  };
+  function welcomeText(){return "Здравствуйте! Добро пожаловать в Музей воинской славы школы номер шесть посёлка Рефтинский. Я Нейрогид, ваш виртуальный экскурсовод. "+welcomeRoute[route.id]+" Мы узнаем, когда учреждали награды, за какие заслуги их вручали и как они выглядят. Я буду показывать экспонаты и рассказывать об их истории. Вы можете в любой момент поставить экскурсию на паузу или задать мне вопрос. Начнём!";}
   function plan(a){
     const e=eraOf(a), eraData=ERAS.find(x=>x.id===e), last=pos?route.items[pos-1]:null;
     const enter=!last||eraOf(last)!==e;
     const p=[];
+    if(pos===0&&!welcomeDone)p.push({label:"Вступительное слово",text:welcomeText(),welcome:true});
     const intro=[enter?"Мы в зале «"+eraData.name+"».":"",a.name+".",a.est?"Дата учреждения: "+punct(a.est):"",take(a.history,2),a.statute?"Кому и за что вручали: "+punct(take(a.statute,2)):""].filter(Boolean).map(punct).join(" ");
     p.push({label:"История награды",text:intro});
     if(clean(a.look))p.push({label:"Рассмотрим экспонат",text:"Обратите внимание на внешний вид. "+punct(take(a.look,3)),view:"model"});
@@ -176,6 +185,10 @@
   }
   function renderPhase(){
     const p=phases[phase];
+    const a=current(),e=eraOf(a),eraData=ERAS.find(x=>x.id===e);
+    $("ngtEra").textContent=p.welcome?route.name:eraData.name;
+    $("ngtAward").textContent=p.welcome?"Добро пожаловать!":a.name;
+    $("ngtYear").textContent=p.welcome?"Ваш виртуальный экскурсовод":(a.est||String(a.year));
     $("ngtPhase").textContent=p.label;
     $("ngtNarration").textContent=p.text;
     if(p.view==="model"&&!chosenView&&awardModelSources[current().id])view("model");
@@ -229,6 +242,7 @@
   function advance(t){
     if(!running||t!==token)return;
     clearTimeout(voiceGuard);voiceGuard=0;
+    if(phases[phase].welcome)welcomeDone=true;
     if(phase+1<phases.length){phase++;playPhase();return;}
     markSeen(current().id);
     if(pos===route.items.length-1){
@@ -242,7 +256,7 @@
   }
   function play(){
     if(running){pause();return;}
-    if(finished){pos=0;finished=false;renderStop();}
+    if(finished){pos=0;finished=false;welcomeDone=false;renderStop();}
     if(awaitingNext){awaitingNext=false;pos++;renderStop();}
     started=true;running=true;controls();
     hint("После рассказа Нейрогид "+(auto?"сам перейдёт к следующему экспонату.":"дождётся вашего перехода к следующему экспонату."));
@@ -251,11 +265,11 @@
   function go(p){
     if(p<0||p>=route.items.length)return;
     const resume=running;
-    stopPlayback();pos=p;finished=false;awaitingNext=false;renderStop();
+    stopPlayback();pos=p;finished=false;awaitingNext=false;if(p>0)welcomeDone=true;renderStop();
     if(resume){running=true;controls();playPhase();}else status("Готов к экскурсии");
   }
   function choose(){
-    stopPlayback();route=routes.find(r=>r.id===select.value)||routes[0];pos=0;started=false;finished=false;awaitingNext=false;
+    stopPlayback();route=routes.find(r=>r.id===select.value)||routes[0];pos=0;started=false;finished=false;awaitingNext=false;welcomeDone=false;
     renderStop();status("Готов к экскурсии");hint("Нажмите «Начать», чтобы запустить экскурсию.");
   }
   function open(trigger){
