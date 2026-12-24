@@ -27,4 +27,18 @@ assert.deepEqual(fixed.changed,["суворов"]);
 assert.deepEqual(fixed.ids,t.encode([...correct,"."," "],map));
 assert.deepEqual(t.fix({...result,phoneme_ids:[0,1]},{суворов:{phonemes:wrong}},"Суворов.",map).changed,[]);
 assert.deepEqual(t.fix(result,{суворов:{phonemes:wrong}},"Суворов Суворов.",map).changed,[]);
+// The museum is in Ре́фтинский: the stress is on the first vowel, not on и.
+const reft=t.hints("Рефтинский, Рефтинского, рефтинском, Рефтинская");
+assert.equal(reft.length,4);
+assert(reft.every(h=>h.target===0));
+assert.equal(t.localStress("посёлок Рефтинский, в Рефтинском"),"посёлок Ре́фтинский, в Ре́фтинском");
+assert.equal(t.localStress("Музей наград"),"Музей наград");
+const reftMap=Object.fromEntries(Array.from(new Set("^_$ˈrʲɪfteinsk j.")).map((p,i)=>[p,[i]]));
+const reftWrong=Array.from("rʲɪftʲˈinskʲɪj");
+const reftCorrect=Array.from("rʲˈeftʲinskʲɪj");
+assert.deepEqual(t.corrected(reftWrong,reft[0],reftMap),reftCorrect);
+const reftPhrase=[...reftWrong,"."];
+const reftResult=t.fix({phonemes:reftPhrase,phoneme_ids:t.encode(reftPhrase,reftMap)},{рефтинский:{phonemes:reftWrong}},"Рефтинский.",reftMap);
+assert.deepEqual(reftResult.changed,["рефтинский"]);
+assert.deepEqual(reftResult.ids,t.encode([...reftCorrect,"."],reftMap));
 console.log("PASS museum speech normalization, lossless chunks, stress dictionary and guarded phoneme correction",t.size);

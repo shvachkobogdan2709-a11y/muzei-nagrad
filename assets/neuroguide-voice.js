@@ -123,7 +123,9 @@ function createMuseumStress(){
     "вруче́ние","вруче́ния","вручён","вручённый","посме́ртно","посме́ртный","юбиле́йный","юбиле́йная","юбиле́йные","юбиле́йных",
     "росси́йский","росси́йской","росси́йские","сове́тский","сове́тской","сове́тского","сове́тских","импе́рия","импе́рии","импе́рский",
     "олимпи́йский","олимпи́йская","олимпи́йские","олимпи́йских","президе́нт","президе́нта","президе́нтский","пара́дный","пара́дном","мунди́р","мунди́ра","мунди́ре",
-    "чека́нка","чека́нки","ште́мпель","ште́мпели","орденоно́сец","орденоно́сцы","орденоно́сцев"
+    "чека́нка","чека́нки","ште́мпель","ште́мпели","орденоно́сец","орденоно́сцы","орденоно́сцев",
+    // Местное произношение: Ре́фтинский, ударение на первом слоге.
+    "ре́фтинский","ре́фтинского","ре́фтинскому","ре́фтинским","ре́фтинском","ре́фтинская","ре́фтинской","ре́фтинскую","ре́фтинское","ре́фтинские","ре́фтинских","ре́фтинскими"
   ];
   const byWord=new Map();
   for(let hint of entries){
@@ -140,6 +142,14 @@ function createMuseumStress(){
   function hints(text){
     const words=(String(text).toLowerCase().match(/[а-яё]+/gu)||[]);
     return [...new Set(words)].filter(w=>byWord.has(w)).map(w=>({...byWord.get(w),count:words.filter(x=>x===w).length}));
+  }
+  // Written stress hints for fallback engines that support explicit accents.
+  // Restrict this to the local place name; existing cleaned narration is unchanged.
+  function localStress(text){
+    return String(text??"").replace(/(^|[^а-яё])(рефтинск[а-яё]+)(?=$|[^а-яё])/giu,(m,prefix,word)=>{
+      const hint=byWord.get(word.toLowerCase());
+      return hint?.target===0?prefix+word.replace(/[еЕ]/,v=>v+"\u0301"):m;
+    });
   }
   function encode(phonemes,map){
     if(!Array.isArray(phonemes)||!map?.["^"]||!map?.["_"]||!map?.["$"])return null;
@@ -200,7 +210,7 @@ function createMuseumStress(){
     }
     return {ids:changed.length?encode(phonemes,map)||original:original,changed};
   }
-  return {hints,encode,corrected,fix,size:byWord.size};
+  return {hints,localStress,encode,corrected,fix,size:byWord.size};
 }
 if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumSpeechText,createMuseumStress};
 if(typeof window!=="undefined")(()=>{
@@ -345,7 +355,7 @@ if(typeof window!=="undefined")(()=>{
           modelPromise=null;
         }
       }
-      if(!result){const tts=await loadLegacy();if(!active())throw Error("Отменено");result={blob:await tts.predict({text:key,voiceId},progress),changed:[]};}
+      if(!result){const tts=await loadLegacy();if(!active())throw Error("Отменено");result={blob:await tts.predict({text:stress.localStress(key),voiceId},progress),changed:[]};}
       if(!active())throw Error("Отменено");
       if(!(result.blob instanceof Blob)||!result.blob.size)throw Error("Пустая озвучка");
       const value={...(await color(result.blob)),stressCorrections:result.changed};
@@ -354,5 +364,5 @@ if(typeof window!=="undefined")(()=>{
     queue=job.catch(()=>{});
     return deadline(job,50000);
   }
-  window.museumGuideHybrid=Object.freeze({voiceId,predict,color,split:speech.split,prepare:speech.prepare,stressDictionarySize:stress.size});
+  window.museumGuideHybrid=Object.freeze({voiceId,predict,color,split:speech.split,prepare:speech.prepare,localStress:stress.localStress,stressDictionarySize:stress.size});
 })();

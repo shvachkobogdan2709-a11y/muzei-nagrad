@@ -3998,7 +3998,7 @@ async function speak(msg,onComplete){
     voiceLabel(btn,"Остановить","Резервная системная озвучка");
     const next=()=>{
       if(!active())return;if(fallbackIndex>=chunks.length){done();return;}
-      const u=new SpeechSynthesisUtterance(chunks[fallbackIndex]);u.lang="ru-RU";if(ruVoice)u.voice=ruVoice;u.rate=.90;u.pitch=.90;
+      const u=new SpeechSynthesisUtterance(engine?.localStress?.(chunks[fallbackIndex])||chunks[fallbackIndex]);u.lang="ru-RU";if(ruVoice)u.voice=ruVoice;u.rate=.90;u.pitch=.90;
       u.onstart=u.onresume=()=>{if(active())ngVoice("speech","speaking");};
       u.onpause=()=>{if(active())ngVoice("speech","idle");};
       u.onend=()=>{fallbackIndex++;next();};
@@ -4401,7 +4401,7 @@ renderGrads(); renderSvoArchive(); document.body.dataset.era=era; renderEras(); 
 </script>
 
 <script defer src="assets/guide-light.js?v=1"></script>
-<script defer src="assets/neuroguide-voice.js?v=3"></script>
+<script defer src="assets/neuroguide-voice.js?v=4"></script>
 <script defer src="assets/neuroguide-v2.js?v=4"></script>
 <script defer src="assets/neuroguide-ai.js?v=bibliography-1"></script>
 <script defer src="assets/neuroguide-tour.js?v=3"></script>
