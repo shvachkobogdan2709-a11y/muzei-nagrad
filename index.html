@@ -767,7 +767,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
     <div class="quiz" id="quizBox"></div>
   </section>
 
-  <section class="section" id="sources"><span class="eyebrow">Научная основа</span><h2>Источники и документы</h2><p class="lead">Проверенные публикации и архивные документы. Наличие ссылки не означает проверку всех сведений карточки. Библиография пополняется.</p><div style="border:1px solid #80663d;border-radius:12px;padding:20px;overflow-wrap:anywhere"><h3>Первичные документы и справочные материалы</h3><p><a href="https://www.prlib.ru/item/1954977" target="_blank" rel="noopener noreferrer">Указ об учреждении ордена «Победа», 8 ноября 1943 г. — Президентская библиотека, ГА РФ</a></p><p><a href="https://docs.historyrussia.org/ru/nodes/300733" target="_blank" rel="noopener noreferrer">Указ об учреждении ордена Славы, 8 ноября 1943 г. — ГА РФ</a></p><p><a href="https://www.prlib.ru/history/619701" target="_blank" rel="noopener noreferrer">Учреждены ордена Победы и Славы — Президентская библиотека</a></p><p><a href="https://minjust.gov.ru/ru/documents/7992/" target="_blank" rel="noopener noreferrer">Указ Президента РФ № 1099 от 7 сентября 2010 г. — Минюст России (опубликованная редакция по 2020 г.)</a></p><p>Изображения экспозиции могут представлять модели и цифровые реконструкции. Они не являются самостоятельным историческим доказательством.</p></div></section>
+  <section class="section" id="sources"><span class="eyebrow">Научная основа</span><h2>Источники и документы</h2><p class="lead">Проверенные публикации и архивные документы. Наличие ссылки не означает проверку всех сведений карточки. Библиография пополняется.</p><div style="border:1px solid #80663d;border-radius:12px;padding:20px;overflow-wrap:anywhere"><h3>Первичные документы и справочные материалы</h3><p><a href="https://www.prlib.ru/item/1954977" target="_blank" rel="noopener noreferrer">Указ об учреждении ордена «Победа», 8 ноября 1943 г. — Президентская библиотека, ГА РФ</a></p><p><a href="https://docs.historyrussia.org/ru/nodes/300733" target="_blank" rel="noopener noreferrer">Указ об учреждении ордена Славы, 8 ноября 1943 г. — ГА РФ</a></p><p><a href="https://www.prlib.ru/history/619701" target="_blank" rel="noopener noreferrer">Учреждены ордена Победы и Славы — Президентская библиотека</a></p><p><a href="https://minjust.gov.ru/ru/documents/7992/" target="_blank" rel="noopener noreferrer">Указ Президента РФ № 1099 от 7 сентября 2010 г. — Минюст России (опубликованная редакция по 2020 г.)</a></p><p>Изображения экспозиции могут представлять модели и цифровые реконструкции. Они не являются самостоятельным историческим доказательством.</p></div><div style="border:1px solid #80663d;border-radius:12px;padding:20px;margin-top:12px;overflow-wrap:anywhere"><h3>Сведения о музее</h3><p><a href="#tour-guides">Команда музея</a> — подтверждённые сведения об основателе, руководителе и экскурсоводах.</p><p><a href="https://reft6.uralschool.ru/sveden/common" target="_blank" rel="noopener noreferrer">Официальный сайт МАОУ «СОШ № 6» — сведения о школе</a></p></div></section>
 <section class="section" id="tour-guides">
     <span class="eyebrow">Команда музея</span>
     <h2>Экскурсоводы</h2>
@@ -790,7 +790,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
     <div class="tg-grid">
       <article class="tg-card">
         <div class="tg-portrait"><img src="guide-01.png" alt="Портрет экскурсовода музея" loading="lazy"></div>
-        <div class="tg-info"><span class="tg-role">Руководитель музея, учитель истории</span><h3>Швачко Богдан Евгеньевич</h3><p><strong>Направление экскурсий:</strong><br>История государственных наград</p></div>
+        <div class="tg-info"><span class="tg-role">Основатель и руководитель музея, учитель истории</span><h3>Швачко Богдан Евгеньевич</h3><p><strong>Направление экскурсий:</strong><br>История государственных наград</p></div>
       </article>
       <article class="tg-card">
         <div class="tg-portrait"><img src="guide-02.png" alt="Портрет экскурсовода музея" loading="lazy"></div>
@@ -3784,8 +3784,8 @@ function answerSearch(q,era){
   res.sort((x,y)=>y.sc-x.sc); const top=res.slice(0,4);
   return `Вот что я нашёл в материалах музея:<ul class="g-list">${top.map(r=>`<li><b>${esc(r.a.name)}.</b> ${esc(sentenceWith(r.a[r.field||"fact"],qs))}</li>`).join("")}</ul>`+chips(top.map(r=>r.a));
 }
-const HELP=`Я Нейрогид Музея воинской славы. Отвечаю по материалам всех ${AWARDS.length} экспонатов. Можно спросить, например:
-<ul class="g-list"><li>Сравни орден Ленина и орден Красной Звезды</li><li>За что давали орден Славы?</li><li>Какая награда самая старая?</li><li>Что учредили в 1943 году?</li><li>Кто получил орден «Победа»?</li><li>Из чего сделан орден Ленина?</li><li>Какие модели есть в музее?</li></ul>`;
+const HELP=`Я Нейрогид Музея воинской славы. Рассказываю о самом музее, его команде и всех ${AWARDS.length} экспонатах. Можно спросить, например:
+<ul class="g-list"><li>Кто основал музей?</li><li>Расскажи о музее</li><li>Сравни орден Ленина и орден Красной Звезды</li><li>За что давали орден Славы?</li><li>Какая награда самая старая?</li><li>Что учредили в 1943 году?</li><li>Кто получил орден «Победа»?</li><li>Из чего сделан орден Ленина?</li><li>Какие модели есть в музее?</li></ul>`;
 
 function surnameHit(g,q){ const sn=stem(norm(g.name).split(" ")[0]); return tokens(q).some(w=>w.length>=4&&same(stem(w),sn)); }
 function legacyReply(raw){
@@ -3829,7 +3829,8 @@ function legacyReply(raw){
 /* Context-aware guide: session only, grounded in exhibit fields. */
 let guideTopic=null;
 let guidePair=null;
-function setTopic(a){ guidePair=null; guideTopic=a; }
+let museumContext=null;
+function setTopic(a){ museumContext=null; guidePair=null; guideTopic=a; }
 function compareAwards(pair,field){
  const rows=field?[field]:[[null,"est","Дата учреждения"],[null,"statute","За что вручали"],[null,"material","Материал"]];
  const title=a=>esc(a.name)+" · "+ERA_NAME[eraOf(a)];
@@ -3871,6 +3872,9 @@ const guideFacts=[
 ];
 function reply(raw){
  const q=norm(raw);
+ const museum=window.museumInfo?.answer(raw,{context:museumContext,hasExhibit:!!(guideTopic||guidePair)});
+ if(museum){museumContext=museum.id;guideTopic=null;guidePair=null;return window.museumInfo.render(museum,esc);}
+ museumContext=null;
  if(window.museumHistory){
    const candidates=matchAward(q,detectEra(q),detectKind(q));
    const best=candidates[0], next=candidates[1];
@@ -4065,7 +4069,7 @@ function ask(text){
   stopSpeak(); add(esc(text),"me"); const t=add('<span class="g-typing"><i></i><i></i><i></i></span>',"bot");
   setTimeout(async()=>{ let answer=reply(text);
     try {
-      const ai=await window.museumAI?.answer(text,answer,guideTopic);
+      const ai=answer.includes('data-museum-answer=')?null:await window.museumAI?.answer(text,answer,guideTopic);
       if(ai){
         const cards=ai.cards.filter(a=>byId[a.id]===a);
         if(cards.length){
@@ -4081,7 +4085,7 @@ function ask(text){
 }
 /* ---- голос: вопрос через микрофон (Chrome, Edge, Safari, Android) ---- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition, mic=document.getElementById("gMic");
-const PH="Например: за что давали орден Славы?";
+const PH="Например: кто основал музей?";
 const isYa=/YaBrowser/i.test(navigator.userAgent), isMobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
 const KEYB=isMobile?" Можно нажать на поле ввода и продиктовать вопрос через значок микрофона на клавиатуре телефона — это работает всегда.":"";
 const MIC_ERR={
@@ -4128,7 +4132,7 @@ const MODE_INTRO={
   full:"<b>Подробная экскурсия.</b> Для каждого экспоната — всё, что есть в материалах музея: история, внешний вид, кавалеры, статут.",
   kid:"<b>Объясни школьнику.</b> Расскажу коротко и просто: кому давали награду, как её узнать и что стоит запомнить.",
   ref:"<b>Историческая справка.</b> Только даты и факты из карточек экспозиции: дата учреждения, статут, материал, число награждений.",
-  ask:"<b>Задай вопрос.</b> Спрашивайте о любой награде, годе или полководце. Я отвечаю только по материалам экспозиции, а если сведений нет — так и скажу."
+  ask:"<b>Задай вопрос.</b> Спрашивайте о музее, его основателе, экскурсоводах, наградах и исторических событиях. Если подтверждённых сведений нет — так и скажу."
 };
 function setMode(m,announce=true){
   if(!MODES[m]) return; MODE=m; try{localStorage.setItem("guide-mode",m);}catch(e){} paintModes();
@@ -4152,12 +4156,12 @@ function step(id){
 }
 window.museumGuideTour=function(m){ open(); setMode(m||"short",false); const nx=nextUnseen(lastId); if(nx) step(nx.id); else setMode(MODE,true); };
 document.getElementById("gModes").addEventListener("click",e=>{ const b=e.target.closest(".g-mode"); if(b&&b.dataset.mode!==MODE) setMode(b.dataset.mode); else if(b) setMode(MODE); });
-const SUGGEST=["Кто и зачем придумал награды?","На каком ордене солдат с ружьём?","Какая награда самая старая?","За что давали орден Славы?","Что учредили в 1943 году?","Какие модели есть в музее?","Кто получил орден «Победа»?"];
+const SUGGEST=["Кто основал музей?","Расскажи о музее","Кто и зачем придумал награды?","На каком ордене солдат с ружьём?","Какая награда самая старая?","За что давали орден Славы?","Что учредили в 1943 году?","Какие модели есть в музее?","Кто получил орден «Победа»?"];
 let started=false;
 function open(){
   G.panel.hidden=false; G.btn.setAttribute("aria-expanded","true"); G.btn.classList.add("on");
   if(!started){ started=true;
-    add(`<img class="g-hero" src="neurogid-full.jpg" alt="Нейрогид — робот-экскурсовод в пилотке">Здравствуйте! Я Нейрогид. Нажмите «Маршруты», чтобы рассмотреть награды в 3D и на форме. Или выберите режим вверху: короткая или подробная экскурсия, рассказ для школьника, историческая справка — или просто задайте вопрос. Я рассказываю только то, что есть в материалах экспозиции.`+
+    add(`<img class="g-hero" src="neurogid-full.jpg" alt="Нейрогид — робот-экскурсовод в пилотке">Здравствуйте! Я Нейрогид, виртуальный экскурсовод Музея воинской славы. Расскажу о музее, его создателе, команде и экспонатах. Нажмите «Маршруты», чтобы рассмотреть награды в 3D и на форме. Или выберите режим вверху: короткая или подробная экскурсия, рассказ для школьника, историческая справка — или просто задайте вопрос. Я опираюсь на подтверждённые материалы музея и исторические источники.`+
       (MODE==="ask"?`<div class="g-sugg">${SUGGEST.map(s=>`<button type="button" class="g-s">${esc(s)}</button>`).join("")}</div>`:tourOffer()),"bot");
     finishBot(G.log.lastElementChild,false); }
   setTimeout(()=>G.input.focus(),50);
@@ -4449,6 +4453,7 @@ renderGrads(); renderSvoArchive(); syncSvoTabs(); if(location.hash.startsWith("#
 <script defer src="assets/neuroguide-voice.js?v=4"></script>
 <script defer src="assets/neuroguide-v2.js?v=4"></script>
 <script defer src="assets/neuroguide-ai.js?v=bibliography-1"></script>
+<script defer src="assets/neuroguide-museum.js?v=1"></script>
 <script defer src="assets/neuroguide-tour.js?v=3"></script>
 </body>
 </html>
