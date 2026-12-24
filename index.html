@@ -581,7 +581,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
 </style>
 <script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js"></script>
 <style>main > .mp-hidden{display:none!important}</style>
-<link rel="stylesheet" href="hall-design.css?v=2">
+<link rel="stylesheet" href="hall-design.css?v=3">
 <script defer src="assets/atlas-uniform-v1.js?v=imperial1"></script>
 <link rel="stylesheet" href="assets/neuroguide-v2.css?v=5">
 </head>
@@ -715,11 +715,51 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
     <div class="tl"><ol id="tl"></ol></div>
   </section>
 
-  <section class="section svo" id="svo">
-    <span class="eyebrow">Участники СВО</span>
-    <h2>Участники СВО из нашей школы</h2>
-    <p class="lead">Участники специальной военной операции, которые учились в школе № 6 посёлка Рефтинский. Мы гордимся ими и храним память о тех, кто не вернулся.</p>
-    <div class="svo-grid" id="svoGrid"></div>
+  <section class="section svo" id="svo" aria-labelledby="svoTitle">
+    <div class="svo-intro">
+      <div class="svo-intro-copy">
+        <h2 id="svoTitle">Участники СВО</h2>
+        <p>Биографии выпускников школы № 6 посёлка Рефтинский, сведения о награждениях и фотографии из коллекции музея.</p>
+        <a class="btn" href="#svo-biographies">Перейти к материалам <span aria-hidden="true">→</span></a>
+      </div>
+      <figure class="svo-intro-exhibit">
+        <img src="rf-courage.jpg" alt="Орден Мужества" width="276" height="500" loading="lazy">
+        <figcaption>Орден Мужества · экспозиция музея</figcaption>
+      </figure>
+    </div>
+    <nav class="svo-nav" aria-label="Материалы раздела">
+      <a href="#svo-biographies">Биографии <span aria-hidden="true">→</span></a>
+      <a href="#svo-awards">Награды <span aria-hidden="true">→</span></a>
+      <a href="#svo-photos">Фотографии <span aria-hidden="true">→</span></a>
+      <a href="#sources">Источники <span aria-hidden="true">→</span></a>
+    </nav>
+    <div class="svo-overview">
+      <a class="svo-preview" href="#svo-biographies">
+        <div class="svo-preview-visual" aria-hidden="true"><img src="tile-2.jpg" alt="" loading="lazy"></div>
+        <div><h3>Истории выпускников</h3><p>Учёба, жизнь и биографические сведения.</p><span class="svo-preview-action">Открыть <span aria-hidden="true">→</span></span></div>
+      </a>
+      <a class="svo-preview" href="#svo-awards">
+        <div class="svo-preview-visual svo-preview-award" aria-hidden="true"><img src="rf-courage.jpg" alt="" loading="lazy"></div>
+        <div><h3>Награды участников</h3><p>Связанные экспонаты и сведения о награждениях.</p><span class="svo-preview-action">Открыть <span aria-hidden="true">→</span></span></div>
+      </a>
+      <a class="svo-preview" href="#svo-photos">
+        <div class="svo-preview-visual svo-preview-portraits" id="svoPortraitPreview" aria-hidden="true"></div>
+        <div><h3>Фотоархив</h3><p>Портреты из существующих карточек музея.</p><span class="svo-preview-action">Открыть <span aria-hidden="true">→</span></span></div>
+      </a>
+    </div>
+    <section class="svo-block" id="svo-biographies" aria-labelledby="svoBioTitle">
+      <h3 id="svoBioTitle">Биографии выпускников</h3>
+      <div class="svo-grid" id="svoGrid"></div>
+    </section>
+    <section class="svo-block" id="svo-awards" aria-labelledby="svoAwardTitle">
+      <h3 id="svoAwardTitle">Награды участников</h3>
+      <p class="svo-note">Экспонаты, упоминаемые в биографических карточках. Откройте награду, чтобы посмотреть её музейное описание.</p>
+      <div class="svo-award-grid" id="svoAwardGrid"></div>
+    </section>
+    <section class="svo-block" id="svo-photos" aria-labelledby="svoPhotoTitle">
+      <h3 id="svoPhotoTitle">Фотоархив</h3>
+      <div class="svo-photo-grid" id="svoPhotoGrid"></div>
+    </section>
   </section>
 
   
@@ -4261,7 +4301,7 @@ renderRoute();
 (function(){
  const pages={start:"index.html",halls:"exhibition.html",timeline:"timeline.html",svo:"heroes.html",quiz:"quiz.html","tour-guides":"guides.html",sources:"sources.html"};
  const sections=[...document.querySelector("main").children], links=[...document.querySelectorAll(".nav a")];
- function current(){const h=location.hash.slice(1);if(pages[h])return h;if(h.startsWith("hall-"))return "halls";if(h.startsWith("vet-"))return "svo";return Object.keys(pages).find(k=>location.pathname.endsWith("/"+pages[k]))||"start";}
+ function current(){const h=location.hash.slice(1);if(pages[h])return h;if(h.startsWith("hall-"))return "halls";if(h.startsWith("vet-")||h.startsWith("svo-"))return "svo";return Object.keys(pages).find(k=>location.pathname.endsWith("/"+pages[k]))||"start";}
  function show(key){sections.forEach(el=>el.classList.toggle("mp-hidden",(pages[el.id]?el.id:"start")!==key));links.forEach(a=>{const active=a.dataset.page===key;a.classList.toggle("on",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});}
  function go(key){history.pushState(null,"",pages[key]);show(key);window.scrollTo(0,0);}
  document.querySelectorAll("a[href^='#']").forEach(a=>{const k=a.getAttribute("href").slice(1);if(pages[k]){a.dataset.page=k;a.href=pages[k];}});
@@ -4269,7 +4309,44 @@ renderRoute();
  addEventListener("popstate",()=>show(current()));addEventListener("hashchange",()=>show(current()));
  show(current());
 })();
-renderGrads(); document.body.dataset.era=era; renderEras(); renderChips(); renderHalls(); renderTimeline(); updateProgress(); quizStart(); fromHash();
+
+/* Archive overview follows the existing catalogue and graduate records. */
+function renderSvoArchive(){
+  const photoGrid=document.getElementById("svoPhotoGrid");
+  const awardGrid=document.getElementById("svoAwardGrid");
+  const preview=document.getElementById("svoPortraitPreview");
+  const photos=GRADS.filter(g=>g.photo);
+  function imgFor(g,decorative){
+    const img=document.createElement("img");
+    img.src=g.photo; img.alt=decorative?"":g.name; img.loading="lazy"; img.decoding="async";
+    return img;
+  }
+  preview.replaceChildren(...photos.slice(0,2).map(g=>imgFor(g,true)));
+  photoGrid.replaceChildren(...photos.map(g=>{
+    const a=document.createElement("a"); a.className="svo-photo"; a.href="#vet-"+g.id;
+    a.addEventListener("click",event=>{
+      if(event.metaKey||event.ctrlKey||event.shiftKey||event.altKey) return;
+      event.preventDefault();
+      const card=document.getElementById("vet-"+g.id);
+      if(card){card.scrollIntoView({block:"start"});card.tabIndex=-1;card.focus({preventScroll:true});}
+    });
+    const caption=document.createElement("span"); caption.textContent=g.name;
+    a.append(imgFor(g,false),caption); return a;
+  }));
+  const awards=[...new Set(GRADS.flatMap(g=>g.awards||[]))].map(id=>byId[id]).filter(Boolean);
+  awardGrid.replaceChildren(...awards.map(a=>{
+    const btn=document.createElement("button"); btn.type="button"; btn.className="svo-award-card"; btn.dataset.open=a.id;
+    const label=document.createElement("span"); label.textContent=a.name;
+    if(a.photo){
+      const img=document.createElement("img"); img.src=a.photo; img.alt=""; img.loading="lazy"; img.decoding="async"; img.addEventListener("error",()=>img.remove(),{once:true}); btn.append(img);
+    }
+    btn.append(label); return btn;
+  }));
+  if(!photos.length) photoGrid.textContent="Фотографии пока не добавлены.";
+  if(!awards.length) awardGrid.textContent="Сведения о наградах пока не добавлены.";
+}
+
+renderGrads(); renderSvoArchive(); document.body.dataset.era=era; renderEras(); renderChips(); renderHalls(); renderTimeline(); updateProgress(); quizStart(); fromHash();
 
 /* Reversible, conservative edge-connected background masking for card previews only. */
 (function(){

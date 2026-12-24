@@ -92,3 +92,57 @@ html:has(header.top a[data-page="start"][aria-current="page"]) body{background-i
   #halls .fitting-action{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){#halls .fitting-card{transition:none}}
+
+/* Section: school archive. Shares the existing museum typography and palette. */
+#svo{padding-top:28px}
+#svo .svo-intro{
+  display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);align-items:center;
+  gap:clamp(20px,5vw,70px);min-height:320px;padding:clamp(24px,4vw,48px);
+  border:1px solid var(--gold-dim);border-radius:16px;overflow:hidden;
+  background:linear-gradient(100deg,#19171bf5 12%,#161415e8 55%,#261f19d9),url("tile-2.jpg") center/cover;
+  box-shadow:0 12px 30px #0005;
+}
+#svo .svo-intro-copy{min-width:0}
+#svo .svo-intro h2{color:var(--ink);font:600 clamp(44px,6.1vw,76px)/1.02 var(--display);margin:0 0 20px}
+#svo .svo-intro h2::after{content:"";display:block;width:min(100%,310px);height:1px;background:linear-gradient(90deg,var(--gold),transparent);margin-top:20px}
+#svo .svo-intro p{max-width:48ch;color:var(--muted);font-size:clamp(15px,1.6vw,18px);margin:0 0 24px}
+#svo .svo-intro .btn{max-width:100%;text-align:center;justify-content:center}
+#svo .svo-intro-exhibit{margin:0;display:grid;justify-items:center;gap:12px}
+#svo .svo-intro-exhibit img{width:auto;height:clamp(180px,23vw,255px);max-width:100%;object-fit:contain;background:var(--plate);padding:10px;border:1px solid var(--gold-dim);border-radius:8px;box-shadow:0 8px 26px #0006}
+#svo .svo-intro-exhibit figcaption{font-size:12px;color:var(--muted);text-align:center}
+#svo .svo-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+#svo .svo-nav a{min-width:0;min-height:54px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--gold-dim);border-radius:10px;color:var(--ink);background:var(--panel);text-decoration:none;font-size:14px;font-weight:600}
+#svo .svo-nav a span{color:var(--gold);font-size:18px}
+#svo .svo-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+#svo .svo-preview{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.2fr);min-width:0;overflow:hidden;min-height:165px;border:1px solid var(--gold-dim);border-radius:12px;background:var(--panel);text-decoration:none;color:var(--ink)}
+#svo .svo-preview-visual{display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;background:var(--panel-2)}
+#svo .svo-preview-visual img{display:block;width:100%;height:100%;object-fit:cover}
+#svo .svo-preview-award img{width:auto;max-width:80%;height:125px;object-fit:contain;border-radius:4px}
+#svo .svo-preview-portraits img{width:50%;object-position:center 25%}
+#svo .svo-preview>div:last-child{padding:14px 12px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-width:0}
+#svo .svo-preview h3{font:600 clamp(21px,2.1vw,27px)/1.04 var(--display);color:var(--ink);text-wrap:balance}
+#svo .svo-preview p{font-size:13px;line-height:1.45;color:var(--muted);margin:0}
+#svo .svo-preview-action{margin-top:auto;color:var(--gold);font-size:13px;font-weight:600}
+#svo .svo-preview:hover,#svo .svo-nav a:hover,#svo .svo-award-card:hover,#svo .svo-photo:hover{border-color:var(--gold);background-color:var(--panel-2)}
+#svo .svo-block{margin-top:36px;scroll-margin-top:12px}
+#svo .svo-block>h3{font:600 clamp(30px,4vw,42px)/1.1 var(--display);margin:0 0 16px;color:var(--ink)}
+#svo .svo-note{color:var(--muted);margin:0 0 14px;max-width:70ch;font-size:14px}
+#svo .svo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#svo .vet{border-color:var(--gold-dim);scroll-margin-top:12px}
+#svo .vet::before{height:3px;background:var(--gold-dim)}
+#svo .vet h3{font:600 25px/1.1 var(--display)}
+#svo .vet-ph{aspect-ratio:4/4.5}
+#svo .svo-award-grid,#svo .svo-photo-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:12px}
+#svo .svo-award-card,#svo .svo-photo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;min-width:0;border:1px solid var(--gold-dim);border-radius:12px;background:var(--panel);padding:12px;color:var(--ink);font:inherit;text-decoration:none;text-align:center;cursor:pointer}
+#svo .svo-award-card img{height:115px;max-width:100%;object-fit:contain;border-radius:4px}
+#svo .svo-photo{padding:0 0 10px;overflow:hidden;justify-content:flex-start}
+#svo .svo-photo img{width:100%;aspect-ratio:4/5;object-fit:cover;object-position:50% 20%}
+#svo .svo-photo span{padding:0 8px;font-size:13px}
+@media(max-width:850px){#svo .svo-overview{grid-template-columns:1fr}#svo .svo-preview{grid-template-columns:130px minmax(0,1fr);min-height:130px}#svo .svo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#svo{padding-top:18px}#svo .svo-intro{grid-template-columns:1fr;gap:20px;padding:22px;min-height:0}#svo .svo-intro h2{font-size:clamp(40px,10vw,56px)}#svo .svo-intro-exhibit img{height:150px}#svo .svo-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#svo .svo-nav a{padding:10px;font-size:13px}#svo .svo-grid{grid-template-columns:1fr}#svo .svo-preview{grid-template-columns:105px minmax(0,1fr)}#svo .svo-block{margin-top:28px}}
+
+/* Preview artwork must not determine row height from intrinsic photo dimensions. */
+#svo .svo-preview-visual{position:relative}
+#svo .svo-preview-visual img{position:absolute;inset:0}
+#svo .svo-preview-award img{inset:50% auto auto 50%;transform:translate(-50%,-50%)}
+#svo .svo-preview-portraits img:nth-child(2){left:50%}
