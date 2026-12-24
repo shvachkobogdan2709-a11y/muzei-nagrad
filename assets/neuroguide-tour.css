@@ -1,0 +1,72 @@
+/* Виртуальная экскурсия — использует существующую палитру Музея. */
+.ngt-chat-link{display:block;color:var(--muted);background:none;border:0;text-decoration:underline;text-underline-offset:3px;padding:8px 0 0;font:500 13px var(--body);cursor:pointer}
+.ngt-guide-entry{border-color:var(--gold)!important;color:var(--gold)!important}
+#ngTour{width:min(1120px,calc(100% - 28px));max-width:none;max-height:calc(100dvh - 28px);margin:auto;padding:0;border:1px solid var(--gold-dim);border-radius:16px;background:var(--velvet);color:var(--ink);box-shadow:0 24px 80px #000b;overflow:auto;--tour-accent:#55759a}
+#ngTour[data-era=ussr]{--tour-accent:#9a383d}
+#ngTour[data-era=rf]{--tour-accent:#647a68}
+#ngTour [hidden]{display:none!important}
+#ngTour button,#ngTour select{font-family:var(--body);cursor:pointer}
+#ngTour button:disabled{opacity:.42;cursor:default}
+#ngTour .ngt-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:19px 24px;border-bottom:1px solid var(--line);background:var(--panel)}
+#ngTour .ngt-brand{display:flex;align-items:center;gap:12px;min-width:0}
+#ngTour .ngt-brand img{width:44px;height:44px;object-fit:cover;border-radius:8px;border:1px solid var(--gold-dim)}
+#ngTour .ngt-head h2{font:600 clamp(23px,3vw,34px)/1.07 var(--display)}
+#ngTour .ngt-icon{flex:none;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:var(--panel-2);color:var(--ink);font-size:23px}
+#ngTour .ngt-route{padding:16px 24px 12px;display:grid;grid-template-columns:1fr auto;gap:10px 24px;align-items:center}
+#ngTour .ngt-route label{display:block;font:500 11px var(--body);color:var(--muted);margin:0 0 6px;letter-spacing:.07em;text-transform:uppercase}
+#ngTour select{width:100%;max-width:410px;border:1px solid var(--gold-dim);color:var(--ink);background:var(--panel);border-radius:7px;padding:10px 30px 10px 12px;font-size:14px}
+#ngTour .ngt-count{text-align:right;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+#ngTour .ngt-count b{display:block;color:var(--gold);font:600 24px/1.1 var(--display)}
+#ngTour .ngt-progress{grid-column:1/-1;width:100%;height:4px;appearance:none;border:0;background:var(--panel-2);border-radius:20px;overflow:hidden}
+#ngTour progress::-webkit-progress-bar{background:var(--panel-2)}
+#ngTour progress::-webkit-progress-value{background:linear-gradient(90deg,var(--tour-accent),var(--gold));transition:width .25s}
+#ngTour progress::-moz-progress-bar{background:var(--gold)}
+#ngTour .ngt-stage{margin:0 24px;display:grid;grid-template-columns:minmax(200px,.8fr) minmax(0,1.3fr) minmax(245px,1fr);gap:1px;background:var(--line);border:1px solid var(--line);overflow:hidden;border-radius:12px;min-height:340px}
+#ngTour .ngt-guide,#ngTour .ngt-art,#ngTour .ngt-story{background:var(--panel);min-width:0}
+#ngTour .ngt-guide{display:flex;flex-direction:column;position:relative;background:radial-gradient(ellipse at 50% 20%,#2c3038,var(--panel) 70%);isolation:isolate}
+#ngTour .ngt-portrait{flex:1;min-height:270px;position:relative;overflow:hidden;background:#17171c url("../neurogid-full.jpg") center/cover no-repeat}
+#ngTour .ngt-portrait::after{content:"";position:absolute;inset:auto 0 0;height:35%;background:linear-gradient(transparent,#101013a8);pointer-events:none}
+#ngTour .ngt-guide-caption{position:relative;padding:13px 15px;border-top:1px solid var(--line);background:#151519;display:grid;gap:3px}
+#ngTour .ngt-guide-caption strong{font:600 24px/1 var(--display);color:var(--ink)}
+#ngTour .ngt-costume{font-size:11px;color:var(--muted)}
+#ngTour .ngt-voice-state{display:flex;align-items:center;gap:7px;color:var(--gold);font-size:12px;min-height:18px}
+#ngTour .ngt-wave{width:23px;display:flex;justify-content:center;align-items:center;gap:3px;height:18px}
+#ngTour .ngt-wave i{display:block;background:var(--gold);width:2px;height:5px;border-radius:2px}
+#ngTour[data-state=speaking] .ngt-wave i{animation:ngtWave .8s infinite alternate ease-in-out}
+#ngTour[data-state=speaking] .ngt-wave i:nth-child(2){animation-delay:.2s}
+#ngTour[data-state=speaking] .ngt-wave i:nth-child(3){animation-delay:.4s}
+@keyframes ngtWave{to{height:16px}}
+#ngTour .ngt-art{display:flex;flex-direction:column;position:relative;padding:14px;background:radial-gradient(ellipse at 50% 37%,#3a342a,#211f23 56%,#151519 100%)}
+#ngTour .ngt-hall{font-size:11px;color:var(--gold);line-height:1.35;letter-spacing:.08em;text-transform:uppercase}
+#ngTour .ngt-display{position:relative;flex:1;min-height:240px;display:grid;place-items:center;overflow:hidden;border-radius:8px;margin:12px 0}
+#ngTour .ngt-display>img{display:block;width:100%;height:100%;max-height:300px;object-fit:contain;filter:drop-shadow(0 10px 14px #0008)}
+#ngTour .ngt-display>svg{width:68%;height:100%;max-height:270px;filter:drop-shadow(0 10px 14px #0008)}
+#ngTour .ngt-display>model-viewer{position:absolute;inset:0;width:100%;height:100%;background:transparent}
+#ngTour .ngt-art-tools{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap}
+#ngTour .ngt-mini{border:1px solid var(--line);background:#141418;color:var(--muted);border-radius:6px;padding:7px 10px;font-size:12px}
+#ngTour .ngt-mini[aria-pressed=true]{border-color:var(--gold-dim);color:var(--gold)}
+#ngTour .ngt-art-note{margin-top:7px;min-height:15px;text-align:center;color:var(--muted);font-size:11px;line-height:1.35}
+#ngTour .ngt-story{padding:18px 17px;display:flex;flex-direction:column;align-items:flex-start}
+#ngTour .ngt-era-name{font:600 12px var(--body);color:var(--gold);letter-spacing:.08em;text-transform:uppercase}
+#ngTour .ngt-story h3{margin:8px 0 12px;font:600 clamp(23px,2.4vw,32px)/1.08 var(--display);overflow-wrap:anywhere}
+#ngTour .ngt-story-meta{font-size:12px;color:var(--muted);margin-bottom:14px}
+#ngTour .ngt-phase{font-size:12px;color:var(--gold);letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px}
+#ngTour .ngt-narration{font-size:14px;line-height:1.55;margin:0 0 12px;overflow-wrap:anywhere}
+#ngTour .ngt-source{margin-top:auto;color:var(--muted);font-size:11px;line-height:1.4;padding-top:10px}
+#ngTour .ngt-story-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#ngTour .ngt-story-actions button{background:transparent;border:0;padding:0;color:var(--gold);font-size:12px;text-align:left;text-decoration:underline;text-underline-offset:3px}
+#ngTour .ngt-controls{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 24px 20px;flex-wrap:wrap}
+#ngTour .ngt-player,#ngTour .ngt-settings{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#ngTour .ngt-control{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--panel);color:var(--ink);font-size:13px;white-space:nowrap;min-height:40px}
+#ngTour .ngt-control[aria-pressed=true]{color:var(--gold);border-color:var(--gold-dim)}
+#ngTour .ngt-primary{background:var(--gold);border-color:var(--gold);color:#22140a;font-weight:600;min-width:132px;text-align:center}
+#ngTour .ngt-conf{padding:0 24px 14px;margin:0;font:12px/1.4 var(--body);color:var(--muted)}
+@media(min-width:850px){#ngTour .ngt-stage{min-height:380px}#ngTour .ngt-portrait{min-height:325px}}
+@media(max-width:850px){#ngTour .ngt-stage{grid-template-columns:minmax(135px,.75fr) minmax(0,1.25fr)}#ngTour .ngt-story{grid-column:1/-1}#ngTour .ngt-portrait{min-height:250px}#ngTour .ngt-display{min-height:185px}#ngTour .ngt-display>img{max-height:230px}}
+@media(max-width:520px){#ngTour{width:calc(100% - 12px);max-height:calc(100dvh - 12px);border-radius:10px}#ngTour .ngt-head{padding:12px}#ngTour .ngt-brand img{width:36px;height:36px}#ngTour .ngt-route{padding:10px 12px;gap:8px}#ngTour .ngt-count{font-size:11px}#ngTour .ngt-count b{font-size:20px}#ngTour .ngt-stage{margin:0 12px;min-height:0;grid-template-columns:minmax(112px,.85fr) minmax(0,1.15fr)}#ngTour .ngt-portrait{min-height:165px}#ngTour .ngt-guide-caption{padding:8px}#ngTour .ngt-guide-caption strong{font-size:19px}#ngTour .ngt-costume{font-size:10px}#ngTour .ngt-art{padding:8px}#ngTour .ngt-display{min-height:125px;margin:5px 0}#ngTour .ngt-display>img,#ngTour .ngt-display>svg{max-height:150px}#ngTour .ngt-art-tools{gap:4px}#ngTour .ngt-mini{font-size:11px;padding:5px 6px}#ngTour .ngt-story{padding:14px}#ngTour .ngt-story h3{font-size:25px}#ngTour .ngt-story-meta{margin-bottom:9px}#ngTour .ngt-controls{padding:12px;gap:8px}#ngTour .ngt-player,#ngTour .ngt-settings{width:100%;justify-content:center}#ngTour .ngt-player .ngt-primary{flex:1}#ngTour .ngt-control{padding:9px 10px}#ngTour .ngt-conf{padding:0 12px 12px}}
+@media(prefers-reduced-motion:reduce){#ngTour *,#ngTour *::before,#ngTour *::after{animation:none!important;transition:none!important}}
+/* Each costume is a separate square image, keeping the robot centered at every viewport. */
+#ngTour .ngt-portrait[data-costume=empire]{background-image:url("neuroguide-empire.webp"),url("../neurogid-full.jpg");background-position:center;background-size:cover}
+#ngTour .ngt-portrait[data-costume=ussr]{background-image:url("neuroguide-ussr.webp"),url("../neurogid-full.jpg");background-position:center;background-size:cover}
+#ngTour .ngt-portrait[data-costume=rf]{background-image:url("neuroguide-rf.webp"),url("../neurogid-full.jpg");background-position:center;background-size:cover}
+@media(max-width:850px){#ngTour .ngt-controls{position:sticky;bottom:0;background:var(--velvet);border-top:1px solid var(--line);z-index:2;box-shadow:0 -4px 12px #0005}#ngTour .ngt-conf{padding-top:10px}}

@@ -1,0 +1,294 @@
+/* Guided museum presentation. All narration is assembled from the exhibit catalogue. */
+(() => {
+  "use strict";
+  if (typeof AWARDS === "undefined" || typeof routeOrder !== "function") return;
+  const order = routeOrder();
+  const byEra = id => order.filter(a => eraOf(a) === id);
+  const routes = [
+    {id:"overview", name:"Обзор трёх эпох", items:["imp-andrew","imp-catherine","imp-rescue","gold-star","labour-banner","drowning","rf-andrew","rf-pirogov","rf-rescue"].map(id=>byId[id]).filter(Boolean)},
+    ...ERAS.map(e=>({id:e.id,name:e.name,items:byEra(e.id)})),
+    {id:"all",name:"Вся коллекция",items:order}
+  ].filter(r=>r.items.length);
+  const eraClothes={empire:"Мундир имперской эпохи",ussr:"Форма советской эпохи",rf:"Современная форма"};
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const dialog=document.createElement("dialog");
+  dialog.id="ngTour";
+  dialog.setAttribute("aria-labelledby","ngtTitle");
+  dialog.innerHTML=`
+    <header class="ngt-head">
+      <div class="ngt-brand"><img src="neurogid.jpg" alt=""><div><span class="eyebrow">Музей воинской славы</span><h2 id="ngtTitle">Виртуальная экскурсия</h2></div></div>
+      <button class="ngt-icon" type="button" data-ngt="close" aria-label="Закрыть экскурсию">×</button>
+    </header>
+    <div class="ngt-route">
+      <div><label for="ngtRoute">Маршрут</label><select id="ngtRoute"></select></div>
+      <div class="ngt-count" id="ngtCount"><b>1 / 9</b> экспонатов</div>
+      <progress class="ngt-progress" id="ngtProgress" max="1" value="0" aria-label="Ход экскурсии"></progress>
+    </div>
+    <div class="ngt-stage">
+      <div class="ngt-guide">
+        <div class="ngt-portrait" role="img" aria-label="Нейрогид" id="ngtPortrait"></div>
+        <div class="ngt-guide-caption">
+          <strong>Нейрогид</strong><span class="ngt-costume" id="ngtCostume"></span>
+          <div class="ngt-voice-state" role="status"><span class="ngt-wave" aria-hidden="true"><i></i><i></i><i></i></span><span id="ngtStatus">Готов к экскурсии</span></div>
+        </div>
+      </div>
+      <div class="ngt-art">
+        <span class="ngt-hall" id="ngtHall"></span>
+        <div class="ngt-display" id="ngtVisual"></div>
+        <div class="ngt-art-tools">
+          <button type="button" class="ngt-mini" data-ngt="photo" aria-pressed="true">Изображение</button>
+          <button type="button" class="ngt-mini" data-ngt="model" aria-pressed="false" hidden>3D-модель</button>
+        </div>
+        <div class="ngt-art-note" id="ngtArtNote"></div>
+      </div>
+      <div class="ngt-story">
+        <span class="ngt-era-name" id="ngtEra"></span>
+        <h3 id="ngtAward"></h3>
+        <div class="ngt-story-meta" id="ngtYear"></div>
+        <div class="ngt-phase" id="ngtPhase"></div>
+        <p class="ngt-narration" id="ngtNarration" aria-live="polite"></p>
+        <div class="ngt-source">Источник: карточка экспоната в коллекции музея.</div>
+        <div class="ngt-story-actions">
+          <button type="button" data-ngt="card">Карточка и источники ↗</button>
+          <button type="button" data-ngt="ask">Задать вопрос Нейрогиду ↗</button>
+        </div>
+      </div>
+    </div>
+    <div class="ngt-controls">
+      <div class="ngt-player">
+        <button type="button" class="ngt-control" data-ngt="prev" aria-label="Предыдущий экспонат">← Назад</button>
+        <button type="button" class="ngt-control ngt-primary" data-ngt="play">▶ Начать</button>
+        <button type="button" class="ngt-control" data-ngt="next" aria-label="Следующий экспонат">Далее →</button>
+      </div>
+      <div class="ngt-settings">
+        <button type="button" class="ngt-control" data-ngt="voice" aria-pressed="true">Голос: вкл.</button>
+        <button type="button" class="ngt-control" data-ngt="auto" aria-pressed="true">Автопереход: вкл.</button>
+      </div>
+    </div>
+    <p class="ngt-conf" id="ngtHint">Нейрогид показывает экспонаты и читает рассказ. Нажмите «Начать», чтобы запустить экскурсию.</p>`;
+  document.body.append(dialog);
+  const $=id=>dialog.querySelector("#"+id);
+  const button=act=>dialog.querySelector('[data-ngt="'+act+'"]');
+  const select=$("ngtRoute");
+  routes.forEach(r=>{const o=document.createElement("option");o.value=r.id;o.textContent=r.name+" · "+r.items.length;select.append(o);});
+  let route=routes[0], pos=0, phase=0, phases=[], running=false, finished=false, started=false, awaitingNext=false;
+  let voice=true, auto=true;
+  try{voice=localStorage.getItem("guide-voice")!=="off";}catch{}
+  let token=0, timer=0, voiceGuard=0, modelTimer=0, currentModel=null, mode="photo", chosenView=false;
+  let opener=null;
+  const current=()=>route.items[pos];
+  const clean=x=>String(x||"").replace(/\s+/g," ").trim();
+  const punct=x=>{x=clean(x);return x&&!/[.!?…»]$/.test(x)?x+".":x;};
+  const take=(x,n=2)=>clean(x).split(/(?<=[.!?…])\s+/).slice(0,n).join(" ");
+  function plan(a){
+    const e=eraOf(a), eraData=ERAS.find(x=>x.id===e), last=pos?route.items[pos-1]:null;
+    const enter=!last||eraOf(last)!==e;
+    const p=[];
+    const intro=[enter?"Мы в зале «"+eraData.name+"».":"",a.name+".",a.est?"Дата учреждения: "+punct(a.est):"",take(a.history,2),a.statute?"Кому и за что вручали: "+punct(take(a.statute,2)):""].filter(Boolean).map(punct).join(" ");
+    p.push({label:"История награды",text:intro});
+    if(clean(a.look))p.push({label:"Рассмотрим экспонат",text:"Обратите внимание на внешний вид. "+punct(take(a.look,3)),view:"model"});
+    if(clean(a.fact))p.push({label:"Интересный факт",text:punct(take(a.fact,2))});
+    return p;
+  }
+  function status(label,state="idle"){dialog.dataset.state=state;$("ngtStatus").textContent=label;}
+  function hint(text){$("ngtHint").textContent=text;}
+  function controls(){
+    button("play").textContent=running?"Ⅱ Пауза":finished?"↻ Сначала":awaitingNext?"▶ Следующий":started?"▶ Продолжить":"▶ Начать";
+    button("prev").disabled=pos===0;
+    button("next").disabled=pos===route.items.length-1;
+    button("voice").textContent="Голос: "+(voice?"вкл.":"выкл.");
+    button("voice").setAttribute("aria-pressed",String(voice));
+    button("auto").textContent="Автопереход: "+(auto?"вкл.":"выкл.");
+    button("auto").setAttribute("aria-pressed",String(auto));
+  }
+  function stopPlayback(){
+    token++;clearTimeout(timer);clearTimeout(voiceGuard);timer=voiceGuard=0;
+    window.museumStopSpeak?.();
+    running=false;
+  }
+  function pause(message="Пауза"){
+    stopPlayback();status(message);controls();
+    if(currentModel)currentModel.removeAttribute("auto-rotate");
+    if(started&&!finished&&!awaitingNext)hint("При продолжении Нейрогид повторит текущий фрагмент.");
+  }
+  function progress(){
+    const b=document.createElement("b");b.textContent=(pos+1)+" / "+route.items.length;
+    $("ngtCount").replaceChildren(b,document.createTextNode("экспонатов"));
+    $("ngtProgress").value=finished?1:(pos+(phase/phases.length))/route.items.length;
+  }
+  function renderPhoto(a){
+    const visual=$("ngtVisual");
+    if(a.photo){
+      const photo=document.createElement("img");
+      photo.src=a.photo;photo.alt=a.name;
+      photo.addEventListener("error",()=>{if(current()===a&&photo.isConnected){photo.hidden=true;showSchematic(a);}});
+      visual.append(photo);
+    }else showSchematic(a);
+  }
+  function showSchematic(a){
+    if($("ngtVisual").querySelector("svg"))return;
+    const wrap=document.createElement("div");wrap.innerHTML=emblem(a);
+    const svg=wrap.querySelector("svg");if(svg){svg.hidden=mode==="model";$("ngtVisual").append(svg);}
+    $("ngtArtNote").textContent="Условная схема экспоната";
+  }
+  function view(next){
+    const a=current(),visual=$("ngtVisual"),src=awardModelSources[a.id];
+    clearTimeout(modelTimer);modelTimer=0;
+    if(next==="model"&&src){
+      mode="model";
+      if(!currentModel){
+        const m=document.createElement("model-viewer");currentModel=m;
+        m.alt="Объёмная реконструкция: "+a.name;
+        m.setAttribute("camera-controls","");
+        m.setAttribute("touch-action","pan-y");
+        m.setAttribute("camera-orbit","0deg 75deg 105%");
+        m.setAttribute("field-of-view","32deg");
+        m.setAttribute("shadow-intensity","0.8");
+        m.setAttribute("rotation-per-second","18deg");
+        m.addEventListener("load",()=>{if(currentModel===m&&mode==="model"){clearTimeout(modelTimer);$("ngtArtNote").textContent="3D-реконструкция, не музейный скан";}});
+        m.addEventListener("error",()=>{if(currentModel===m&&mode==="model"){view("photo");$("ngtArtNote").textContent="3D-модель недоступна — показано изображение";}});
+        visual.append(m);m.src=src;m.setAttribute("src",src);
+      }
+      currentModel.hidden=false;
+      [...visual.children].filter(x=>x!==currentModel).forEach(x=>x.hidden=true);
+      if(!reduced&&running)currentModel.setAttribute("auto-rotate","");
+      $("ngtArtNote").textContent=currentModel.loaded?"3D-реконструкция, не музейный скан":"Загрузка 3D-реконструкции…";
+      if(!currentModel.loaded)modelTimer=setTimeout(()=>{if(mode==="model"){view("photo");$("ngtArtNote").textContent="3D-модель пока не загрузилась";}},15000);
+    }else{
+      mode="photo";
+      if(currentModel){currentModel.hidden=true;currentModel.removeAttribute("auto-rotate");}
+      [...visual.children].filter(x=>x!==currentModel).forEach(x=>x.hidden=x.tagName==="IMG"&&x.complete&&!x.naturalWidth);
+      $("ngtArtNote").textContent=visual.querySelector("svg")?"Условная схема экспоната":"Изображение из коллекции музея";
+    }
+    button("photo").setAttribute("aria-pressed",String(mode==="photo"));
+    button("model").setAttribute("aria-pressed",String(mode==="model"));
+  }
+  function renderPhase(){
+    const p=phases[phase];
+    $("ngtPhase").textContent=p.label;
+    $("ngtNarration").textContent=p.text;
+    if(p.view==="model"&&!chosenView&&awardModelSources[current().id])view("model");
+    progress();
+  }
+  function renderStop(){
+    const a=current(),e=eraOf(a),eraData=ERAS.find(x=>x.id===e);
+    clearTimeout(modelTimer);modelTimer=0;currentModel=null;chosenView=false;mode="photo";
+    dialog.dataset.era=e;
+    $("ngtPortrait").dataset.costume=e;
+    $("ngtPortrait").setAttribute("aria-label","Нейрогид: "+eraClothes[e]);
+    $("ngtCostume").textContent=eraClothes[e];
+    $("ngtEra").textContent=eraData.name;
+    $("ngtHall").textContent=HALLS.find(h=>h.id===a.hall).name;
+    $("ngtAward").textContent=a.name;
+    $("ngtYear").textContent=a.est||String(a.year);
+    $("ngtVisual").replaceChildren();
+    renderPhoto(a);
+    button("model").hidden=!awardModelSources[a.id];
+    view("photo");
+    phases=plan(a);phase=0;
+    renderPhase();controls();
+  }
+  const readingMs=text=>Math.max(3800,Math.min(45000,text.split(/\s+/).length*480+1700));
+  function silentWait(p,t,reason){
+    if(!running||t!==token)return;
+    status(reason,"reading");
+    timer=setTimeout(()=>advance(t),readingMs(p.text));
+  }
+  function playPhase(){
+    if(!running||!dialog.open)return;
+    const p=phases[phase],t=++token;
+    renderPhase();
+    if(currentModel&&mode==="model"&&!reduced)currentModel.setAttribute("auto-rotate","");
+    if(!voice||typeof window.museumTourVoice!=="function"){silentWait(p,t,voice?"Читаем текст":"Голос выключен");return;}
+    status("Готовлю рассказ…","thinking");
+    voiceGuard=setTimeout(()=>{
+      if(t!==token||!running)return;
+      token++;window.museumStopSpeak?.();
+      hint("Голос пока недоступен. Экскурсия продолжится по тексту.");
+      silentWait(p,token,"Читаем текст");
+    },120000);
+    const finishedVoice=success=>{
+      if(!running||t!==token)return;
+      clearTimeout(voiceGuard);voiceGuard=0;
+      if(success){status("Переход…");timer=setTimeout(()=>advance(t),800);}
+      else{hint("Голос недоступен на этом устройстве. Текст рассказа остаётся на экране.");silentWait(p,t,"Читаем текст");}
+    };
+    try{Promise.resolve(window.museumTourVoice(p.text,finishedVoice)).catch(()=>finishedVoice(false));}catch{finishedVoice(false);}
+  }
+  function advance(t){
+    if(!running||t!==token)return;
+    clearTimeout(voiceGuard);voiceGuard=0;
+    if(phase+1<phases.length){phase++;playPhase();return;}
+    markSeen(current().id);
+    if(pos===route.items.length-1){
+      stopPlayback();finished=true;status("Экскурсия завершена");progress();controls();
+      hint("Маршрут завершён. Можно выбрать другую эпоху или начать сначала.");
+      if(currentModel)currentModel.removeAttribute("auto-rotate");
+      return;
+    }
+    if(!auto){awaitingNext=true;pause("Остановка завершена");hint("Нажмите «Следующий» или «Далее», чтобы продолжить.");return;}
+    pos++;renderStop();playPhase();
+  }
+  function play(){
+    if(running){pause();return;}
+    if(finished){pos=0;finished=false;renderStop();}
+    if(awaitingNext){awaitingNext=false;pos++;renderStop();}
+    started=true;running=true;controls();
+    hint("После рассказа Нейрогид "+(auto?"сам перейдёт к следующему экспонату.":"дождётся вашего перехода к следующему экспонату."));
+    playPhase();
+  }
+  function go(p){
+    if(p<0||p>=route.items.length)return;
+    const resume=running;
+    stopPlayback();pos=p;finished=false;awaitingNext=false;renderStop();
+    if(resume){running=true;controls();playPhase();}else status("Готов к экскурсии");
+  }
+  function choose(){
+    stopPlayback();route=routes.find(r=>r.id===select.value)||routes[0];pos=0;started=false;finished=false;awaitingNext=false;
+    renderStop();status("Готов к экскурсии");hint("Нажмите «Начать», чтобы запустить экскурсию.");
+  }
+  function open(trigger){
+    opener=trigger||document.activeElement;
+    window.museumTourCloseChat?.();window.museumStopSpeak?.();window.museumStopRec?.();
+    if(!dialog.open){dialog.showModal();select.focus({preventScroll:true});}
+  }
+  function close(){
+    if(dialog.open)dialog.close();
+  }
+  document.addEventListener("click",e=>{const t=e.target.closest("[data-neurotour]");if(t){e.preventDefault();open(t);}});
+  dialog.addEventListener("click",e=>{
+    if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();return;}
+    const b=e.target.closest("[data-ngt]");if(!b||b.disabled)return;
+    switch(b.dataset.ngt){
+      case "close":close();break;
+      case "play":play();break;
+      case "prev":go(pos-1);break;
+      case "next":go(pos+1);break;
+      case "voice":{
+        const was=running;stopPlayback();voice=!voice;controls();
+        if(was){running=true;controls();playPhase();}else status(voice?"Голос включён":"Голос выключен");
+        break;
+      }
+      case "auto":auto=!auto;controls();if(running)hint(auto?"Нейрогид сам перейдёт к следующему экспонату.":"После текущего экспоната экскурсия остановится.");break;
+      case "photo":chosenView=true;view("photo");break;
+      case "model":chosenView=true;view("model");break;
+      case "card":pause();openAward(current().id);break;
+      case "ask":{
+        const id=current().id;
+        pause();close();window.museumTourSetTopic?.(id);
+        const t=document.getElementById("guideBtn");
+        if(document.getElementById("guide")?.hidden)t?.click();
+        break;
+      }
+    }
+  });
+  select.addEventListener("change",choose);
+  dialog.addEventListener("close",()=>{if(!finished)pause(started?"Пауза":"Готов к экскурсии");else stopPlayback();if(opener?.isConnected&&!opener.closest("#guide[hidden]"))opener.focus({preventScroll:true});opener=null;});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden&&dialog.open&&running)pause("Пауза");});
+  window.addEventListener("museum-guide-voice",e=>{
+    if(!dialog.open||!running||e.detail?.source!=="speech")return;
+    if(e.detail.state==="speaking")status("Нейрогид рассказывает","speaking");
+    if(e.detail.state==="thinking")status("Готовлю рассказ…","thinking");
+  });
+  renderStop();status("Готов к экскурсии");
+})();

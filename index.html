@@ -584,6 +584,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
 <link rel="stylesheet" href="hall-design.css?v=3">
 <script defer src="assets/atlas-uniform-v1.js?v=imperial1"></script>
 <link rel="stylesheet" href="assets/neuroguide-v2.css?v=5">
+<link rel="stylesheet" href="assets/neuroguide-tour.css?v=1">
 </head>
 <body>
 <header class="top">
@@ -635,7 +636,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
     <a class="qk" href="#svo" style="--img:url(tile-2.jpg)"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.3 5 5.2.5-3.9 3.5 1.1 5.2L12 15l-4.7 2.7 1.1-5.2L4.5 9l5.2-.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 20.5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><b>Участники<br>СВО</b><i>→</i></a>
     <a class="qk" href="#quiz" style="--img:url(tile-3.jpg)"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.3 9.5 4.3 12 6c2.5-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.5-1.2-8 .5-2.5-1.7-5.5-1.7-8-.5z M12 6v13.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><b>Викторина<br>«Проверь себя»</b><i>→</i></a>
     <div class="qk-guide">
-      <div><b>Нейрогид</b><span>Ваш цифровой экскурсовод</span><button type="button" class="btn-o" id="heroGuide">Начать экскурсию →</button></div>
+      <div><b>Нейрогид</b><span>Ваш цифровой экскурсовод</span><button type="button" class="btn-o" data-neurotour>Виртуальная экскурсия →</button><button type="button" class="ngt-chat-link" id="heroGuide">Задать вопрос</button></div>
       <div class="qg-bot"><img src="neurogid-full.jpg" alt="Нейрогид — робот-экскурсовод в пилотке"><i class="qg-scan" aria-hidden="true"></i></div>
       <span class="qg-bubble" id="qgBubble" aria-hidden="true">Здравствуйте!</span>
     </div>
@@ -651,7 +652,8 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
     </div>
     <div class="rt-acts">
       <button type="button" class="btn" id="rtGo">Начать экскурсию</button>
-      <button type="button" class="btn-o" id="rtGuide">Экскурсия с Нейрогидом</button>
+      <button type="button" class="btn-o" data-neurotour>Виртуальная экскурсия</button>
+       <button type="button" class="btn link" id="rtGuide">Маршрут в чате Нейрогида</button>
       <button type="button" class="btn link" id="rtReset" hidden>Начать заново</button>
       <span class="rt-confirm" id="rtConfirm" hidden>Сбросить отметки о просмотре? <button type="button" class="btn-o" id="rtYes">Да, сбросить</button> <button type="button" class="btn link" id="rtNo">Нет</button></span>
     </div>
@@ -832,6 +834,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
     <button class="g-x" id="gClose" type="button" aria-label="Закрыть Нейрогида">×</button>
   </header>
   <div class="g-modes" id="gModes" role="group" aria-label="Режим экскурсии">
+    <button type="button" class="g-mode-link ngt-guide-entry" data-neurotour>Виртуальная экскурсия</button>
     <button type="button" id="gRoutes" class="g-mode-link">Маршруты</button>
     <button type="button" class="g-mode" data-mode="short">Короткая экскурсия</button>
     <button type="button" class="g-mode" data-mode="full">Подробная экскурсия</button>
@@ -3983,7 +3986,7 @@ function clearSpeech(){
   if(playing){playing.classList.remove("playing");voiceLabel(playing,"Прослушать","Голос Нейрогида");playing=null;}
 }
 function stopSpeak(){clearSpeech();window.museumStopRec?.();}
-async function speak(msg){
+async function speak(msg,onComplete){
   stopSpeak();
   const btn=msg.querySelector(".g-say"), run=speechRun, text=speechText(msg);
   if(!text)return;
@@ -3992,10 +3995,10 @@ async function speak(msg){
   const chunks=engine?engine.split(text):text.split(/(?<=[.!?…])\s+/);let index=0, fallbackStarted=false;
   ngVoice("speech","thinking");
   if(btn){btn.classList.add("playing");playing=btn;}
-  const done=()=>{if(active())clearSpeech();};
+  const done=(success=true)=>{if(active()){clearSpeech();onComplete?.(success);}};
   const fallback=()=>{
     if(!active()||fallbackStarted)return;fallbackStarted=true;releaseNeural();
-    if(!TTS){done();voiceLabel(btn,"Голос недоступен","Попробуйте ещё раз");return;}
+    if(!TTS){done(false);voiceLabel(btn,"Голос недоступен","Попробуйте ещё раз");return;}
     pickVoice();
     let fallbackIndex=index;
     voiceLabel(btn,"Остановить","Резервная системная озвучка");
@@ -4005,8 +4008,8 @@ async function speak(msg){
       u.onstart=u.onresume=()=>{if(active())ngVoice("speech","speaking");};
       u.onpause=()=>{if(active())ngVoice("speech","idle");};
       u.onend=()=>{fallbackIndex++;next();};
-      u.onerror=()=>{if(active()){done();voiceLabel(btn,"Прослушать","Системный голос недоступен — попробуйте снова");}};
-      try{TTS.speak(u);}catch(error){done();}
+      u.onerror=()=>{if(active()){done(false);voiceLabel(btn,"Прослушать","Системный голос недоступен — попробуйте снова");}};
+      try{TTS.speak(u);}catch(error){done(false);}
     };
     next();
   };
@@ -4047,6 +4050,14 @@ function finishBot(d,auto){
   if(auto&&voiceOn)speak(d);
 }
 window.museumStopSpeak=clearSpeech;
+ /* Используем тот же гибридный голос и словарь произношения в виртуальном зале. */
+ window.museumTourVoice=(text,onComplete)=>{
+   const message=document.createElement("div");
+   message.textContent=text;
+   return speak(message,onComplete);
+ };
+ window.museumTourCloseChat=()=>{if(!G.panel.hidden)close();};
+ window.museumTourSetTopic=id=>{if(byId[id])setTopic(byId[id]);};
 function ask(text){
   if(!text.trim()) return;
   const cmd=norm(text);
@@ -4392,5 +4403,6 @@ renderGrads(); renderSvoArchive(); document.body.dataset.era=era; renderEras(); 
 <script defer src="assets/neuroguide-voice.js?v=3"></script>
 <script defer src="assets/neuroguide-v2.js?v=4"></script>
 <script defer src="assets/neuroguide-ai.js?v=bibliography-1"></script>
+<script defer src="assets/neuroguide-tour.js?v=1"></script>
 </body>
 </html>
