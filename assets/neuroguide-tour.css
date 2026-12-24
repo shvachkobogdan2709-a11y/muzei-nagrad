@@ -70,3 +70,5 @@
 #ngTour .ngt-portrait[data-costume=ussr]{background-image:url("neuroguide-ussr.webp"),url("../neurogid-full.jpg");background-position:center;background-size:cover}
 #ngTour .ngt-portrait[data-costume=rf]{background-image:url("neuroguide-rf.webp"),url("../neurogid-full.jpg");background-position:center;background-size:cover}
 @media(max-width:850px){#ngTour .ngt-controls{position:sticky;bottom:0;background:var(--velvet);border-top:1px solid var(--line);z-index:2;box-shadow:0 -4px 12px #0005}#ngTour .ngt-conf{padding-top:10px}}
+/* While 3D loads, keep the catalogue image visible instead of a blank showcase. */
+#ngTour .ngt-display>model-viewer.ngt-model-loading{opacity:0;pointer-events:none}

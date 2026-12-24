@@ -71,6 +71,13 @@
   const button=act=>dialog.querySelector('[data-ngt="'+act+'"]');
   const select=$("ngtRoute");
   routes.forEach(r=>{const o=document.createElement("option");o.value=r.id;o.textContent=r.name+" · "+r.items.length;select.append(o);});
+  let webglAvailable;
+  function supports3D(){
+    if(webglAvailable!==undefined)return webglAvailable;
+    try{const c=document.createElement("canvas"),gl=c.getContext("webgl2");webglAvailable=!!gl;gl?.getExtension("WEBGL_lose_context")?.loseContext();}
+    catch{webglAvailable=false;}return webglAvailable;
+  }
+  ["empire","ussr","rf"].forEach(era=>{const img=new Image();img.src="assets/neuroguide-"+era+".webp";});
   let route=routes[0], pos=0, phase=0, phases=[], running=false, finished=false, started=false, awaitingNext=false;
   let voice=true, auto=true;
   try{voice=localStorage.getItem("guide-voice")!=="off";}catch{}
@@ -128,29 +135,33 @@
   function showSchematic(a){
     if($("ngtVisual").querySelector("svg"))return;
     const wrap=document.createElement("div");wrap.innerHTML=emblem(a);
-    const svg=wrap.querySelector("svg");if(svg){svg.hidden=mode==="model";$("ngtVisual").append(svg);}
+    const svg=wrap.querySelector("svg");if(svg){svg.hidden=mode==="model"&&!!currentModel?.loaded;$("ngtVisual").append(svg);}
     $("ngtArtNote").textContent="Условная схема экспоната";
   }
   function view(next){
     const a=current(),visual=$("ngtVisual"),src=awardModelSources[a.id];
     clearTimeout(modelTimer);modelTimer=0;
     if(next==="model"&&src){
+      if(!supports3D()){view("photo");$("ngtArtNote").textContent="3D недоступно на этом устройстве — показано изображение";return;}
       mode="model";
       if(!currentModel){
         const m=document.createElement("model-viewer");currentModel=m;
         m.alt="Объёмная реконструкция: "+a.name;
         m.setAttribute("camera-controls","");
+        m.setAttribute("loading","eager");
+        m.classList.add("ngt-model-loading");
         m.setAttribute("touch-action","pan-y");
         m.setAttribute("camera-orbit","0deg 75deg 105%");
         m.setAttribute("field-of-view","32deg");
         m.setAttribute("shadow-intensity","0.8");
         m.setAttribute("rotation-per-second","18deg");
-        m.addEventListener("load",()=>{if(currentModel===m&&mode==="model"){clearTimeout(modelTimer);$("ngtArtNote").textContent="3D-реконструкция, не музейный скан";}});
+        m.addEventListener("load",()=>{if(currentModel===m&&mode==="model"){clearTimeout(modelTimer);m.classList.remove("ngt-model-loading");[...visual.children].filter(x=>x!==m).forEach(x=>x.hidden=true);$("ngtArtNote").textContent="3D-реконструкция, не музейный скан";}});
         m.addEventListener("error",()=>{if(currentModel===m&&mode==="model"){view("photo");$("ngtArtNote").textContent="3D-модель недоступна — показано изображение";}});
         visual.append(m);m.src=src;m.setAttribute("src",src);
       }
       currentModel.hidden=false;
-      [...visual.children].filter(x=>x!==currentModel).forEach(x=>x.hidden=true);
+      currentModel.classList.toggle("ngt-model-loading",!currentModel.loaded);
+      [...visual.children].filter(x=>x!==currentModel).forEach(x=>x.hidden=!!currentModel.loaded||(x.tagName==="IMG"&&x.complete&&!x.naturalWidth));
       if(!reduced&&running)currentModel.setAttribute("auto-rotate","");
       $("ngtArtNote").textContent=currentModel.loaded?"3D-реконструкция, не музейный скан":"Загрузка 3D-реконструкции…";
       if(!currentModel.loaded)modelTimer=setTimeout(()=>{if(mode==="model"){view("photo");$("ngtArtNote").textContent="3D-модель пока не загрузилась";}},15000);
