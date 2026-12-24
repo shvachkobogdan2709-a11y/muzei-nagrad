@@ -108,7 +108,7 @@
     const enter=!last||eraOf(last)!==e;
     const p=[];
     if(pos===0&&!welcomeDone)p.push({label:"Вступительное слово",text:welcomeText(),welcome:true});
-    const intro=[enter?"Мы в зале «"+eraData.name+"».":"",a.name+".",a.est?"Дата учреждения: "+punct(a.est):"",take(a.history,2),a.statute?"Кому и за что вручали: "+punct(take(a.statute,2)):""].filter(Boolean).map(punct).join(" ");
+    const intro=[enter?"Мы в зале «"+eraData.name+"».":"",a.name+".",a.est?"Дата и этапы: "+punct(a.est):"",take(a.history,2),a.statute?"Кому и за что вручали: "+punct(take(a.statute,2)):""].filter(Boolean).map(punct).join(" ");
     p.push({label:"История награды",text:intro});
     if(clean(a.look))p.push({label:"Рассмотрим экспонат",text:"Обратите внимание на внешний вид. "+punct(take(a.look,3)),view:"model"});
     if(clean(a.fact))p.push({label:"Интересный факт",text:punct(take(a.fact,2))});
