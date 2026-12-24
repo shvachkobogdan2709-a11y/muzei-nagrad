@@ -4,9 +4,11 @@ on:
     branches: [neuroguide-history-v3, main]
     paths:
       - 'assets/neuroguide-ai.js'
+      - 'assets/neuroguide-museum.js'
       - 'assets/neuroguide-voice.js'
       - '**.html'
       - 'tests/neuroguide-history*'
+      - 'tests/neuroguide-museum*'
       - 'tests/neuroguide-voice*'
       - '.github/workflows/neuroguide-history-check.yml'
 permissions:
@@ -21,6 +23,8 @@ jobs:
         with:
           node-version: '22'
       - run: node --check assets/neuroguide-ai.js
+      - run: node --check assets/neuroguide-museum.js
+      - run: node tests/neuroguide-museum.cjs
       - run: node tests/neuroguide-history.cjs
       - run: node tests/neuroguide-history-bibliography.cjs
       - run: node tests/neuroguide-own.mjs
