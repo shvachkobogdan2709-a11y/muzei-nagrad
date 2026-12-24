@@ -4,9 +4,11 @@
   if (typeof AWARDS === "undefined" || typeof routeOrder !== "function") return;
   const order = routeOrder();
   const byEra = id => order.filter(a => eraOf(a) === id);
+  const lessons=[{"id":"lesson-epochs","name":"Наградные традиции трёх эпох","goal":"Сравнить названия, символы и исторический контекст наград.","items":["imp-andrew","imp-nevsky","nevsky","rf-andrew","rf-nevsky"],"questions":["Что о времени учреждения говорит название награды?","Какие сведения об эпохе дают её название и знаки?","Сравните этот знак с предыдущим: что изменилось?","Почему совпадение названий ещё не означает одинаковый статут?","Что подтвердят документы, а что можно заметить по изображению?"],"end":"Назовите два сходства и два различия между наградами трёх эпох."},{"id":"lesson-civil","name":"Труд, культура и спасение людей","goal":"Разобраться, как наградные системы отражают общественно значимые заслуги.","items":["imp-rescue","labour-banner","drowning","rf-pirogov","rf-pushkin","rf-rescue"],"questions":["Что можно узнать о назначении награды из её названия?","Как трудовые заслуги отражаются в символике?","Что общего у этой и имперской медали за спасение?","Какова связь названия ордена с историей медицины?","Какие заслуги в области культуры отмечает награда?","Сопоставьте назначение медалей за спасение людей в разных эпохах."],"end":"Объясните, почему награды могут рассказывать об истории труда, науки и культуры."},{"id":"lesson-labour","name":"История труда и повседневности СССР","goal":"Рассмотреть трудовые награды как источники по истории общества.","items":["labour-valor","labour-distinction","home-front","labour-glory","veteran"],"questions":["Что означает понятие трудовой доблести в историческом документе?","Сравните основания учреждения двух медалей.","Что эта награда сообщает о жизни людей в годы войны?","Какие различия между орденом и медалью видны в карточках?","Как менялись понятия трудовых заслуг со временем?"],"end":"Составьте небольшой рассказ об истории труда на основе двух наград и их источников."},{"id":"lesson-sources","name":"Историк в музее: работа с источниками","goal":"Научиться отличать исторический документ, музейный предмет, фотографию и цифровую реконструкцию.","items":["imp-1812","imp-rescue","labour-banner","twenty","rf-pushkin"],"questions":["Найдите дату учреждения и ссылку на источник. Что именно подтверждает ссылка?","Можно ли по фотографии установить материал и подлинность предмета? Почему?","Чем музейное описание отличается от официального документа?","Чем юбилейная награда отличается от награды за конкретную заслугу?","Какие сведения карточки можно проверить по нормативному документу?"],"end":"Выберите один экспонат, запишите название источника и отдельно — подтверждённый факт и вопрос, требующий дальнейшей проверки."}];
   const routes = [
     {id:"overview", name:"Обзор трёх эпох", items:["imp-andrew","imp-catherine","imp-rescue","gold-star","labour-banner","drowning","rf-andrew","rf-pirogov","rf-rescue"].map(id=>byId[id]).filter(Boolean)},
     ...ERAS.map(e=>({id:e.id,name:e.name,items:byEra(e.id)})),
+    ...lessons.map(l=>({...l,name:"Урок · "+l.name,items:l.items.map(id=>byId[id]).filter(Boolean)})),
     {id:"all",name:"Вся коллекция",items:order}
   ].filter(r=>r.items.length);
   const eraClothes={empire:"Мундир имперской эпохи",ussr:"Форма советской эпохи",rf:"Современная форма"};
@@ -22,6 +24,7 @@
     <div class="ngt-route">
       <div><label for="ngtRoute">Маршрут</label><select id="ngtRoute"></select></div>
       <div class="ngt-count" id="ngtCount"><b>1 / 9</b> экспонатов</div>
+      <div id="ngtLesson" class="ngt-lesson" hidden></div>
       <progress class="ngt-progress" id="ngtProgress" max="1" value="0" aria-label="Ход экскурсии"></progress>
     </div>
     <div class="ngt-stage">
@@ -47,6 +50,7 @@
         <div class="ngt-story-meta" id="ngtYear"></div>
         <div class="ngt-phase" id="ngtPhase"></div>
         <p class="ngt-narration" id="ngtNarration" aria-live="polite"></p>
+        <div id="ngtQuestion" class="ngt-question" hidden></div>
         <div class="ngt-source">Источник: карточка экспоната в коллекции музея.</div>
         <div class="ngt-story-actions">
           <button type="button" data-ngt="card">Карточка и источники ↗</button>
@@ -77,7 +81,7 @@
     try{const c=document.createElement("canvas"),gl=c.getContext("webgl2");webglAvailable=!!gl;gl?.getExtension("WEBGL_lose_context")?.loseContext();}
     catch{webglAvailable=false;}return webglAvailable;
   }
-  ["empire","ussr","rf"].forEach(era=>{const img=new Image();img.src="assets/neuroguide-"+era+".webp";});
+  let initialized=false;
   let route=routes[0], pos=0, phase=0, phases=[], running=false, finished=false, started=false, awaitingNext=false, welcomeDone=false;
   let voice=true, auto=true;
   try{voice=localStorage.getItem("guide-voice")!=="off";}catch{}
@@ -94,7 +98,7 @@
     rf:"Сегодня мы познакомимся с наградами Российской Федерации и их связью с историей предыдущих эпох.",
     all:"Сегодня мы познакомимся со всей коллекцией музея: наградами Российской империи, Советского Союза и Российской Федерации."
   };
-  function welcomeText(){return "Здравствуйте! Добро пожаловать в Музей воинской славы школы номер шесть посёлка Рефтинский. Я Нейрогид, ваш виртуальный экскурсовод. "+welcomeRoute[route.id]+" Мы узнаем, когда учреждали награды, за какие заслуги их вручали и как они выглядят. Я буду показывать экспонаты и рассказывать об их истории. Вы можете в любой момент поставить экскурсию на паузу или задать мне вопрос. Начнём!";}
+  function welcomeText(){return "Здравствуйте! Добро пожаловать в Музей воинской славы школы номер шесть посёлка Рефтинский. Я Нейрогид, ваш виртуальный экскурсовод. "+(route.goal?"Цель учебной экскурсии — "+route.goal:welcomeRoute[route.id])+" Мы узнаем, когда учреждали награды, за какие заслуги их вручали и как они выглядят. Я буду показывать экспонаты и рассказывать об их истории. Вы можете в любой момент поставить экскурсию на паузу или задать мне вопрос. Начнём!";}
   function plan(a){
     const e=eraOf(a), eraData=ERAS.find(x=>x.id===e), last=pos?route.items[pos-1]:null;
     const enter=!last||eraOf(last)!==e;
@@ -104,6 +108,7 @@
     p.push({label:"История награды",text:intro});
     if(clean(a.look))p.push({label:"Рассмотрим экспонат",text:"Обратите внимание на внешний вид. "+punct(take(a.look,3)),view:"model"});
     if(clean(a.fact))p.push({label:"Интересный факт",text:punct(take(a.fact,2))});
+    if(route.goal){p.push({label:"Вопрос для обсуждения",text:route.questions[pos],question:true});if(pos===route.items.length-1)p.push({label:"Итоги урока",text:route.end,question:true});}
     return p;
   }
   function status(label,state="idle"){dialog.dataset.state=state;$("ngtStatus").textContent=label;}
@@ -128,8 +133,8 @@
     if(started&&!finished&&!awaitingNext)hint("При продолжении Нейрогид повторит текущий фрагмент.");
   }
   function progress(){
-    const b=document.createElement("b");b.textContent=(pos+1)+" / "+route.items.length;
-    $("ngtCount").replaceChildren(b,document.createTextNode("экспонатов"));
+    const b=document.createElement("b");b.textContent=phases[phase]?.welcome?"Вступление":(pos+1)+" / "+route.items.length;
+    $("ngtCount").replaceChildren(b,document.createTextNode(phases[phase]?.welcome?route.items.length+" экспонатов":"экспонатов"));
     $("ngtProgress").value=finished?1:(pos+(phase/phases.length))/route.items.length;
   }
   function renderPhoto(a){
@@ -166,7 +171,8 @@
         m.setAttribute("rotation-per-second","18deg");
         m.addEventListener("load",()=>{if(currentModel===m&&mode==="model"){clearTimeout(modelTimer);m.classList.remove("ngt-model-loading");[...visual.children].filter(x=>x!==m).forEach(x=>x.hidden=true);$("ngtArtNote").textContent="3D-реконструкция, не музейный скан";}});
         m.addEventListener("error",()=>{if(currentModel===m&&mode==="model"){view("photo");$("ngtArtNote").textContent="3D-модель недоступна — показано изображение";}});
-        visual.append(m);m.src=src;m.setAttribute("src",src);
+        visual.append(m);m.setAttribute("src",src);
+        window.loadMuseumModelViewer?.().catch(()=>{if(currentModel===m&&mode==="model"){view("photo");$("ngtArtNote").textContent="3D-просмотрщик недоступен — показано изображение";}});
       }
       currentModel.hidden=false;
       currentModel.classList.toggle("ngt-model-loading",!currentModel.loaded);
@@ -191,6 +197,9 @@
     $("ngtYear").textContent=p.welcome?"Ваш виртуальный экскурсовод":(a.est||String(a.year));
     $("ngtPhase").textContent=p.label;
     $("ngtNarration").textContent=p.text;
+    $("ngtLesson").hidden=!route.goal;$("ngtLesson").textContent=route.goal||"";
+    $("ngtQuestion").hidden=Boolean(!route.goal||p.welcome||p.question);$("ngtQuestion").textContent=route.goal?"Обсудите: "+route.questions[pos]:"";
+    if(p.question)dialog.dataset.question="true";else delete dialog.dataset.question;
     if(p.view==="model"&&!chosenView&&awardModelSources[current().id])view("model");
     progress();
   }
@@ -247,7 +256,7 @@
     markSeen(current().id);
     if(pos===route.items.length-1){
       stopPlayback();finished=true;status("Экскурсия завершена");progress();controls();
-      hint("Маршрут завершён. Можно выбрать другую эпоху или начать сначала.");
+      hint(route.goal?"Урок завершён. "+route.end:"Маршрут завершён. Можно выбрать другую эпоху или начать сначала.");
       if(currentModel)currentModel.removeAttribute("auto-rotate");
       return;
     }
@@ -270,11 +279,13 @@
   }
   function choose(){
     stopPlayback();route=routes.find(r=>r.id===select.value)||routes[0];pos=0;started=false;finished=false;awaitingNext=false;welcomeDone=false;
-    renderStop();status("Готов к экскурсии");hint("Нажмите «Начать», чтобы запустить экскурсию.");
+    auto=!route.goal;renderStop();status("Готов к экскурсии");hint(route.goal?"Нажмите «Начать». В учебном режиме Нейрогид остановится после каждого экспоната для обсуждения.":"Нажмите «Начать», чтобы запустить экскурсию.");
   }
   function open(trigger){
     opener=trigger||document.activeElement;
     window.museumTourCloseChat?.();window.museumStopSpeak?.();window.museumStopRec?.();
+    if(trigger?.dataset.lesson&&routes.some(r=>r.id===trigger.dataset.lesson)){select.value=trigger.dataset.lesson;choose();initialized=true;}
+    if(!initialized){renderStop();status("Готов к экскурсии");initialized=true;}
     if(!dialog.open){dialog.showModal();select.focus({preventScroll:true});}
   }
   function close(){
@@ -315,5 +326,4 @@
     if(e.detail.state==="speaking")status("Нейрогид рассказывает","speaking");
     if(e.detail.state==="thinking")status("Готовлю рассказ…","thinking");
   });
-  renderStop();status("Готов к экскурсии");
 })();

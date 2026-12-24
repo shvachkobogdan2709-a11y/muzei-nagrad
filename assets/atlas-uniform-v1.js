@@ -380,7 +380,7 @@
       if(url||pending)return;
       pending=true;status.textContent="Загрузка кителя и награды…";
       try{
-        const [j,a]=await Promise.all([getJacket(Boolean(placement.soviet)),load(new URL(root.dataset.modelSrc,document.baseURI).href)]);
+        const [j,a]=await Promise.all([getJacket(Boolean(placement.soviet)),load(new URL(root.dataset.modelSrc,document.baseURI).href),window.loadMuseumModelViewer?.()]);
         const blob=compose(j,a,placement);if(disposed||!root.isConnected)return;
         url=URL.createObjectURL(blob);viewer.setAttribute("src",url);
       }catch(e){if(!disposed)status.textContent="Не удалось загрузить китель. Нажмите «На кителе» для повтора.";console.warn("Atlas uniform",e);}

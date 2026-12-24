@@ -710,7 +710,7 @@ function createMuseumBibliography(sourceEntries,legacyEntries=[]){
     byUrl.set(entry.url,{...entry,id:old?.id||"legacy"});
   }
   for(const entry of byUrl.values()){
-    const category=categories.find(c=>c.ids.has(entry.id))||categories[3];
+    const category=categories.find(c=>c.ids.has(entry.id))||categories[entry.category]||categories[3];
     category.entries.push(entry);
   }
   for(const category of categories)category.entries.sort((a,b)=>a.title.localeCompare(b.title,"ru"));
@@ -797,7 +797,7 @@ if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumHisto
 if(typeof window!=="undefined"){
   const historyGuide=createMuseumHistoryGuide();
   window.museumCatalogPassages=museumCatalogPassages;
-  if(typeof document!=="undefined")renderMuseumBibliography(document.getElementById("sources"),historyGuide.sourceEntries());
+  if(typeof document!=="undefined")renderMuseumBibliography(document.getElementById("sources"),[...(window.museumAwardSources?.sourceEntries()||[]),...historyGuide.sourceEntries()]);
   window.museumHistory={
     answer:(raw,opts)=>historyGuide.answer(raw,opts),
     render(historical,esc){

@@ -1,9 +1,13 @@
 name: Neuroguide historical knowledge check
 on:
   push:
-    branches: [neuroguide-history-v3, main]
+    branches: [neuroguide-history-v3, museum-upgrade-check, main]
     paths:
       - 'assets/neuroguide-ai.js'
+      - 'assets/museum-*.js'
+      - 'assets/museum-*.css'
+      - 'assets/neuroguide-tour.js'
+      - 'tests/museum-upgrade*'
       - 'assets/neuroguide-museum.js'
       - 'assets/neuroguide-voice.js'
       - '**.html'
@@ -23,6 +27,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --check assets/neuroguide-ai.js
+      - run: node tests/museum-upgrade.cjs
       - run: node --check assets/neuroguide-museum.js
       - run: node tests/neuroguide-museum.cjs
       - run: node tests/neuroguide-history.cjs
@@ -38,3 +43,4 @@ jobs:
           python3 -m http.server 8765 >/tmp/history-http.log 2>&1 &
           node tests/neuroguide-history-browser.cjs
           node tests/neuroguide-history-bibliography-browser.cjs
+          node tests/museum-upgrade-browser.cjs

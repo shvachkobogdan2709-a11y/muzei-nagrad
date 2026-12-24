@@ -579,12 +579,14 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
 @media(max-width:340px){#hallList .grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#hallList .card,#hallList .card .stand img,#hallList .card .stand svg{transition:none;transform:none}}
 </style>
-<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.1.0/dist/model-viewer.min.js"></script>
+<script defer src="assets/museum-polish.js?v=1"></script>
+<script src="assets/museum-award-sources.js?v=1"></script>
 <style>main > .mp-hidden{display:none!important}</style>
 <link rel="stylesheet" href="hall-design.css?v=5">
-<script defer src="assets/atlas-uniform-v1.js?v=imperial1"></script>
+<script defer src="assets/atlas-uniform-v1.js?v=imperial2"></script>
 <link rel="stylesheet" href="assets/neuroguide-v2.css?v=5">
 <link rel="stylesheet" href="assets/neuroguide-tour.css?v=2">
+<link rel="stylesheet" href="assets/museum-polish.css?v=1">
 </head>
 <body>
 <header class="top">
@@ -636,7 +638,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
     <a class="qk" href="#svo" style="--img:url(tile-2.jpg)"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.3 5 5.2.5-3.9 3.5 1.1 5.2L12 15l-4.7 2.7 1.1-5.2L4.5 9l5.2-.5z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 20.5h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><b>Участники<br>СВО</b><i>→</i></a>
     <a class="qk" href="#quiz" style="--img:url(tile-3.jpg)"><svg viewBox="0 0 24 24"><path d="M4 5.5C6.5 4.3 9.5 4.3 12 6c2.5-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.5-1.2-8 .5-2.5-1.7-5.5-1.7-8-.5z M12 6v13.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><b>Викторина<br>«Проверь себя»</b><i>→</i></a>
     <div class="qk-guide">
-      <div><b>Нейрогид</b><span>Ваш цифровой экскурсовод</span><button type="button" class="btn-o" data-neurotour>Виртуальная экскурсия →</button><button type="button" class="ngt-chat-link" id="heroGuide">Задать вопрос</button></div>
+      <div><b>Нейрогид</b><span>Ваш цифровой экскурсовод</span><button type="button" class="btn-o" data-neurotour>Виртуальная экскурсия →</button><button type="button" class="ngt-chat-link" id="heroGuide">Задать вопрос</button><a class="ngt-chat-link" href="#tour-guides">Учебные экскурсии</a></div>
       <div class="qg-bot"><img src="neurogid-full.jpg" alt="Нейрогид — робот-экскурсовод в пилотке"><i class="qg-scan" aria-hidden="true"></i></div>
       <span class="qg-bubble" id="qgBubble" aria-hidden="true">Здравствуйте!</span>
     </div>
@@ -713,7 +715,8 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
   <section class="section" id="timeline">
     <span class="eyebrow">Хронология</span>
     <h2 id="tlTitle">Как появлялись награды</h2>
-    <p class="lead"><span id="tlLead"></span> Лента прокручивается вбок.</p>
+    <p class="lead"><span id="tlLead"></span></p>
+    <div id="tlEras" role="group" aria-label="Выбрать эпоху"></div>
     <div class="tl"><ol id="tl"></ol></div>
   </section>
 
@@ -772,6 +775,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
     <span class="eyebrow">Команда музея</span>
     <h2>Экскурсоводы</h2>
     <p class="lead">Знакомьтесь с командой музея — теми, кто помогает посетителям открывать историю через экспонаты и экскурсии.</p><p><a href="https://reft6.uralschool.ru/sveden/common" target="_blank" rel="noopener noreferrer">Официальный сайт МАОУ «СОШ № 6» — сведения о школе</a></p>
+    <section class="museum-lessons" aria-labelledby="museumLessonTitle"><h3 id="museumLessonTitle">Учебные экскурсии</h3><p>Тематические маршруты с Нейрогидом, историческими источниками и вопросами для обсуждения на уроке.</p><div class="museum-lesson-grid"><button type="button" class="museum-lesson" data-neurotour data-lesson="lesson-epochs"><b>Наградные традиции трёх эпох</b><small>Сравнить названия, символы и исторический контекст наград.</small><span>5 экспонатов · Начать →</span></button><button type="button" class="museum-lesson" data-neurotour data-lesson="lesson-civil"><b>Труд, культура и спасение людей</b><small>Разобраться, как наградные системы отражают общественно значимые заслуги.</small><span>6 экспонатов · Начать →</span></button><button type="button" class="museum-lesson" data-neurotour data-lesson="lesson-labour"><b>История труда и повседневности СССР</b><small>Рассмотреть трудовые награды как источники по истории общества.</small><span>5 экспонатов · Начать →</span></button><button type="button" class="museum-lesson" data-neurotour data-lesson="lesson-sources"><b>Историк в музее: работа с источниками</b><small>Научиться отличать исторический документ, музейный предмет, фотографию и цифровую реконструкцию.</small><span>5 экспонатов · Начать →</span></button></div></section>
     <style>
       #tour-guides .tg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),340px));gap:24px;margin-top:32px;align-items:stretch}
       #tour-guides .tg-card{min-width:0;display:flex;flex-direction:column;overflow:hidden;border:1px solid #80663d;border-radius:14px;background:linear-gradient(155deg,#28241f,#18181a 75%);color:#eee7d9;box-shadow:0 8px 24px #0003;transition:border-color .3s,box-shadow .3s}
@@ -1880,7 +1884,7 @@ document.getElementById("q").addEventListener("input",e=>{query=e.target.value.t
 function cardHTML(a){
   return `<button class="card" type="button" data-open="${a.id}" data-id="${a.id}">
     <span class="seen" ${seen.has(a.id)?"":"hidden"}>осмотрено</span>${a.inMuseum?`<span class="inmus">Есть в музее</span>`:""}
-    <span class="stand${a.photo?" ph":""}"${a.photoBg?` style="--pbg:${a.photoBg}"`:""}>${a.photo?`<img src="${({"nevsky.jpg":"nevsky-reconstruction.png","partisan.jpg":"partisan-reconstruction.png","gold-star.jpg":"gold-star-reconstruction(1).png","hammer.jpg":"hammer-reconstruction(1).png","lenin.jpg":"lenin-reconstruction(1).png","october.jpg":"october-reconstruction(1).png","labour-banner.jpg":"labour-banner-reconstruction(1).png","victory.jpg":"victory-reconstruction.png","mother.jpg":"file_0000000068b0820989526fd48aa42046.png","service.jpg":"file_0000000009d4820991f785fe64a63fe6.png","imp-rescue.jpg":"file_00000000cf4c8211b4550182128fe96e.png","patriotic.jpg":"a_crisp_high_detail_close_up_of_the_soviet_order.png"})[a.photo]||a.photo}" ${({"nevsky.jpg":"nevsky-reconstruction.png","partisan.jpg":"partisan-reconstruction.png","gold-star.jpg":"gold-star-reconstruction(1).png","hammer.jpg":"hammer-reconstruction(1).png","lenin.jpg":"lenin-reconstruction(1).png","october.jpg":"october-reconstruction(1).png","labour-banner.jpg":"labour-banner-reconstruction(1).png","victory.jpg":"victory-reconstruction.png","mother.jpg":"file_0000000068b0820989526fd48aa42046.png","service.jpg":"file_0000000009d4820991f785fe64a63fe6.png","imp-rescue.jpg":"file_00000000cf4c8211b4550182128fe96e.png","patriotic.jpg":"a_crisp_high_detail_close_up_of_the_soviet_order.png"})[a.photo]?'data-masked="1"':""} alt="${a.name}" loading="lazy">`:emblem(a)}</span>
+    <span class="stand${a.photo?" ph":""}"${a.photoBg?` style="--pbg:${a.photoBg}"`:""}>${a.photo?`<img src="${({"nevsky.jpg":"nevsky-reconstruction.png","partisan.jpg":"partisan-reconstruction.png","gold-star.jpg":"gold-star-reconstruction(1).png","hammer.jpg":"hammer-reconstruction(1).png","lenin.jpg":"lenin-reconstruction(1).png","october.jpg":"october-reconstruction(1).png","labour-banner.jpg":"labour-banner-reconstruction(1).png","victory.jpg":"victory-reconstruction.png","mother.jpg":"file_0000000068b0820989526fd48aa42046.png","service.jpg":"file_0000000009d4820991f785fe64a63fe6.png","imp-rescue.jpg":"file_00000000cf4c8211b4550182128fe96e.png","patriotic.jpg":"a_crisp_high_detail_close_up_of_the_soviet_order.png"})[a.photo]||a.photo}" ${({"nevsky.jpg":"nevsky-reconstruction.png","partisan.jpg":"partisan-reconstruction.png","gold-star.jpg":"gold-star-reconstruction(1).png","hammer.jpg":"hammer-reconstruction(1).png","lenin.jpg":"lenin-reconstruction(1).png","october.jpg":"october-reconstruction(1).png","labour-banner.jpg":"labour-banner-reconstruction(1).png","victory.jpg":"victory-reconstruction.png","mother.jpg":"file_0000000068b0820989526fd48aa42046.png","service.jpg":"file_0000000009d4820991f785fe64a63fe6.png","imp-rescue.jpg":"file_00000000cf4c8211b4550182128fe96e.png","patriotic.jpg":"a_crisp_high_detail_close_up_of_the_soviet_order.png"})[a.photo]?'data-masked="1"':""} alt="${a.name}" loading="lazy" decoding="async">`:emblem(a)}</span>
     <span class="cap"><span class="yr">${({imp:"Российская империя",ussr:"СССР",rf:"Россия"})[eraOf(a)] || ERAS.find(e=>e.id===eraOf(a)).name} · ${a.year}</span><span class="nm">${a.name}</span><span class="exhibit-cta">Изучить экспонат <span aria-hidden="true">→</span></span></span>
   </button>`;
 }
@@ -2011,12 +2015,15 @@ function renderGrads(){
 
 /* ===== ХРОНОЛОГИЯ ===== */
 function renderTimeline(){
+  document.getElementById("tlEras").innerHTML=ERAS.map(e=>`<button type="button" class="btn ghost" data-tl-era="${e.id}" aria-pressed="${era===e.id}">${e.name}</button>`).join("");
   const E=ERAS.find(e=>e.id===era);
   document.getElementById("tlTitle").textContent="Как появлялись награды: "+E.name;
   document.getElementById("tlLead").textContent=E.lead;
   const years={}; AWARDS.filter(a=>eraOf(a)===era).forEach(a=>(years[a.year]=years[a.year]||[]).push(a));
   document.getElementById("tl").innerHTML=Object.keys(years).sort().map(y=>`<li><span class="y">${y}</span><div class="items">${years[y].map(a=>`<button type="button" data-open="${a.id}">${a.name}</button>`).join("")}</div></li>`).join("");
 }
+
+document.getElementById("tlEras").addEventListener("click",e=>{const b=e.target.closest("[data-tl-era]");if(b){setEra(b.dataset.tlEra);document.querySelector(`#tlEras [data-tl-era="${era}"]`)?.focus({preventScroll:true});}});
 
 /* ===== КАРТОЧКА ЭКСПОНАТА ===== */
 const dlg=document.getElementById("dlg"), dContent=document.getElementById("dContent");
@@ -2030,14 +2037,26 @@ function mediaHTML(a){
     return `<a class="mlink" href="${m.src}" target="_blank" rel="noopener">${ICON_VID}<span>${m.caption||m.src}</span></a>`;
   }).join("")}</div>`;
 }
-function awardSourceHTML(a){const refs=[["nevsky","Орден Александра Невского, 1942 год — Государственный Русский музей, Мед.А-5294","https://rusmuseumvrm.ru/online_resources/art_gallery/100_let_ussr/index.php?lang=ru&p=0&page=1&ps=20&show=alpha&t=827"],["victory","Указ об учреждении ордена «Победа», 8 ноября 1943 г. — Президентская библиотека, ГА РФ","https://www.prlib.ru/item/1954977"],["glory","Указ об учреждении ордена Славы, 8 ноября 1943 г. — ГА РФ","https://docs.historyrussia.org/ru/nodes/300733"],["both","Учреждены ордена Победы и Славы — Президентская библиотека","https://www.prlib.ru/history/619701"],["rf","Указ Президента РФ № 1099 от 7 сентября 2010 г. — Минюст России (опубликованная редакция по 2020 г.)","https://minjust.gov.ru/ru/documents/7992/"]];const items=refs.filter(x=>x[0]===a.id||(x[0]==="both"&&["victory","glory"].includes(a.id)));return items.length?'<p>Документы и справочные материалы по награде:</p>'+items.map(x=>'<p><a href="'+x[2]+'" target="_blank" rel="noopener noreferrer">'+x[1]+'</a></p>').join(""):'<p>Индивидуальные источники ещё подбираются.</p><p><a href="#sources">Общая библиография музея</a></p>';}
+function awardSourceHTML(a){return window.museumAwardSources?.render(a.id)||'<p>Источники временно недоступны. <a href="#sources">Общая библиография музея</a></p>';}
 function initSuvorovDemo(){
  const root=dContent.querySelector("[data-suv-demo]");if(!root)return;
- const photo=root.querySelector("[data-suv-photo]"),panel=root.querySelector("[data-suv-panel]"),viewer=root.querySelector("model-viewer"),status=root.querySelector("[data-suv-status]");
- root.querySelectorAll("[data-suv-mode]").forEach(b=>b.addEventListener("click",()=>{const on=b.dataset.suvMode==="3d";photo.hidden=on;panel.hidden=!on;root.querySelectorAll("[data-suv-mode]").forEach(t=>t.setAttribute("aria-pressed",String(t===b)));if(on&&!viewer.getAttribute("src")){viewer.setAttribute("src",root.dataset.modelSrc);if(!customElements.get("model-viewer"))status.textContent="Загрузка просмотрщика…";}}));
- viewer.addEventListener("load",()=>status.textContent="Вращайте пальцем или мышью; масштаб — щипком или колесом.");
- viewer.addEventListener("error",()=>status.textContent="Не удалось загрузить модель. Переключитесь на фото.");
- root.querySelector("[data-suv-reset]").addEventListener("click",()=>{viewer.cameraOrbit="0deg 75deg 105%";viewer.fieldOfView="30deg";if(viewer.jumpCameraToGoal)viewer.jumpCameraToGoal();});
+ const photo=root.querySelector("[data-suv-photo]"),panel=root.querySelector("[data-suv-panel]"),viewer=root.querySelector("model-viewer"),status=root.querySelector("[data-suv-status]"),fallback=root.querySelector("[data-suv-fallback]");
+ const buttons=[...root.querySelectorAll("[data-suv-mode]")];let timer=0,serial=0;
+ function isActive(){return root.isConnected&&dlg.open&&!panel.hidden;}
+ function setPhoto(message){clearTimeout(timer);serial++;viewer.removeAttribute("src");photo.hidden=false;panel.hidden=true;buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.suvMode==="photo")));fallback.textContent=message;fallback.hidden=!message;}
+ buttons.forEach(b=>b.addEventListener("click",()=>{
+   const on=b.dataset.suvMode==="3d";clearTimeout(timer);const attempt=++serial;
+   photo.hidden=on;panel.hidden=!on;fallback.hidden=true;
+   buttons.forEach(t=>t.setAttribute("aria-pressed",String(t===b)));
+   if(!on)return;
+   if(viewer.loaded)return;
+   status.textContent="Загрузка 3D-реконструкции…";
+   timer=setTimeout(()=>{if(attempt===serial&&isActive())setPhoto("3D не загрузилась — показано фото. Можно повторить попытку.");},18000);
+   window.loadMuseumModelViewer().then(()=>{if(attempt===serial&&isActive())viewer.setAttribute("src",root.dataset.modelSrc);}).catch(()=>{if(attempt===serial&&isActive())setPhoto("3D-просмотрщик недоступен — показано фото. Можно повторить попытку.");});
+ }));
+ viewer.addEventListener("load",()=>{clearTimeout(timer);status.textContent="Вращайте пальцем или мышью; масштаб — щипком или колесом.";});
+ viewer.addEventListener("error",()=>{if(isActive())setPhoto("Не удалось загрузить модель — показано фото. Можно повторить попытку.");});
+ root.querySelector("[data-suv-reset]").addEventListener("click",()=>{viewer.cameraOrbit="0deg 75deg 105%";viewer.fieldOfView="30deg";viewer.jumpCameraToGoal?.();});
 }
 const awardModelSources = Object.freeze({
   "rf-suvorov-medal": "suvorov-model.glb",
@@ -2109,7 +2128,7 @@ const awardModelSources = Object.freeze({
   "rf-bravery": "models/rf/rf-bravery-relief-v1.glb",
   "rf-fellowship": "models/rf/rf-fellowship-relief-v1.glb"
 });
-function suvorovDemoHTML(a){return '<div data-suv-demo data-award-id="'+a.id+'" data-model-src="'+awardModelSources[a.id]+'"><div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px"><button type="button" class="btn ghost" data-suv-mode="photo" aria-pressed="true">Фото</button><button type="button" class="btn ghost" data-suv-mode="3d" aria-pressed="false">3D-модель</button></div><div data-suv-photo><div class="d-emb ph" style="--pbg:'+(a.photoBg||"#17171c")+'"><img src="'+a.photo+'" alt="'+a.name+'"></div><span class="zoom-hint">Нажмите на фото, чтобы увеличить</span></div><div data-suv-panel hidden><model-viewer alt="Объёмная реконструкция награды" camera-controls touch-action="none" camera-orbit="0deg 75deg 105%" field-of-view="30deg" shadow-intensity="1" style="width:100%;height:340px;background:radial-gradient(ellipse,#38332a,#171719);border-radius:14px"></model-viewer><button type="button" class="btn ghost" data-suv-reset>Сбросить</button><span class="zoom-hint" data-suv-status>Загрузка модели…</span><span class="zoom-hint">'+(a.id==="border"?"Приблизительная фотомодель по архивному снимку и фото оборотной стороны; объём и крепление условны. Не музейный скан. Текстуры загружаются с Wikimedia Commons.":awardModelSources[a.id].endsWith("-relief-v1.glb")?"Рельефная фотомодель: лицевая текстура на объёмном рельефе; крепление смоделировано условно. Не музейный скан.":awardModelSources[a.id].startsWith("models/ussr/")?"Фотомодель: лицевая фотография на объёмном контуре. Толщина, рельеф и оборотная сторона условны.":"Приблизительная 3D-реконструкция по фотографиям. Точность рельефа не подтверждена.")+'</span></div></div>';}
+function suvorovDemoHTML(a){return '<div data-suv-demo data-award-id="'+a.id+'" data-model-src="'+awardModelSources[a.id]+'"><div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px"><button type="button" class="btn ghost" data-suv-mode="photo" aria-pressed="true">Фото</button><button type="button" class="btn ghost" data-suv-mode="3d" aria-pressed="false">3D-модель</button></div><div data-suv-photo><div class="d-emb ph" style="--pbg:'+(a.photoBg||"#17171c")+'"><img src="'+a.photo+'" alt="'+a.name+'"></div><span class="zoom-hint">Нажмите на фото, чтобы увеличить</span></div><span data-suv-fallback role="status" hidden></span><div data-suv-panel hidden><model-viewer alt="Объёмная реконструкция награды" camera-controls touch-action="pan-y" camera-orbit="0deg 75deg 105%" field-of-view="30deg" shadow-intensity="1" style="width:100%;height:340px;background:radial-gradient(ellipse,#38332a,#171719);border-radius:14px"></model-viewer><button type="button" class="btn ghost" data-suv-reset>Сбросить</button><span class="zoom-hint" data-suv-status>Загрузка модели…</span><span class="zoom-hint">'+(a.id==="border"?"Приблизительная фотомодель по архивному снимку и фото оборотной стороны; объём и крепление условны. Не музейный скан. Текстуры загружаются с Wikimedia Commons.":awardModelSources[a.id].endsWith("-relief-v1.glb")?"Рельефная фотомодель: лицевая текстура на объёмном рельефе; крепление смоделировано условно. Не музейный скан.":awardModelSources[a.id].startsWith("models/ussr/")?"Фотомодель: лицевая фотография на объёмном контуре. Толщина, рельеф и оборотная сторона условны.":"Приблизительная 3D-реконструкция по фотографиям. Точность рельефа не подтверждена.")+'</span></div></div>';}
 function openAward(id){
   const a=byId[id]; if(!a) return;
   if(audBtn&&dContent.contains(audBtn)) stopRec();
@@ -4332,8 +4351,9 @@ function archiveReturnHash(){
  const pages={start:"index.html",halls:"exhibition.html",timeline:"timeline.html",svo:"heroes.html",quiz:"quiz.html","tour-guides":"guides.html",sources:"sources.html"};
  const sections=[...document.querySelector("main").children], links=[...document.querySelectorAll(".nav a")];
  function current(){const h=location.hash.slice(1);if(pages[h])return h;if(h.startsWith("hall-"))return "halls";if(h.startsWith("vet-")||h.startsWith("svo-"))return "svo";return Object.keys(pages).find(k=>location.pathname.endsWith("/"+pages[k]))||"start";}
- function show(key){if(key==="svo")syncSvoTabs();sections.forEach(el=>el.classList.toggle("mp-hidden",(pages[el.id]?el.id:"start")!==key));links.forEach(a=>{const active=a.dataset.page===key;a.classList.toggle("on",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});}
- function go(key){history.pushState(null,"",pages[key]);show(key);window.scrollTo(0,0);}
+ const titles={start:"",halls:"Залы",timeline:"Хронология",svo:"Участники СВО",quiz:"Викторина","tour-guides":"Экскурсоводы",sources:"Источники"};
+ function show(key){document.title=(titles[key]?titles[key]+" — ":"")+"Музей воинской славы";if(key==="svo")syncSvoTabs();sections.forEach(el=>el.classList.toggle("mp-hidden",(pages[el.id]?el.id:"start")!==key));links.forEach(a=>{const active=a.dataset.page===key;a.classList.toggle("on",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});}
+ function go(key){if(current()!==key||location.hash)history.pushState(null,"",pages[key]);show(key);window.scrollTo({top:0,left:0,behavior:"instant"});requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:"instant"}));}
  function goSvo(k,link){
    const url=pages.svo+"#"+k;
    if(!location.pathname.endsWith("/"+pages.svo)||location.hash!=="#"+k)history.pushState(null,"",url);
@@ -4452,8 +4472,8 @@ renderGrads(); renderSvoArchive(); syncSvoTabs(); if(location.hash.startsWith("#
 <script defer src="assets/guide-light.js?v=1"></script>
 <script defer src="assets/neuroguide-voice.js?v=4"></script>
 <script defer src="assets/neuroguide-v2.js?v=4"></script>
-<script defer src="assets/neuroguide-ai.js?v=bibliography-1"></script>
+<script defer src="assets/neuroguide-ai.js?v=bibliography-2"></script>
 <script defer src="assets/neuroguide-museum.js?v=1"></script>
-<script defer src="assets/neuroguide-tour.js?v=3"></script>
+<script defer src="assets/neuroguide-tour.js?v=4"></script>
 </body>
 </html>

@@ -1,0 +1,52 @@
+const fs=require("node:fs"),vm=require("node:vm"),assert=require("node:assert/strict");
+const html=fs.readFileSync("index.html","utf8");
+const sources=require("../assets/museum-award-sources.js");
+const data=html.slice(html.indexOf("const ERAS ="),html.indexOf("];",html.indexOf("const AWARDS ="))+2);
+const models=html.slice(html.indexOf("const awardModelSources ="),html.indexOf("function suvorovDemoHTML"));
+const ids={},buttons={},timers=new Map(),reports=[],marked=[];let dialog,seq=0,now=0;
+class El{
+ constructor(tag){this.tagName=tag.toUpperCase();this.attributes={};this.events={};this.dataset={};this.children=[];this.hidden=false;this.open=false;this.isConnected=true;this.complete=false;this.classList={add(){},remove(){},toggle(){}};}
+ set innerHTML(val){if(this.tagName==="DIALOG"){for(const m of val.matchAll(/id="(ngt[^"]+)"/g))ids[m[1]]=new El("div");for(const m of val.matchAll(/data-ngt="([^"]+)"/g))buttons[m[1]]=new El("button");ids.ngtRoute=new El("select");}else if(val.includes("<svg"))this.children.push(new El("svg"));}
+ querySelector(s){if(s.startsWith("#"))return ids[s.slice(1)];if(s.startsWith('[data-ngt="'))return buttons[s.split('"')[1]];return this.children.find(e=>e.tagName===s.toUpperCase())||null;}
+ addEventListener(n,f){(this.events[n]??=[]).push(f);}
+ emit(n,e){for(const f of this.events[n]||[])f(e);}
+ setAttribute(n,v){this.attributes[n]=String(v);}
+ getAttribute(n){return this.attributes[n];}
+ removeAttribute(n){delete this.attributes[n];}
+ append(...c){this.children.push(...c);}
+ replaceChildren(...c){this.children=c;}
+ focus(){}
+ closest(){return null;}
+ getContext(){return {getExtension(){return null;}};}
+ showModal(){this.open=true;}
+ close(){this.open=false;this.emit("close",{});}
+}
+const document=new El("document");document.body=new El("body");document.createElement=tag=>{const el=new El(tag);if(tag==="dialog")dialog=el;return el;};document.createTextNode=t=>({textContent:t});document.getElementById=()=>null;
+const window=new El("window");window.museumTourVoice=(t,finish)=>{reports.push(t);finish(true);return Promise.resolve()};window.museumStopSpeak=()=>{};window.museumStopRec=()=>{};
+window.loadMuseumModelViewer=()=>Promise.resolve();
+const sandbox={document,window,Image:class {},matchMedia:()=>({matches:false}),localStorage:{getItem:()=>null},setTimeout:(fn,delay)=>{timers.set(++seq,{fn,at:now+delay});return seq;},clearTimeout:id=>timers.delete(id),console,markSeen:id=>marked.push(id),emblem:()=>"<svg></svg>",openAward:id=>{sandbox.opened=id}};
+vm.createContext(sandbox);vm.runInContext(data+models+";const byId=Object.fromEntries(AWARDS.map(a=>[a.id,a]));const eraOf=a=>HALLS.find(h=>h.id===a.hall).era;const routeOrder=()=>HALLS.flatMap(h=>AWARDS.filter(a=>a.hall===h.id));",sandbox);
+const awardIds=vm.runInContext("AWARDS.map(a=>a.id)",sandbox);
+assert.equal(awardIds.length,83);for(const id of awardIds){assert(sources.forAward(id).length,id);assert(sources.forAward(id).every(r=>r.url.startsWith("https://")&&r.scope),id);assert(sources.render(id).includes("award-reference"));}
+assert.equal(new Set(sources.sourceEntries().map(r=>r.url)).size,92);
+for(const path of ["index.html","exhibition.html","guides.html","heroes.html","quiz.html","sources.html","timeline.html"]){
+ const s=fs.readFileSync(path,"utf8");assert(s.includes("museum-award-sources.js?v=1"));assert(s.includes("neuroguide-tour.js?v=4"));assert(s.includes("museum-polish.css?v=1"));assert.equal((s.match(/data-lesson="lesson-/g)||[]).length,4);
+ for(const m of s.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new vm.Script(m[1]);
+}
+const tour=fs.readFileSync("assets/neuroguide-tour.js","utf8");
+const lessons=JSON.parse(tour.match(/const lessons=(\[[^\n]+\]);/)[1]);
+assert.equal(lessons.length,4);for(const l of lessons){assert.equal(l.items.length,l.questions.length);assert(l.items.every(id=>awardIds.includes(id)));assert(l.goal&&l.end);}
+vm.runInContext(tour,sandbox);
+const click=act=>{const b=buttons[act];b.dataset.ngt=act;dialog.emit("click",{target:{closest:()=>b}})};
+const open=id=>{const b=new El("button");if(id)b.dataset.lesson=id;document.emit("click",{target:{closest:()=>b},preventDefault(){}})};
+const select=r=>{ids.ngtRoute.value=r;ids.ngtRoute.emit("change",{});};
+function tick(){if(!timers.size)throw Error("No scheduled event");const [id,t]=[...timers].sort((a,b)=>a[1].at-b[1].at)[0];timers.delete(id);now=t.at;t.fn();}
+assert.equal(ids.ngtRoute.children.length,9);assert.equal(ids.ngtVisual.children.length,0);
+open();assert.equal(dialog.open,true);assert.equal(ids.ngtPhase.textContent,"Вступительное слово");click("play");assert.match(reports[0],/^Здравствуйте! Добро пожаловать/);assert.match(reports[0],/трём эпохам/);tick();assert.match(ids.ngtAward.textContent,/Андрея Первозванного/);click("play");assert.equal(timers.size,0);
+for(const l of lessons){
+ click("close");open(l.id);assert.equal(ids.ngtRoute.value,l.id);assert.equal(ids.ngtLesson.textContent,l.goal);assert.match(ids.ngtNarration.textContent,/Цель учебной экскурсии/);assert.equal(buttons.auto.getAttribute("aria-pressed"),"false");click("next");assert.equal(ids.ngtQuestion.hidden,false);assert(ids.ngtQuestion.textContent.includes(l.questions[1]));click("play");
+ let tries=0;while(!buttons.play.textContent.includes("Следующий")&&tries++<12)tick();
+ assert(buttons.play.textContent.includes("Следующий"));assert(reports.includes(l.questions[1]));assert(marked.includes(l.items[1]));
+}
+click("close");assert.equal(dialog.open,false);assert.equal(timers.size,0);
+console.log("PASS: 83 exhibits, 92 award references, all seven entry pages, JS syntax, four lessons, intro, manual progression and discussion");

@@ -17,7 +17,7 @@ const {createMuseumHistoryGuide}=require("../assets/neuroguide-ai.js");
       const lib=page.locator("[data-museum-bibliography]");
       await lib.waitFor({state:"visible"});
       const guide=createMuseumHistoryGuide();
-      const expected=new Set([...guide.sourceEntries().map(e=>e.url),"https://docs.historyrussia.org/ru/nodes/300733"]);
+      const expected=new Set([...require("../assets/museum-award-sources.js").sourceEntries().map(e=>e.url),...guide.sourceEntries().map(e=>e.url),"https://docs.historyrussia.org/ru/nodes/300733"]);
       const links=await lib.locator("a[href]").evaluateAll(as=>as.map(a=>a.getAttribute("href")));
       assert.equal(links.length,expected.size);
       assert.deepEqual(new Set(links),expected);

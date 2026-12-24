@@ -1,0 +1,52 @@
+/* Museum catalogue: additional readability, source cards and lesson routes. */
+.award-references{display:grid;gap:12px;min-width:0}
+.award-reference{display:grid;gap:4px;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.award-reference>a{color:var(--gold);line-height:1.45}
+.reference-kind{font-size:.72rem;text-transform:uppercase;letter-spacing:.045em;color:var(--gold)}
+.award-reference small,.reference-note{color:var(--muted);font-size:.84rem;line-height:1.5}
+#tlEras{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+#tlEras button[aria-pressed=true]{border-color:var(--gold);color:var(--gold);background:var(--panel-2)}
+.museum-lessons{margin:28px 0 36px;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.museum-lessons h3{margin:0 0 6px;font-family:Georgia,serif;color:var(--gold)}
+.museum-lesson-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:10px;margin-top:16px}
+.museum-lesson{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:8px;padding:14px;min-width:0;min-height:110px;border:1px solid var(--line);border-radius:9px;background:var(--velvet);color:var(--ink);font:inherit;cursor:pointer}
+.museum-lesson:hover,.museum-lesson:focus-visible{border-color:var(--gold)}
+.museum-lesson b{font-size:1rem;color:var(--gold);line-height:1.4}
+.museum-lesson small{color:var(--muted);line-height:1.5}
+.museum-lesson span{color:var(--gold);margin-top:auto;font-size:.8rem}
+#ngTour .ngt-lesson{grid-column:1/-1;color:var(--gold);font-size:13px;line-height:1.45}
+#ngTour .ngt-question{border-left:2px solid var(--gold);padding:10px 12px;background:var(--panel-2);margin:8px 0;line-height:1.5;font-size:14px}
+[data-suv-fallback]{display:block;color:var(--gold);line-height:1.45;margin:8px 0;font-size:.84rem}
+[data-suv-fallback][hidden]{display:none}
+[data-suv-panel] model-viewer{display:block;max-height:46vh;min-height:180px}
+html{scroll-padding-top:100px}
+:where(button,a,select,input):focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media(max-width:700px){
+  html{scroll-padding-top:138px}
+  .top .wrap{gap:4px}
+  .nav{max-width:100%;padding-bottom:4px;scrollbar-width:thin!important}
+  .nav a{min-height:44px;display:inline-flex;align-items:center;padding:8px 10px!important}
+  .btn,.btn-o,.chip,#tlEras button{min-height:44px}
+  .tl{overflow:visible}
+  .tl ol{display:grid;min-width:0;padding:0 0 0 20px;gap:16px}
+  .tl ol::before{left:4px;right:auto;top:0;bottom:0;height:auto;width:3px}
+  .tl li{width:100%;min-width:0;padding:0}
+  .tl .y{display:block;margin-bottom:6px}
+  .tl .items{min-width:0}
+  .tl .items button{min-height:44px;width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
+  .d-top{min-width:0;gap:16px;padding:14px}
+  #dlg{width:calc(100% - 12px);max-width:100%;max-height:calc(100dvh - 12px)}
+  .d-body{min-width:0;overflow-wrap:anywhere}
+  .museum-lessons{padding:14px}
+  #ngTour .ngt-control,#ngTour .ngt-mini,#ngTour .ngt-story-actions button{min-height:44px}
+  #ngTour .ngt-story-actions button{padding:6px}
+  #ngTour .ngt-route{grid-template-columns:minmax(0,1fr) auto}
+  #ngTour .ngt-route>div{min-width:0}
+  #ngTour .ngt-route select{min-width:0;max-width:100%;font-size:16px}
+  #ngTour .ngt-count b{font-size:18px}
+  #ngTour .ngt-player{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr)}
+  #ngTour .ngt-player .ngt-control{min-width:0;padding:8px 4px;white-space:normal}
+  #guide input,#guide textarea{font-size:16px}
+  #guide #gModes button,#guide #gForm button{min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
