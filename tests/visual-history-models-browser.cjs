@@ -17,9 +17,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    console.log('PASS image decode',id,w,h);
    if(id==='border')continue;
    await page.evaluate(id=>openAward(id),id);
+   await page.waitForFunction(()=>document.querySelector('#dContent [data-suv-photo] img')?.naturalWidth>0);
    await page.locator('[data-suv-mode="3d"]').click();
-   await page.waitForFunction(()=>document.querySelector('#dContent model-viewer')?.loaded,{},{timeout:30000});
-   assert.equal(await page.locator('#dContent model-viewer').isVisible(),true);
+   await page.waitForFunction(()=>document.querySelector('#dContent [data-suv-panel] model-viewer')?.loaded,{},{timeout:30000});
+   assert.equal(await page.locator('#dContent [data-suv-panel] model-viewer').isVisible(),true);
    console.log('PASS browser model load',id);
    await page.evaluate(()=>closeDlg());
   }

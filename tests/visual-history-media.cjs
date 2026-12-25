@@ -14,6 +14,10 @@ for(const [path,mime,size,oldHash,external] of models){
  assert.equal(data.subarray(0,mime==='image/png'?8:2).toString('hex'),mime==='image/png'?'89504e470d0a1a0a':'ffd8');
  console.log('PASS texture',path,'external remaining',external);
 }
+for(const [path,model] of [['assets/award-reference/bravery-i-2023.png',models[0][0]],['assets/award-reference/fellowship-2017.jpg',models[1][0]],['assets/award-reference/border-1966.jpg',models[2][0]]]){
+ const b=fs.readFileSync(model),n=b.readUInt32LE(12),j=JSON.parse(b.toString('utf8',20,20+n)),v=j.bufferViews[j.images[0].bufferView];
+ assert.deepEqual(fs.readFileSync(path),b.subarray(n+28+v.byteOffset,n+28+v.byteOffset+v.byteLength),path);
+}
 let count=0;
 for(const path of fs.readdirSync('.').filter(p=>p.endsWith('.mp3')).sort()){
  const result=spawnSync('ffprobe',['-v','error','-select_streams','a:0','-show_entries','stream=codec_name,duration','-of','json',path],{encoding:'utf8'});assert.equal(result.status,0,result.stderr);

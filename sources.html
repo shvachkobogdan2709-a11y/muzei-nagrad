@@ -580,7 +580,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
 @media(prefers-reduced-motion:reduce){#hallList .card,#hallList .card .stand img,#hallList .card .stand svg{transition:none;transform:none}}
 </style>
 <script defer src="assets/museum-polish.js?v=1"></script>
-<script src="assets/museum-award-sources.js?v=3"></script>
+<script src="assets/museum-award-sources.js?v=4"></script>
 <style>main > .mp-hidden{display:none!important}</style>
 <link rel="stylesheet" href="hall-design.css?v=5">
 <script defer src="assets/atlas-uniform-v1.js?v=imperial2"></script>
@@ -971,7 +971,7 @@ const R = {
   redWhite:[["#f4f4f2",.1],["#c8202a",.8],["#f4f4f2",.1]],
   bravery:[["#1b1b1b",.1],["#e58a1f",.14],["#1b1b1b",.1],["#e58a1f",.14],["#f4f4f2",.06],["#c8202a",.4],["#f4f4f2",.06]],
   combatDist:[["#e58a1f",.3],["#1b1b1b",.06],["#e58a1f",.06],["#1b1b1b",.06],["#f4f4f2",.04],["#e58a1f",.48]],
-  fellowship:[["#5b9bd5",.22],["#2f8a4a",.22],["#c8202a",.12],["#2f8a4a",.22],["#5b9bd5",.22]]
+  fellowship:[["#171717",2/24],["#efa63b",8/24],["#171717",2/24],["#5b9bd5",2/24],["#2f8a4a",2/24],["#c8202a",4/24],["#2f8a4a",2/24],["#5b9bd5",2/24]]
 };
 
 const AWARDS = [
@@ -1361,7 +1361,7 @@ const AWARDS = [
     history:"Учреждена в 1950 году как отдельная награда пограничных войск.",
     fact:"Положение допускало награждение не только пограничников, но и гражданских лиц за особые заслуги в охране границ СССР.",
     q:"Её могли получить жители, помогавшие задержать нарушителя границы",
-    shape:"disc", metal:"silver", mark:"ГРАНИЦА", ribbon:R.border, photo:"https://upload.wikimedia.org/wikipedia/commons/7/79/RIAN_archive_775416_Medal_%22For_Distinction_in_Guarding_the_State_Border_of_the_USSR%22_%28cropped%29.jpg", photoBg:"#f8f9fb", media:[{type:"image",src:"https://upload.wikimedia.org/wikipedia/commons/1/17/Soviet_border_guard_medal_reverse.jpg",caption:"Оборотная сторона. Fdutil / Wikimedia Commons / CC BY-SA 3.0"}] },
+    shape:"disc", metal:"silver", mark:"ГРАНИЦА", ribbon:R.border, photo:"assets/award-reference/border-1966.jpg", photoBg:"#f8f9fb", media:[{type:"image",src:"https://upload.wikimedia.org/wikipedia/commons/1/17/Soviet_border_guard_medal_reverse.jpg",caption:"Оборотная сторона. Прежняя атрибуция Fdutil; авторство и лицензия не подтверждены."}] },
   { id:"victory-medal", hall:"medals", name:"Медаль «За победу над Германией»", sub:"Главная медаль Победы",
     year:1945, est:"9 мая 1945", material:"Латунь",
     statute:"Военнослужащим и лицам вольнонаёмного состава, участвовавшим в войне или обеспечивавшим её в воинских формированиях, согласно положению.", count:"—",
@@ -1695,7 +1695,7 @@ const AWARDS = [
     history:"Учреждена указом Президента Российской Федерации от 23 марта 2023 года № 185. Императорские медали с близким названием имели иные основания и описание.",
     fact:"Её лента наполовину в цветах ордена Мужества — красная с белым, а наполовину в цветах ордена Святого Георгия — оранжевая с чёрным.",
     q:"Лента этой медали наполовину в цветах ордена Мужества, наполовину — Георгиевская",
-    shape:"disc", metal:"silver", mark:"ЗА\nХРАБРОСТЬ", ribbon:R.bravery, photo:"https://upload.wikimedia.org/wikipedia/commons/c/c7/Medal_%22For_Bravery%22_1st_%D0%A1lass_%28Russia%29.png", media:[] },
+    shape:"disc", metal:"silver", mark:"ЗА\nХРАБРОСТЬ", ribbon:R.bravery, photo:"assets/award-reference/bravery-i-2023.png", media:[] },
 
   /* ---------- Медали ---------- */
   { id:"rf-pushkin", hall:"rf-medals", name:"Медаль Пушкина", sub:"Награда за культуру",
@@ -1745,14 +1745,14 @@ const AWARDS = [
     q:"Ведомственная медаль Минобороны, учреждённая приказом № 100 от 31 марта 2003 года",
     shape:"disc", metal:"silver", mark:"БОЕВЫЕ\nОТЛИЧИЯ", ribbon:R.combatDist, photo:"rf-combat-dist.jpg", photoBg:"#ffffff", media:[] },
   { id:"rf-fellowship", hall:"rf-dept", name:"Медаль «За укрепление боевого содружества»", sub:"Медаль Министерства обороны",
-    year:1995, est:"27 марта 1995 (приказ министра обороны)", material:"Уточняется по редакции ведомственного описания и конкретному экземпляру.",
+    year:1995, est:"27 марта 1995 (приказ министра обороны)", material:"Образец 2017 года — металл золотистого цвета; состав сплава в описании не указан.",
     statute:"За заслуги в укреплении взаимодействия и сотрудничества, определённые ведомственным положением.", count:"—",
-    look:"Щит на фоне скрещённых мечей с надписью, внизу дубовые ветви. Лента с голубыми полосами по краям и зелёными в середине, разделёнными красной полосой.",
+    look:"На образце 2017 года — щит с надписью на скрещённых мечах, обрамлённый снизу дубовыми ветвями. На ленте одна половина оранжево-чёрная, другая — красная с зелёными и голубыми полосами. На обороте — эмблема и наименование Минобороны России.",
     people:"Круг награждаемых определяется ведомственным положением.",
     history:"Ведомственная медаль Министерства обороны учреждена в 1995 году. Положение и описание изменялись, в том числе приказом № 777 от 14 декабря 2017 года.",
     fact:"Ведомственную медаль необходимо отличать от одноимённых наград других российских ведомств.",
     q:"Ведомственная награда Минобороны с названием «За укрепление боевого содружества»",
-    shape:"disc", metal:"brass", mark:"СОДРУ-\nЖЕСТВО", ribbon:R.fellowship, photo:"https://upload.wikimedia.org/wikipedia/commons/7/77/RUS_For_Strengthening_Military_Cooperation_Medal_%282017%29.jpg", media:[] }
+    shape:"disc", metal:"brass", mark:"СОДРУ-\nЖЕСТВО", ribbon:R.fellowship, photo:"assets/award-reference/fellowship-2017.jpg", media:[] }
 ];
 
 /* ===== СХЕМЫ НАГРАД (SVG) ===== */
