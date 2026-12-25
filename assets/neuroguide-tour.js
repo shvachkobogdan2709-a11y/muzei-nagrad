@@ -156,6 +156,17 @@
     const svg=wrap.querySelector("svg");if(svg){svg.hidden=mode==="model"&&!!currentModel?.loaded;$("ngtVisual").append(svg);}
     $("ngtArtNote").textContent="Условная схема экспоната";
   }
+  function modelNote(a){
+    const special={
+      "rf-merit":"Фотомодель нагрудной звезды, а не всего орденского комплекта.",
+      "rf-george":"Фотомодель знака и звезды, без чересплечной ленты; степень не атрибутирована.",
+      "rf-andrew":"Фотомодель; звенья цепи и отдельные детали условны.",
+      "rf-bravery":"Фотомодель I степени; внешняя текстура.",
+      "rf-fellowship":"Фотомодель образца 2017 года; внешняя текстура.",
+      "border":"Фотомодель по разным снимкам лицевой и оборотной стороны; принадлежность одному экземпляру не подтверждена."
+    };
+    return (special[a.id]?special[a.id]+" ":"Учебная 3D-реконструкция; рельеф, масштаб и оборотная сторона могут быть условными. ")+"Не музейный скан.";
+  }
   function view(next){
     const a=current(),visual=$("ngtVisual"),src=awardModelSources[a.id];
     clearTimeout(modelTimer);modelTimer=0;
@@ -173,7 +184,7 @@
         m.setAttribute("field-of-view","32deg");
         m.setAttribute("shadow-intensity","0.8");
         m.setAttribute("rotation-per-second","18deg");
-        m.addEventListener("load",()=>{if(currentModel===m&&mode==="model"){clearTimeout(modelTimer);m.classList.remove("ngt-model-loading");[...visual.children].filter(x=>x!==m).forEach(x=>x.hidden=true);$("ngtArtNote").textContent="3D-реконструкция, не музейный скан";}});
+        m.addEventListener("load",()=>{if(currentModel===m&&mode==="model"){clearTimeout(modelTimer);m.classList.remove("ngt-model-loading");[...visual.children].filter(x=>x!==m).forEach(x=>x.hidden=true);$("ngtArtNote").textContent=modelNote(a);}});
         m.addEventListener("error",()=>{if(currentModel===m&&mode==="model"){view("photo");$("ngtArtNote").textContent="3D-модель недоступна — показано изображение";}});
         visual.append(m);m.setAttribute("src",src);
         window.loadMuseumModelViewer?.().catch(()=>{if(currentModel===m&&mode==="model"){view("photo");$("ngtArtNote").textContent="3D-просмотрщик недоступен — показано изображение";}});
@@ -182,13 +193,13 @@
       currentModel.classList.toggle("ngt-model-loading",!currentModel.loaded);
       [...visual.children].filter(x=>x!==currentModel).forEach(x=>x.hidden=!!currentModel.loaded||(x.tagName==="IMG"&&x.complete&&!x.naturalWidth));
       if(!reduced&&running)currentModel.setAttribute("auto-rotate","");
-      $("ngtArtNote").textContent=currentModel.loaded?"3D-реконструкция, не музейный скан":"Загрузка 3D-реконструкции…";
+      $("ngtArtNote").textContent=currentModel.loaded?modelNote(a):"Загрузка 3D-реконструкции…";
       if(!currentModel.loaded)modelTimer=setTimeout(()=>{if(mode==="model"){view("photo");$("ngtArtNote").textContent="3D-модель пока не загрузилась";}},15000);
     }else{
       mode="photo";
       if(currentModel){currentModel.hidden=true;currentModel.removeAttribute("auto-rotate");}
       [...visual.children].filter(x=>x!==currentModel).forEach(x=>x.hidden=x.tagName==="IMG"&&x.complete&&!x.naturalWidth);
-      $("ngtArtNote").textContent=visual.querySelector("svg")?"Условная схема экспоната":"Изображение из коллекции музея";
+      $("ngtArtNote").textContent=visual.querySelector("svg")?"Условная схема экспоната":"Изображение из каталога; не всегда фотография подлинника";
     }
     button("photo").setAttribute("aria-pressed",String(mode==="photo"));
     button("model").setAttribute("aria-pressed",String(mode==="model"));
@@ -290,12 +301,43 @@
     window.museumTourCloseChat?.();window.museumStopSpeak?.();window.museumStopRec?.();
     const requested=trigger?.dataset.tourRoute||trigger?.dataset.lesson;
     if(requested&&routes.some(r=>r.id===requested)){select.value=requested;choose();initialized=true;}
+    const requestedAward=trigger?.dataset.tourAward;
+    if(requestedAward&&byId[requestedAward]){
+      const selected=routes.find(r=>r.id===eraOf(byId[requestedAward])&&r.items.some(a=>a.id===requestedAward));
+      if(selected){
+        stopPlayback();route=selected;select.value=route.id;pos=route.items.findIndex(a=>a.id===requestedAward);
+        started=false;finished=false;awaitingNext=false;welcomeDone=true;auto=false;initialized=true;
+        renderStop();status("Готов к рассказу");hint("Рассказ составлен из исправленной карточки. Нажмите «Начать», чтобы прослушать его.");
+      }
+    }
     if(!initialized){renderStop();status("Готов к экскурсии");initialized=true;}
     if(!dialog.open){dialog.showModal();select.focus({preventScroll:true});}
   }
   function close(){
     if(dialog.open)dialog.close();
   }
+  // Former recordings remain disabled; use narration assembled from current catalogue fields.
+  const retiredAudio=new Set(["imp-andrew","kutuzov","nakhimov","patriotic","suvorov","ushakov"]);
+  const cardBody=document.getElementById("dContent");
+  function addAuditNotes(){
+    const body=cardBody?.querySelector(".d-body"),title=body?.querySelector("#dTitle");
+    if(!body||!title)return;
+    const a=AWARDS.find(item=>item.name===title.textContent);
+    if(!a)return;
+    if(retiredAudio.has(a.id)&&!a.audio&&!body.querySelector("[data-tour-award]")){
+      const action=document.createElement("button");action.type="button";action.className="btn ghost";
+      action.dataset.neurotour="";action.dataset.tourAward=a.id;action.textContent="Актуальный рассказ Нейрогида";
+      const note=document.createElement("p");note.className="zoom-hint";
+      note.textContent="Старая запись выведена из показа после исторической проверки. Доступен рассказ по текущей карточке.";
+      body.append(action,note);
+    }
+    const panel=cardBody.querySelector("[data-suv-panel]");
+    if(panel&&!panel.querySelector("[data-model-audit]")){
+      const note=panel.querySelector("span.zoom-hint:not([data-suv-status])");
+      if(note){note.dataset.modelAudit="";note.textContent=modelNote(a);}
+    }
+  }
+  if(cardBody){new MutationObserver(addAuditNotes).observe(cardBody,{childList:true,subtree:true});addAuditNotes();}
   document.addEventListener("click",e=>{const t=e.target.closest("[data-neurotour]");if(t){e.preventDefault();open(t);}});
   dialog.addEventListener("click",e=>{
     if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close();return;}
