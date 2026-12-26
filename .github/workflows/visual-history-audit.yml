@@ -1,7 +1,7 @@
 name: Visual historical audit
 on:
   push:
-    branches: [visual-history-audit-2026-12-25, main]
+    branches: [visual-history-audit-2026-12-25, visual-history-audit-2026-12-26, main]
     paths:
       - 'assets/neuroguide-tour.js'
       - 'models/**'
@@ -24,6 +24,7 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/visual-history-audit.cjs
+      - run: node tests/visual-history-geometry.cjs
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: node tests/visual-history-media.cjs
       - run: npm install --no-save playwright @google/model-viewer@4.1.0

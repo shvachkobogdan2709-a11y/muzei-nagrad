@@ -1,7 +1,7 @@
 name: Neuroguide historical knowledge check
 on:
   push:
-    branches: [neuroguide-history-v3, museum-upgrade-check, main]
+    branches: [neuroguide-history-v3, museum-upgrade-check, visual-history-audit-2026-12-26, main]
     paths:
       - 'assets/neuroguide-ai.js'
       - 'assets/museum-*.js'

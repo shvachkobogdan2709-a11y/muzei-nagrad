@@ -580,7 +580,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
 @media(prefers-reduced-motion:reduce){#hallList .card,#hallList .card .stand img,#hallList .card .stand svg{transition:none;transform:none}}
 </style>
 <script defer src="assets/museum-polish.js?v=1"></script>
-<script src="assets/museum-award-sources.js?v=4"></script>
+<script src="assets/museum-award-sources.js?v=5"></script>
 <style>main > .mp-hidden{display:none!important}</style>
 <link rel="stylesheet" href="hall-design.css?v=5">
 <script defer src="assets/atlas-uniform-v1.js?v=imperial2"></script>
@@ -1361,7 +1361,7 @@ const AWARDS = [
     history:"Учреждена в 1950 году как отдельная награда пограничных войск.",
     fact:"Положение допускало награждение не только пограничников, но и гражданских лиц за особые заслуги в охране границ СССР.",
     q:"Её могли получить жители, помогавшие задержать нарушителя границы",
-    shape:"disc", metal:"silver", mark:"ГРАНИЦА", ribbon:R.border, photo:"assets/award-reference/border-1966.jpg", photoBg:"#f8f9fb", media:[{type:"image",src:"https://upload.wikimedia.org/wikipedia/commons/1/17/Soviet_border_guard_medal_reverse.jpg",caption:"Оборотная сторона. Прежняя атрибуция Fdutil; авторство и лицензия не подтверждены."}] },
+    shape:"disc", metal:"silver", mark:"ГРАНИЦА", ribbon:R.border, photo:"assets/award-reference/border-1966.jpg", photoBg:"#f8f9fb", media:[{type:"image",src:"assets/award-reference/border-reverse-2012.png",caption:"Оборотная сторона. Fdutil, 07.04.2012 / Wikimedia Commons / CC BY-SA 3.0; снимок другого или неустановленного экземпляра."}] },
   { id:"victory-medal", hall:"medals", name:"Медаль «За победу над Германией»", sub:"Главная медаль Победы",
     year:1945, est:"9 мая 1945", material:"Латунь",
     statute:"Военнослужащим и лицам вольнонаёмного состава, участвовавшим в войне или обеспечивавшим её в воинских формированиях, согласно положению.", count:"—",
@@ -2163,7 +2163,7 @@ const awardModelSources = Object.freeze({
   "rf-bravery": "models/rf/rf-bravery-relief-v1.glb",
   "rf-fellowship": "models/rf/rf-fellowship-relief-v1.glb"
 });
-function suvorovDemoHTML(a){return '<div data-suv-demo data-award-id="'+a.id+'" data-model-src="'+awardModelSources[a.id]+'"><div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px"><button type="button" class="btn ghost" data-suv-mode="photo" aria-pressed="true">Фото</button><button type="button" class="btn ghost" data-suv-mode="3d" aria-pressed="false">3D-модель</button></div><div data-suv-photo><div class="d-emb ph" style="--pbg:'+(a.photoBg||"#17171c")+'"><img src="'+a.photo+'" alt="'+a.name+'"></div><span class="zoom-hint">Нажмите на фото, чтобы увеличить</span></div><span data-suv-fallback role="status" hidden></span><div data-suv-panel hidden><model-viewer alt="Объёмная реконструкция награды" camera-controls touch-action="pan-y" camera-orbit="0deg 75deg 105%" field-of-view="30deg" shadow-intensity="1" style="width:100%;height:340px;background:radial-gradient(ellipse,#38332a,#171719);border-radius:14px"></model-viewer><button type="button" class="btn ghost" data-suv-reset>Сбросить</button><span class="zoom-hint" data-suv-status>Загрузка модели…</span><span class="zoom-hint">'+(a.id==="border"?"Приблизительная фотомодель по архивному снимку и фото оборотной стороны; объём и крепление условны. Не музейный скан. Лицевая текстура встроена; оборотная загружается с Wikimedia Commons.":awardModelSources[a.id].endsWith("-relief-v1.glb")?"Рельефная фотомодель: лицевая текстура на объёмном рельефе; крепление смоделировано условно. Не музейный скан.":awardModelSources[a.id].startsWith("models/ussr/")?"Фотомодель: лицевая фотография на объёмном контуре. Толщина, рельеф и оборотная сторона условны.":"Приблизительная 3D-реконструкция по фотографиям. Точность рельефа не подтверждена.")+'</span></div></div>';}
+function suvorovDemoHTML(a){return '<div data-suv-demo data-award-id="'+a.id+'" data-model-src="'+awardModelSources[a.id]+'"><div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px"><button type="button" class="btn ghost" data-suv-mode="photo" aria-pressed="true">Фото</button><button type="button" class="btn ghost" data-suv-mode="3d" aria-pressed="false">3D-модель</button></div><div data-suv-photo><div class="d-emb ph" style="--pbg:'+(a.photoBg||"#17171c")+'"><img src="'+a.photo+'" alt="'+a.name+'"></div><span class="zoom-hint">Нажмите на фото, чтобы увеличить</span></div><span data-suv-fallback role="status" hidden></span><div data-suv-panel hidden><model-viewer alt="Объёмная реконструкция награды" camera-controls touch-action="pan-y" camera-orbit="0deg 75deg 105%" field-of-view="30deg" shadow-intensity="1" style="width:100%;height:340px;background:radial-gradient(ellipse,#38332a,#171719);border-radius:14px"></model-viewer><button type="button" class="btn ghost" data-suv-reset>Сбросить</button><span class="zoom-hint" data-suv-status>Загрузка модели…</span><span class="zoom-hint">'+(a.id==="border"?"Приблизительная фотомодель по архивному снимку и фото оборотной стороны; объём и крепление условны. Не музейный скан. Обе текстуры встроены; снимки не обязательно одного экземпляра.":awardModelSources[a.id].endsWith("-relief-v1.glb")?"Рельефная фотомодель: лицевая текстура на объёмном рельефе; крепление смоделировано условно. Не музейный скан.":awardModelSources[a.id].startsWith("models/ussr/")?"Фотомодель: лицевая фотография на объёмном контуре. Толщина, рельеф и оборотная сторона условны.":"Приблизительная 3D-реконструкция по фотографиям. Точность рельефа не подтверждена.")+'</span></div></div>';}
 function openAward(id){
   const a=byId[id]; if(!a) return;
   if(audBtn&&dContent.contains(audBtn)) stopRec();
@@ -2182,7 +2182,7 @@ function openAward(id){
         ${eraOf(a)==="ussr"?`<a class="btn ghost" href="soviet.html?v=2&amp;award=${encodeURIComponent(a.id)}" target="_blank" rel="noopener">Примерить и сравнить на кителе ↗</a>`:""}
         ${eraOf(a)==="rf"?`<a class="btn ghost" href="rf.html?v=1&amp;award=${encodeURIComponent(a.id)}" target="_blank" rel="noopener">Примерить и сравнить на кителе ↗</a>`:""}
         ${a.id==="rf-bravery"?`<p class="zoom-hint">Образец I степени. <a href="https://commons.wikimedia.org/wiki/File:Medal_%22For_Bravery%22_1st_%D0%A1lass_(Russia).png" target="_blank" rel="noopener">Официальный рисунок, указ Президента РФ № 185 от 23.03.2023; Wikimedia Commons, PD-RU-exempt</a>.</p>`:a.id==="rf-fellowship"?`<p class="zoom-hint">Образец 2017 года. <a href="https://commons.wikimedia.org/wiki/File:RUS_For_Strengthening_Military_Cooperation_Medal_(2017).jpg" target="_blank" rel="noopener">Официальный рисунок, приказ Минобороны РФ № 777 от 14.12.2017; Wikimedia Commons, PD-RU-exempt</a>.</p>`:""}
-        ${a.id==="border"?`<p class="zoom-hint">Фото и текстуры: <a href="https://commons.wikimedia.org/wiki/File:RIAN_archive_775416_Medal_%22For_Distinction_in_Guarding_the_State_Border_of_the_USSR%22_(cropped).jpg" target="_blank" rel="noopener">архив РИА Новости №775416 / Д. Чернов</a>, <a href="https://commons.wikimedia.org/wiki/File:Soviet_border_guard_medal_reverse.jpg" target="_blank" rel="noopener">фото оборотной стороны (прежняя атрибуция Fdutil; не подтверждена)</a>. Лицевой снимок и его адаптация: <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.</p>`:""}
+        ${a.id==="border"?`<p class="zoom-hint">Фото и текстуры: <a href="https://commons.wikimedia.org/wiki/File:RIAN_archive_775416_Medal_%22For_Distinction_in_Guarding_the_State_Border_of_the_USSR%22_(cropped).jpg" target="_blank" rel="noopener">архив РИА Новости №775416 / Д. Чернов</a>, <a href="https://commons.wikimedia.org/wiki/File:Soviet_border_guard_medal_reverse.jpg" target="_blank" rel="noopener">фото оборотной стороны / Fdutil, 07.04.2012</a>. Оба снимка и объёмная фотоадаптация: <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.</p>`:""}
         <dl>
           <dt>Дата и этапы</dt><dd>${a.est}</dd>
           <dt>За что</dt><dd>${a.statute}</dd>
@@ -4508,6 +4508,6 @@ renderGrads(); renderSvoArchive(); syncSvoTabs(); if(location.hash.startsWith("#
 <script defer src="assets/neuroguide-v2.js?v=4"></script>
 <script defer src="assets/neuroguide-ai.js?v=bibliography-2"></script>
 <script defer src="assets/neuroguide-museum.js?v=1"></script>
-<script defer src="assets/neuroguide-tour.js?v=7"></script>
+<script defer src="assets/neuroguide-tour.js?v=8"></script>
 </body>
 </html>

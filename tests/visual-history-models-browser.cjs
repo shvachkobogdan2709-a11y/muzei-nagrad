@@ -15,7 +15,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    const dims=await page.evaluate(async path=>{const b=await (await fetch(path)).arrayBuffer(),d=new DataView(b),n=d.getUint32(12,true),j=JSON.parse(new TextDecoder().decode(b.slice(20,20+n))),i=j.images[0],v=j.bufferViews[i.bufferView],start=n+28+(v.byteOffset||0),bitmap=await createImageBitmap(new Blob([b.slice(start,start+v.byteLength)],{type:i.mimeType}));const out=[bitmap.width,bitmap.height];bitmap.close();return out;},path);
    assert.deepEqual(dims,[w,h]);
    console.log('PASS image decode',id,w,h);
-   if(id==='border')continue;
+   if(id==='border'){
+    const dims=await page.evaluate(async path=>{const b=await (await fetch(path)).arrayBuffer(),d=new DataView(b),n=d.getUint32(12,true),j=JSON.parse(new TextDecoder().decode(b.slice(20,20+n))),i=j.images[1],v=j.bufferViews[i.bufferView],start=n+28+v.byteOffset,bitmap=await createImageBitmap(new Blob([b.slice(start,start+v.byteLength)],{type:i.mimeType}));const out=[bitmap.width,bitmap.height];bitmap.close();return out;},path);
+    assert.deepEqual(dims,[261,285]);console.log('PASS reverse image decode',id);
+   }
    await page.evaluate(id=>openAward(id),id);
    await page.waitForFunction(()=>document.querySelector('#dContent [data-suv-photo] img')?.naturalWidth>0);
    await page.locator('[data-suv-mode="3d"]').click();
@@ -23,6 +26,13 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    assert.equal(await page.locator('#dContent [data-suv-panel] model-viewer').isVisible(),true);
    console.log('PASS browser model load',id);
    await page.evaluate(()=>closeDlg());
+  }
+  for(const [id,degree] of [['suvorov','II'],['kutuzov','I'],['ushakov','II'],['nakhimov','I'],['glory','I'],['khmelnitsky','I'],['maternal-glory','I'],['labour-glory','I'],['service','I']]){
+   await page.evaluate(id=>openAward(id),id);
+   const note=page.locator('[data-model-audit]');
+   await note.waitFor({state:'attached'});assert.match(await note.textContent(),new RegExp(' '+degree+' степени'));
+   await page.evaluate(()=>closeDlg());
+   console.log('PASS degree note',id,degree);
   }
  }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exit(1)});

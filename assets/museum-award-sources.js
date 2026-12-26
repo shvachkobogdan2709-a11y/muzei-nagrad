@@ -720,6 +720,18 @@
   ],
   "border": [
     {
+      "url": "https://commons.wikimedia.org/wiki/File:RIAN_archive_775416_Medal_%22For_Distinction_in_Guarding_the_State_Border_of_the_USSR%22_(cropped).jpg",
+      "title": "Архив РИА Новости №775416 — Д. Чернов, 1 ноября 1966",
+      "kind": "archive",
+      "scope": "Лицевая сторона медали на архивном снимке, CC BY-SA 3.0."
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Soviet_border_guard_medal_reverse.jpg",
+      "title": "Wikimedia Commons — фото оборотной стороны, Fdutil, 7 апреля 2012",
+      "kind": "study",
+      "scope": "Оборотная сторона; CC BY-SA 3.0, принадлежность тому же экземпляру не установлена."
+    },
+    {
       "url": "https://base.garant.ru/70822554/",
       "title": "Указ об учреждении медали за охрану государственной границы СССР, 1950 — ГАРАНТ",
       "kind": "law",
