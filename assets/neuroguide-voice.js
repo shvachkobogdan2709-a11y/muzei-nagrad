@@ -212,7 +212,11 @@ function createMuseumStress(){
   }
   return {hints,localStress,encode,corrected,fix,size:byWord.size};
 }
-if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumSpeechText,createMuseumStress};
+// Dependency injection permits testing the cold-start scheduling without downloading the model.
+function loadMuseumVoiceDependencies(runtime,phonemizer,config,model){
+  return Promise.all([runtime(),phonemizer(),config(),model()]);
+}
+if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumSpeechText,createMuseumStress,loadMuseumVoiceDependencies};
 if(typeof window!=="undefined")(()=>{
   "use strict";
   const voiceId="ru_RU-dmitri-medium",speech=createMuseumSpeechText(),stress=createMuseumStress();
@@ -263,8 +267,11 @@ if(typeof window!=="undefined")(()=>{
   }
   async function loadModel(progress){
     return modelPromise ||= (async()=>{
-      const [ort,factory]=await Promise.all([import("https://esm.sh/onnxruntime-web@1.18.0"),loadFactory()]);
-      const [configBlob,modelBlob]=await Promise.all([getModelFile(base+".json"),getModelFile(base,progress)]);
+      // Start the large voice download and storage lookup immediately, in
+      // parallel with the runtime and phonemizer; keep the same voice/cache.
+      const [ort,factory,configBlob,modelBlob]=await loadMuseumVoiceDependencies(
+        ()=>import("https://esm.sh/onnxruntime-web@1.18.0"),loadFactory,
+        ()=>getModelFile(base+".json"),()=>getModelFile(base,progress));
       const config=JSON.parse(await configBlob.text());
       if(!config?.espeak?.voice||!config.phoneme_id_map)throw Error("Несовместимая конфигурация голоса");
       ort.env.wasm.numThreads=window.crossOriginIsolated?Math.min(navigator.hardwareConcurrency||1,2):1;

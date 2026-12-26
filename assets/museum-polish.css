@@ -97,3 +97,15 @@ html{scroll-padding-top:100px}
   .top .nav a,.top .nav-link{min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){#tours .tour-card{transition:none}}
+
+/* Improve small supporting text without changing the exhibition palette. */
+#ngTour .ngt-costume,#ngTour .ngt-art-note,#ngTour .ngt-source{
+  color:#c3b9ab;font-size:13px;line-height:1.5;
+}
+#ngTour .ngt-story-meta,#ngTour .ngt-conf,#ngTour .ngt-route label{
+  color:#c3b9ab;font-size:13px;line-height:1.5;
+}
+#ngTour .ngt-story-actions button{font-size:13px;line-height:1.5}
+#ngTour .ngt-narration{font-size:15px;line-height:1.6}
+.qk-guide .qg-bubble{color:#142038;font-size:13px;line-height:1.4}
+.award-reference small,.reference-note{color:#c3b9ab;line-height:1.55}

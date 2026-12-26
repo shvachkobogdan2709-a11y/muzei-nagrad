@@ -1,5 +1,5 @@
 const assert=require("node:assert/strict");
-const {createMuseumSpeechText,createMuseumStress}=require("../assets/neuroguide-voice.js");
+const {createMuseumSpeechText,createMuseumStress,loadMuseumVoiceDependencies}=require("../assets/neuroguide-voice.js");
 const s=createMuseumSpeechText(), t=createMuseumStress();
 assert.equal(s.prepare("В 1943 г. был учрежден орден."),"В тысяча девятьсот сорок третьем году был учреждён орден.");
 assert.equal(s.prepare("8 ноября 1943 года."),"восьмого ноября тысяча девятьсот сорок третьего года.");
@@ -42,3 +42,14 @@ const reftResult=t.fix({phonemes:reftPhrase,phoneme_ids:t.encode(reftPhrase,reft
 assert.deepEqual(reftResult.changed,["рефтинский"]);
 assert.deepEqual(reftResult.ids,t.encode([...reftCorrect,"."],reftMap));
 console.log("PASS museum speech normalization, lossless chunks, stress dictionary and guarded phoneme correction",t.size);
+
+(async()=>{
+  const starts=[],resolve=[];
+  const loaders=["runtime","phonemizer","config","model"].map(name=>()=>new Promise(done=>{starts.push(name);resolve.push(done);}));
+  const pending=loadMuseumVoiceDependencies(...loaders);
+  assert.deepEqual(starts,["runtime","phonemizer","config","model"],"All cold-start dependencies must begin before any resolves");
+  for(let i=3;i>=0;i--)resolve[i](starts[i]);
+  assert.deepEqual(await pending,starts);
+  await assert.rejects(loadMuseumVoiceDependencies(()=>Promise.resolve(1),()=>Promise.reject(Error("unavailable")),()=>Promise.resolve(3),()=>Promise.resolve(4)),/unavailable/);
+  console.log("PASS concurrent cold-start scheduling and failure propagation");
+})().catch(err=>{console.error(err);process.exitCode=1;});
