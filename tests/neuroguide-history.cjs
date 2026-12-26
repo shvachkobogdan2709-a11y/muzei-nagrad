@@ -290,3 +290,58 @@ for(const [q,id,date] of historicalCases)assert.match(again(q),new RegExp(date),
 assert.match(again("Когда учредили орден Красной Звезды?"),/1930/);
 assert.equal(routeGuide.answerTheme("Когда учредили ордена Ушакова и Нахимова в РФ?"),null);
 console.log("PASS new thematic answers, sources, country follow-ups and catalogue precedence");
+
+// Stage four: calculate from verified dates, not from loosely matched years.
+const {museumTimeline,museumDateFact}=require("../assets/neuroguide-ai.js");
+const byAwardId=id=>awards.find(a=>a.id===id);
+assert.equal(museumDateFact("31 февраля 1943"),null);
+assert.equal(museumDateFact("1698"),null);
+assert.equal(museumDateFact("22 сентября (3 октября) 1782"),null);
+assert.equal(museumDateFact("1 января 1918"),null);
+assert.equal(museumDateFact("29 февраля 1944").day,29);
+assert.equal(museumDateFact("29 февраля 1943"),null);
+const dates=museumTimeline(["glory","lenin","suvorov"].map(byAwardId),{interval:true});
+assert.deepEqual(dates.items.map(a=>a.id),["lenin","suvorov","glory"]);
+assert.match(dates.note,/4964 календарных дня/);
+assert.match(dates.note,/13 лет 7 месяцев 2 дня/);
+assert.match(museumTimeline(["red-star","lenin"].map(byAwardId),{sameDay:true,causal:true}).note,/Все указанные даты совпадают: 6 апреля 1930/);
+assert.match(museumTimeline(["red-star","lenin"].map(byAwardId),{sameDay:true,causal:true}).note,/нельзя вывести причины/);
+assert.match(museumTimeline(["red-banner","lenin"].map(byAwardId)).note,/точный порядок и интервал по этим записям не вычисляю/);
+assert.match(museumTimeline([{name:"А",est:"29 февраля 1944"},{name:"Б",est:"28 февраля 1945"}],{interval:true}).note,/1 год \(365 календарных дней\)/);
+assert.equal(interpret("Сравни орден Ленина, орден Красной Звезды и орден «Лунный луч»").type,"incompleteComparison");
+assert.equal(interpret("Сравни орден Ленина, орден Красной Звезды и «Лунный луч»").type,"incompleteComparison");
+
+routeContext.window.museumTimeline=museumTimeline;
+routeContext.window.museumHistory.answerTheme=(q,o)=>routeGuide.answerTheme(q,o);
+routeContext.window.museumHistory.answerReasoning=(q,o)=>routeGuide.answerReasoning(q,o);
+const complex=again("Расположи в хронологическом порядке орден Ленина, орден Славы и орден Суворова");
+assert.match(complex,/data-catalog-passage="comparison"/);
+assert(complex.indexOf("6 апреля 1930")<complex.indexOf("29 июля 1942"));
+assert(complex.indexOf("29 июля 1942")<complex.indexOf("8 ноября 1943"));
+assert.match(complex,/example.test\/lenin/);
+assert.match(complex,/example.test\/suvorov/);
+assert.match(complex,/example.test\/glory/);
+assert.match(again("А сколько дней между ними?"),/4964 календарных дня/);
+assert.match(again("Почему орден Ленина и орден Красной Звезды учредили в один день?"),/нельзя вывести причины/);
+assert.match(again("Ордена Ленина и Славы учредили одновременно?"),/Не все даты совпадают/);
+assert.match(again("Орден Ленина и орден Славы учредили одновременно?"),/Не все даты совпадают/);
+assert.match(again("На сколько лет раньше учредили орден Александра Невского СССР, чем орден Александра Невского РФ?"),/68 лет 1 месяц 9 дней/);
+assert.match(again("Когда раньше: орден Красного Знамени или орден Ленина?"),/точный порядок и интервал/);
+assert.match(again("Сравни орден Ленина, орден Красной Звезды и орден Славы по материалу"),/example.test\/glory/);
+assert.match(again("Сравни орден Ленина, орден Красной Звезды и орден «Лунный луч»"),/не удалось однозначно распознать/iu);
+
+const historicalTimeline=check("Что было раньше: реформа ношения наград 1943 года или учреждение орденов Ушакова и Нахимова?","historicalTimeline",/19 июня 1943/);
+assert(historicalTimeline.sections.length===2);
+assert(historicalTimeline.sources.length>=3);
+check("А сколько дней между ними?","historicalTimeline",/258 календарных дней/);
+check("Сколько дней прошло между учреждением полководческих орденов и медалей за оборону городов?","historicalTimeline",/146 календарных дней/);
+assert.match(again("Что было раньше: реформа ношения наград 1943 года или учреждение орденов Ушакова и Нахимова?"),/Сопоставление|19 июня 1943/);
+assert.match(again("А сколько дней между ними?"),/258 календарных дней/);
+assert.match(again("Когда учредили орден Славы?"),/8 ноября 1943/);
+console.log("PASS multi-award and historical-event chronology, calendar calculations, follow-ups, source links, false premises and uncertainty");
+assert.match(again("Правда ли, что орден Ленина учредили раньше 1940 года?"),/Да, это подтверждается/);
+assert.match(again("Правда ли, что орден Ленина учредили в 1943 году?"),/Нет, это не совпадает/);
+assert.match(again("Орден Красного Знамени учредили после 1920 года?"),/без уточнения этапа/);
+assert.match(again("Орден Ленина учредили после 1920 года?"),/Да, это подтверждается/);
+assert.match(again("Орден Ленина учредили до 1920 года?"),/Нет, это не совпадает/);
+console.log("PASS direct year claims and multi-stage caution");

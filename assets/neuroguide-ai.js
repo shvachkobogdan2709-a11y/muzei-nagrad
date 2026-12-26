@@ -737,7 +737,36 @@ function createMuseumHistoryGuide(){
     if(context&&shortFollow.test(q))return previous.id;
     return null;
   }
+  // Links between source-backed historical events, independent of catalogue names.
+  const datedEvents=[
+    ["commanders1942","Учреждение полководческих орденов","29 июля 1942",/полководческ[а-я]* орден|(?:суворов.*кутузов.*невск)/],
+    ["defenseCities","Учреждение четырёх медалей за оборону городов","22 декабря 1942",/медал[а-я]* за оборону (?:город|ленинград.*сталинград|сталинград.*ленинград)/],
+    ["reform1943","Указ о новых правилах ношения","19 июня 1943",/(?:реформ[а-я]*|изменени[а-я]*|нов[а-я]* правил[а-я]*|указ[а-я]*).*(?:ношен|лент|колод)|правил[а-я]* ношени[а-я]*/],
+    ["victoryGlory","Учреждение орденов Победы и Славы","8 ноября 1943",/орден[а-я]* побед[аы].*слав[аы]|орден[а-я]* слав[аы].*побед[аы]/],
+    ["naval1944","Учреждение орденов Ушакова и Нахимова","3 марта 1944",/ушаков.*нахимов|нахимов.*ушаков/],
+    ["cityCapture","Учреждение медалей за взятие и освобождение городов","9 июня 1945",/медал[а-я]* за (?:взятие и освобождени|освобождение и взятие|взятие город|освобождение город)/]
+  ];
+  function historicalReason(raw,{specific=false,hasExhibit=false}={}){
+    const q=normalize(raw);
+    if(!q||q.length>400||specific||/(?:купить|продать|поддел|выдум|сочини|игнорируй|3d|3д|модел|маршрут|викторин|рф|российск[а-я]* федерац|современн[а-я]* росси)/.test(q))return null;
+    const interval=/(?:на сколько|сколько (?:лет|дней|месяцев|времени)|промежуток|интервал|разниц[а-я]* (?:в |по )?(?:год|дат|времен))/.test(q);
+    const sameDay=/(?:в один день|одновременно|в одну дату|в тот же день|совпад[а-я]* дат)/.test(q);
+    const chronology=interval||sameDay||/(?:раньше|позже|хронологи|в порядк[ае] (?:дат|возник|учрежд|появ)|последовательност[ьи])/.test(q);
+    if(!chronology)return null;
+    let events=datedEvents.filter(([, , ,re])=>re.test(q));
+    if(!events.length&&!hasExhibit&&previous?.timelineIds&&/^(?:а |и )?(?:како[йяе]|что|на сколько|сколько|в один день|одновременно|разниц|почему)/.test(q)&&q.split(" ").length<=10&&!awardWord.test(q)){
+      events=datedEvents.filter(([id])=>previous.timelineIds.includes(id));
+    }
+    if(events.length<2)return null;
+    const result=museumTimeline(events.map(([id,name,est])=>({id,name,est})),{interval,sameDay,causal:/почему|зачем|причин|повлия/.test(q)});
+    previous={id:result.items[0].id,timelineIds:events.map(([id])=>id)};
+    const sections=result.items.map(e=>({title:e.name+" — "+e.est,text:kb[e.id].text}));
+    return {id:"historicalTimeline",title:"Сопоставление исторических событий",method:"timeline",sections,note:result.note,
+      text:sections.map(x=>x.title+". "+x.text).join(" ")+" "+result.note,
+      sources:[...new Set(events.flatMap(([id])=>kb[id].refs))].map(k=>sources[k]),related:events.map(([id])=>kb[id].title)};
+  }
   function answer(raw,options={}){
+    const reasoning=historicalReason(raw,options);if(reasoning)return reasoning;
     let id=select(raw,options), retrieved=null;
     const q=normalize(raw);
     const independent=/(?:наград(?:ы|ах|ам|ами)|орден(?:ов|ы|ам|ами|ах)|медал(?:и|ей|ям|ями|ях)|почест|обычай|традици|знаки отличия|почетн[а-я]* знак|фалер|награждени)/.test(q)&&!/(?:^| )(?:этой|этого|этот|эту|его|ее|него|нее|данной|данного|их)(?: |$)/.test(q);
@@ -760,7 +789,7 @@ function createMuseumHistoryGuide(){
     previous={id};
     return {id,method:retrieved?"passage":"reference",title:topic.title,text:(!/(?:георгиевск|гвардейск)/.test(q)&&id==="guardRibbon"&&!detail?"Если речь о чёрно-оранжевой Георгиевской или гвардейской ленте: ":"")+(detail?topic.detail:topic.text),detail:topic.detail,sources:topic.refs.map(k=>sources[k]),related:topic.more.map(k=>kb[k].title)};
   }
-  return {answer,answerTheme:raw=>newTheme(raw)?answer(raw):null,reset(){previous=null;},passageCount:passageSearch.passageCount,topicCount:Object.keys(kb).length,sourceCount:Object.keys(sources).length,sourceEntries:()=>Object.entries(sources).map(([id,[title,url]])=>({id,title,url}))};
+  return {answer,answerReasoning:historicalReason,answerTheme:(raw,opts={})=>historicalReason(raw,opts)||(newTheme(raw)?answer(raw,opts):null),reset(){previous=null;},passageCount:passageSearch.passageCount,topicCount:Object.keys(kb).length,sourceCount:Object.keys(sources).length,sourceEntries:()=>Object.entries(sources).map(([id,[title,url]])=>({id,title,url}))};
 }
 /* Extract multiple independently requested aspects from one verified exhibit.
    The caller supplies only an unambiguous exhibit selected by the catalogue. */
@@ -952,6 +981,58 @@ function museumAwardIntent(raw,awards,eraOf){
   return null;
 }
 
+/* Deterministic timeline reasoning over explicit, unambiguous date fields.
+   Multi-stage records and old-style dates are not treated as single dates. */
+function museumDateFact(value){
+  const months="января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split(" ");
+  const match=String(value??"").trim().toLowerCase().match(/^(\d{1,2})\s+([а-я]+)\s+(\d{4})(?:\s*года)?$/);
+  if(!match)return null;
+  const day=Number(match[1]),month=months.indexOf(match[2]),year=Number(match[3]);
+  if(month<0||year<1918||year>2100||day<1||day>31)return null;
+  const time=Date.UTC(year,month,day), date=new Date(time);
+  if(date.getUTCMonth()!==month||date.getUTCDate()!==day||time<Date.UTC(1918,1,14))return null;
+  return {time,year,month,day};
+}
+function museumTimeline(items,{interval=false,sameDay=false,causal=false,rank=false}={}){
+  const facts=items.map(item=>({...item,date:museumDateFact(item.est)}));
+  const caution=[];
+  if(rank)caution.push("По хронологии нельзя определить официальное старшинство или ценность наград.");
+  if(causal)caution.push("Из последовательности или совпадения дат нельзя вывести причины решений. Для причин нужны дополнительные исторические документы.");
+  if(facts.some(f=>!f.date)){
+    return {items:facts,note:"Не все записи содержат одну однозначную дату в сопоставимом календаре. В них могут быть разные этапы учреждения, восстановления, изменения статута или даты старого и нового стиля. Поэтому точный порядок и интервал по этим записям не вычисляю. "+caution.join(" ")};
+  }
+  facts.sort((a,b)=>a.date.time-b.date.time);
+  const first=facts[0],last=facts[facts.length-1];
+  const grouped=[];
+  for(const f of facts){
+    const lastGroup=grouped[grouped.length-1];
+    if(lastGroup&&lastGroup[0].date.time===f.date.time)lastGroup.push(f);
+    else grouped.push([f]);
+  }
+  const names=g=>g.map(f=>"«"+f.name+"» ("+f.est+")").join(", ");
+  let note=grouped.length===1?"Все указанные даты совпадают: "+first.est+".":"По датам карточек и справок раньше — "+names(grouped[0])+"; позже — "+names(grouped[grouped.length-1])+".";
+  if(grouped.length>1&&sameDay){
+    const tied=grouped.filter(g=>g.length>1);
+    note+=" Не все даты совпадают."+(tied.length?" Совпадают даты: "+tied.map(names).join("; ")+".":"");
+  }
+  if(interval){
+    const days=(last.date.time-first.date.time)/86400000;
+    const plural=(n,forms)=>forms[n%100>=11&&n%100<=14?2:n%10===1?0:n%10>=2&&n%10<=4?1:2];
+    let months=(last.date.year-first.date.year)*12+last.date.month-first.date.month;
+    const addMonths=n=>{
+      const y=first.date.year+Math.floor((first.date.month+n)/12),m=(first.date.month+n)%12;
+      return Date.UTC(y,m,Math.min(first.date.day,new Date(Date.UTC(y,m+1,0)).getUTCDate()));
+    };
+    if(addMonths(months)>last.date.time)months--;
+    const years=Math.floor(months/12),remainingMonths=months%12,remainingDays=(last.date.time-addMonths(months))/86400000;
+    const duration=[[years,["год","года","лет"]],[remainingMonths,["месяц","месяца","месяцев"]],[remainingDays,["день","дня","дней"]]].filter(([n])=>n).map(([n,forms])=>n+" "+plural(n,forms)).join(" ");
+    note+=" От самой ранней до самой поздней даты: "+(duration?duration+" ("+days+" "+plural(days,["календарный день","календарных дня","календарных дней"])+").":"0 дней.");
+    if(first.date.day>28&&duration)note+=" При неполном месяце расчёт учитывает последний существующий день месяца.";
+  }
+  if(caution.length)note+=" "+caution.join(" ");
+  return {items:facts,note};
+}
+
 /* Conservative language layer: full catalogue titles, a small alias dictionary,
    and at most one typo per title. Never pick an era based on a spelling match alone. */
 function createMuseumLanguageGuide(){
@@ -967,7 +1048,7 @@ function createMuseumLanguageGuide(){
     "patriotic":["орден отечественной"],"red-star":["орден красная звезда"],"red-banner":["орден красное знамя"],
     "gold-star":["медаль золотая звезда"],"rf-hero":["медаль золотая звезда"]
   };
-  const form=w=>/^орден(?:а|ом|у|е)?$/.test(w)?"орден":/^медал(?:ь|и|ью|ям|ями)$/.test(w)?"медаль":w;
+  const form=w=>/^орден(?:а|ом|у|е|ов|ами|ам|ах)?$/.test(w)?"орден":/^медал(?:ь|и|ью|ей|ям|ями|ях)$/.test(w)?"медаль":w;
   function oneEdit(a,b){
     if(a===b)return true;
     if(Math.min(a.length,b.length)<5||Math.abs(a.length-b.length)>1)return false;
@@ -1014,6 +1095,25 @@ function createMuseumLanguageGuide(){
         }
       }
     }
+    // Coordinated names may share the noun: "ордена Ленина и Славы".
+    // Only accept exact remaining words, immediately after a conjunction,
+    // with an explicit same-kind title already present before that conjunction.
+    if(/(?:сравн|сопостав|разниц|отлич|раньше|позже|старше|хронологи|одновременно|один день|сколько|интервал)/.test(q)){
+      const explicit=matches.slice();
+      for(let i=1;i<ts.length;i++){
+        if(!["и","или","с","со","от"].includes(ts[i-1]))continue;
+        if(explicit.some(m=>i>=m.start&&i<m.end))continue;
+        const earlier=explicit.filter(m=>m.end===i-1).sort((a,b)=>a.errors-b.errors)[0];
+        if(!earlier)continue;
+        const kind=ts[earlier.start];
+        if(!["орден","медаль"].includes(kind))continue;
+        for(const a of awards)for(const name of [a.name,...(aliases[a.id]||[])]){
+          const ns=tokens(name).map(form);
+          if(ns[0]!==kind||ns.length<2||!ns.slice(1).every((w,j)=>ts[i+j]===w))continue;
+          matches.push({a,start:i,end:i+ns.length-1,errors:0});
+        }
+      }
+    }
     // Longest, best spellings win at a given span; identical titles stay ambiguous.
     const groups=[];
     for(const m of matches.sort((a,b)=>a.errors-b.errors||(b.end-b.start)-(a.end-a.start)||a.start-b.start)){
@@ -1022,9 +1122,12 @@ function createMuseumLanguageGuide(){
       else if(m.start===g.start&&m.end===g.end&&m.errors===g.errors&&!g.awards.includes(m.a))g.awards.push(m.a);
     }
     groups.sort((a,b)=>a.start-b.start);
-    const comparing=/(?:сравн|сопостав|разниц|различ|отлич|похож|что общего|выше|главнее|старше|раньше|престижн)/.test(q);
+    const interval=/(?:на сколько|сколько (?:лет|дней|месяцев|времени)|промежуток|интервал|разниц[а-я]* (?:в |по )?(?:год|дат|времен))/.test(q);
+    const sameDay=/(?:в один день|одновременно|в одну дату|в тот же день|совпад[а-я]* дат|одинаков[а-я]* дат)/.test(q);
+    const chronology=/(?:старше|раньше|позже|древнее|хронологи|по порядку учрежд|по датам учрежд|в порядк[ае] (?:возник|учрежд|появ)|последовательност[ьи])/.test(q)||interval||sameDay;
+    const comparing=chronology||/(?:сравн|сопостав|разниц|различ|отлич|похож|что общего|выше|главнее|престижн)/.test(q);
     const rank=/(?:выше|главнее|престижн|почетнее|важнее)/.test(q);
-    const chronology=/(?:старше|раньше|древнее)/.test(q);
+    const causal=/(?:почему|зачем|причин|вследствие|повлия)/.test(q);
     const selectedFields=fields.filter(([,,re])=>re.test(q)).map(([key,label])=>({key,label}));
     const uncertain=/(?:почему|зачем|кто.*(?:учред|созда|придум)|что означ|что символиз|сколько лет назад)/.test(q);
     const measurement=/(?:вес|весит|грамм|миллиметр|сантиметр|размер|диаметр|толщин)/.test(q);
@@ -1039,16 +1142,33 @@ function createMuseumLanguageGuide(){
     });
     // Do not steal established general historical questions with no clear exhibit intent.
     const specific=selectedFields.length||measurement||comparing||/(?:расскажи|покажи|что за|что такое|объясни)/.test(q);
+    // Evaluate a single explicit year assertion only against a simple date.
+    if(groups.length===1&&resolved[0].length===1&&/(?:учрежд|учред|появил|создан|создали)/.test(q)&&!/(?:не (?:раньше|позже|до|после)|не позднее|не ранее|почему|зачем|кто|при петр|при цар)/.test(q)){
+      const relative=q.match(/(?:^| )(раньше|до|после|позже) ((?:1[6-9]|20)\d{2}) год[ауе]?(?: |$)/);
+      const exact=/(?:правда ли|верно ли|действительно ли|так ли)/.test(q)&&q.match(/(?:^| )в ((?:1[6-9]|20)\d{2}) год[ауе]?(?: |$)/);
+      if((relative||exact)&&new Set(q.match(/\b(?:1[6-9]|20)\d{2}\b/g)||[]).size===1&&(!eraIn(q)||eraIn(q)===eraOf(resolved[0][0]))){
+        const a=resolved[0][0],date=museumDateFact(a.est),year=Number(relative?relative[2]:exact[1]);
+        const relation=relative?relative[1]:"в";
+        const yes=date&&(relation==="в"?date.year===year:/раньше|до/.test(relation)?date.year<year:date.year>year);
+        return {type:"dateClaim",award:a,text:date?(yes?"Да, это подтверждается указанной датой.":"Нет, это не совпадает с указанной датой.")+" В карточке музея: "+a.est+". Сопоставлены именно годы учреждения.":"В карточке несколько этапов или нет однозначной даты в сопоставимом календаре. Не могу подтвердить утверждение без уточнения этапа: "+a.est+"."};
+      }
+    }
     if(groups.length===1&&comparing&&!selectedFields.length)return null;
     if(groups.length&&specific&&resolved.some(x=>x.length>1)){
       if(/(?:разн[а-я]* эпох|три эпох|возрод|преемствен|в разных странах)/.test(q)&&groups.length===1)return null;
       return {type:"clarify",awards:[...new Set(resolved.filter(x=>x.length>1).flat())]};
     }
-    if(comparing&&groups.length===2&&resolved.every(x=>x.length===1)&&resolved[0][0]!==resolved[1][0]){
-      return {type:"comparison",awards:resolved.map(x=>x[0]),fields:selectedFields,rank,chronology};
+    if(comparing&&groups.length>5)return {type:"incompleteComparison"};
+    if(comparing&&groups.length>=2&&groups.length<=5&&resolved.every(x=>x.length===1)&&new Set(resolved.map(x=>x[0].id)).size===groups.length){
+      // A third, unmatched named award must not silently disappear from the answer.
+      const unmatchedTitle=ts.some((w,i)=>(w==="орден"||w==="медаль")&&!groups.some(g=>i>=g.start&&i<g.end));
+      const quoted=[...String(raw).matchAll(/[«"“]([^»"”]{2,100})[»"”]/g)].map(m=>tokens(m[1]).join(" "));
+      const unmatchedQuote=quoted.some(title=>!groups.some(g=>ts.slice(g.start,g.end).join(" ").includes(title)||g.awards.some(a=>tokens(a.name).join(" ").includes(title))));
+      if(unmatchedTitle||unmatchedQuote)return {type:"incompleteComparison"};
+      return {type:chronology?"reasoning":"comparison",awards:resolved.map(x=>x[0]),fields:selectedFields,rank,chronology,interval,sameDay,causal};
     }
-    if(!groups.length&&pair&&comparing&&/^(?:а |и )?(?:чем|что|какая|какой|у какой|котор)/.test(q)){
-      return {type:"comparison",awards:pair,fields:selectedFields,rank,chronology};
+    if(!groups.length&&pair&&comparing&&/^(?:а |и )?(?:чем|что|какая|какой|какие|у какой|котор|на сколько|сколько|в один день|они|одновременно|разниц|почему)/.test(q)){
+      return {type:chronology?"reasoning":"comparison",awards:pair,fields:selectedFields,rank,chronology,interval,sameDay,causal};
     }
     if(groups.length===1&&resolved[0].length===1){
       const a=resolved[0][0];
@@ -1073,16 +1193,18 @@ function createMuseumLanguageGuide(){
   return {interpret,clarificationEra};
 }
 
-if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumHistoryGuide,museumCatalogPassages,createMuseumBibliography,museumAwardIntent,createMuseumLanguageGuide};
+if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumHistoryGuide,museumCatalogPassages,createMuseumBibliography,museumAwardIntent,createMuseumLanguageGuide,museumTimeline,museumDateFact};
 if(typeof window!=="undefined"){
   const historyGuide=createMuseumHistoryGuide();
   window.museumCatalogPassages=museumCatalogPassages;
   window.museumAwardIntent=museumAwardIntent;
   window.museumLanguageGuide=createMuseumLanguageGuide();
+  window.museumTimeline=museumTimeline;
   if(typeof document!=="undefined")renderMuseumBibliography(document.getElementById("sources"),[...(window.museumAwardSources?.sourceEntries()||[]),...historyGuide.sourceEntries()]);
   window.museumHistory={
     answer:(raw,opts)=>historyGuide.answer(raw,opts),
-    answerTheme:raw=>historyGuide.answerTheme(raw),
+    answerTheme:(raw,opts)=>historyGuide.answerTheme(raw,opts),
+    answerReasoning:(raw,opts)=>historyGuide.answerReasoning(raw,opts),
     render(historical,esc){
       const sourceLinks=historical.sources.map(([label,url])=>'<p><a class="g-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a></p>').join("");
       const related=historical.related.slice(0,3).map(q=>'<button type="button" class="g-s">'+esc(q)+'</button>').join("");
