@@ -580,7 +580,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
 @media(prefers-reduced-motion:reduce){#hallList .card,#hallList .card .stand img,#hallList .card .stand svg{transition:none;transform:none}}
 </style>
 <script defer src="assets/museum-polish.js?v=1"></script>
-<script src="assets/museum-award-sources.js?v=6"></script>
+<script src="assets/museum-award-sources.js?v=7"></script>
 <style>main > .mp-hidden{display:none!important}</style>
 <link rel="stylesheet" href="hall-design.css?v=5">
 <script defer src="assets/atlas-uniform-v1.js?v=imperial2"></script>
@@ -3943,9 +3943,10 @@ function reply(raw){
    const results=items.map(a=>[a,window.museumAwardEvidence(a,language.request,window.museumAwardSources?.forAward(a.id)||[],guideTopic?.id===a.id?field:null)]);
    if(items.length===1){setTopic(items[0]);guideEvidenceField=results[0][1].field;}else{guideTopic=null;guidePair=items;}
    const link=r=>'<a class="g-link" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+'</a>';
-   const profileRow=x=>'<div class="g-sec" data-evidence-status="'+esc(x.status)+'"><b class="k">'+esc(x.label)+'</b><p>'+esc(x.value||"Нет данных в карточке")+'</p><p><strong>'+esc({reviewed:"Разобраны этапы",scoped:"Есть профильный источник",uncovered:"Нужен источник",missing:"Нет данных"}[x.status])+'</strong> — '+esc(x.next)+'</p>'+(x.sources.length?'<div class="g-src"><details><summary>Источники по разделу ('+x.sources.length+')</summary>'+x.sources.map(r=>'<p>'+link(r)+'<br>'+esc(r.scope||"")+'</p>').join("")+'</details></div>':"")+'</div>';
+   const fragments=r=>(r.proofs||[]).map(x=>'<p data-verified-fragment><strong>Сверенный фрагмент — '+esc(x.label)+'</strong><br>'+esc(x.text)+'<br><small class="g-src">'+esc(x.basis)+'</small></p>').join("");
+   const profileRow=x=>'<div class="g-sec" data-evidence-status="'+esc(x.status)+'"><b class="k">'+esc(x.label)+'</b><p>'+esc(x.value||"Нет данных в карточке")+'</p><p><strong>'+esc({reviewed:"Разобраны этапы",scoped:"Есть профильный источник",uncovered:"Нужен источник",missing:"Нет данных"}[x.status])+'</strong> — '+esc(x.next)+'</p>'+x.sources.filter(r=>r.proofs?.length).map(r=>fragments(r)+'<div class="g-src">'+link(r)+'</div>').join("")+(x.sources.length?'<div class="g-src"><details><summary>Источники по разделу ('+x.sources.length+')</summary>'+x.sources.map(r=>'<p>'+link(r)+'<br>'+esc(r.scope||"")+'</p>').join("")+'</details></div>':"")+'</div>';
    const profile=r=>r.profile?'<div data-expert-profile><p><strong>'+esc(r.gaps?"Что требует дальнейшей проверки":"Паспорт источников")+'</strong></p><p>Из 8 разделов: '+r.counts.reviewed+' с разбором этапов, '+r.counts.scoped+' с профильным источником, '+r.counts.uncovered+' без профильного источника, '+r.counts.missing+' без данных.</p>'+r.rows.map(profileRow).join("")+'</div>':"";
-   return '<div data-catalog-passage="evidence"><b>Источниковедческий разбор</b>'+results.map(([a,r])=>'<div class="g-sec"><b class="k">'+esc(a.name)+'</b>'+profile(r)+r.stages.map(x=>'<p><strong>'+esc(x.date+' — '+x.event)+'</strong><br>'+esc(x.basis)+'</p><div class="g-src">'+link(x.source)+'</div>').join("")+'<p>'+esc(r.note)+'</p>'+r.sources.map(x=>'<div class="g-src"><p>'+esc(x.kindLabel)+'</p>'+link(x)+'<p>'+esc(x.scope||"")+'</p></div>').join("")+'<p class="g-note">'+esc(r.limit)+'</p>'+chips([a])+(items.length!==1||r.gaps?'':r.profile?'<div class="g-sugg"><button type="button" class="g-s">Что ещё требует проверки?</button></div>':'<div class="g-sugg"><button type="button" class="g-s">Покажи экспертный разбор</button></div>')+'</div>').join("")+'</div>';
+   return '<div data-catalog-passage="evidence"><b>Источниковедческий разбор</b>'+results.map(([a,r])=>'<div class="g-sec"><b class="k">'+esc(a.name)+'</b>'+profile(r)+r.stages.map(x=>'<p><strong>'+esc(x.date+' — '+x.event)+'</strong><br>'+esc(x.basis)+'</p><div class="g-src">'+link(x.source)+'</div>').join("")+'<p>'+esc(r.note)+'</p>'+r.sources.map(x=>'<div class="g-src"><p>'+esc(x.kindLabel)+'</p>'+link(x)+'<p>'+esc(x.scope||"")+'</p></div>'+fragments(x)).join("")+'<p class="g-note">'+esc(r.limit)+'</p>'+chips([a])+(items.length!==1||r.gaps?'':r.profile?'<div class="g-sugg"><button type="button" class="g-s">Что ещё требует проверки?</button></div>':'<div class="g-sugg"><button type="button" class="g-s">Покажи экспертный разбор</button></div>')+'</div>').join("")+'</div>';
  }
  if(language?.type!=="clarify"&&language?.type!=="unknown"){
    const evidence=window.museumHistory?.answerEvidence?.(raw,{hasExhibit:!!(guideTopic||guidePair)});
@@ -4597,7 +4598,7 @@ renderGrads(); renderSvoArchive(); syncSvoTabs(); if(location.hash.startsWith("#
 <script defer src="assets/guide-light.js?v=1"></script>
 <script defer src="assets/neuroguide-voice.js?v=4"></script>
 <script defer src="assets/neuroguide-v2.js?v=4"></script>
-<script defer src="assets/neuroguide-ai.js?v=bibliography-2-intent-6"></script>
+<script defer src="assets/neuroguide-ai.js?v=bibliography-2-intent-7"></script>
 <script defer src="assets/neuroguide-museum.js?v=1"></script>
 <script defer src="assets/neuroguide-tour.js?v=8"></script>
 </body>

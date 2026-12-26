@@ -375,7 +375,7 @@ for(const [q,id,count,pattern] of expertCases){
 assert.equal(interpret("Какие документы подтверждают историю ордена Невского?").type,"clarify");
 assert.equal(interpret("Какие источники подтверждают орден «Лунный луч»?").type,"unknown");
 assert.equal(interpret("Какие источники подтверждают орден Почётного легиона?",{topic:byAwardId("lenin")})?.type,undefined);
-assert.match(again("Какие источники подтверждают число награждений орденом Ленина?"),/нет ссылки с явно указанным охватом/);
+assert.match(again("Какие источники подтверждают число награждений орденом Ленина?"),/не равнозначны общему итогу/);
 assert.match(again("Когда учредили орден Ленина?"),/1930/);
 const proof=again("А чем это подтверждается?");
 assert.match(proof,/Дата и этапы/);assert.match(proof,/619149/);
@@ -424,7 +424,7 @@ console.log("PASS 83 expert profiles and 664 field statuses",totals);
 const full=again("Сделай экспертный разбор ордена Ленина");
 assert.match(full,/Паспорт источников/);
 assert.match(full,/Дата и этапы/);
-assert.match(full,/Нужен источник/);
+assert.match(full,/Нет данных в карточке/);
 assert.match(full,/https:\/\/www.prlib.ru\/history\/619149/);
 assert.match(full,/не доказывает конкретный факт/);
 const gaps=again("Что ещё требует проверки?");
@@ -440,3 +440,34 @@ assert.equal(missing.rows.find(x=>x.key==="look").status,"scoped");
 assert.equal(museumAwardProfile(byAwardId("imp-andrew"),[]).counts.reviewed,0);
 assert(!museumAwardProfile(byAwardId("imp-andrew"),awardRefs.forAward("imp-andrew"),{gaps:true}).rows.some(x=>x.status==="reviewed"));
 console.log("PASS full profiles, contextual verification gaps, uncertainty and no fabricated sources");
+
+// Stage seven: individually sourced fragments, not broad confidence labels.
+const verifiedAwards=["lenin","red-star","red-banner","nevsky","suvorov","kutuzov","glory","patriotic","victory","ushakov","nakhimov"];
+let verifiedCount=0;
+for(const id of verifiedAwards){
+  const refs=awardRefs.forAward(id);
+  const dossier=museumAwardProfile(byAwardId(id),refs);
+  for(const reference of refs.filter(r=>r.evidence)){
+    for(const [key,fragment] of Object.entries(reference.evidence)){
+      verifiedCount++;
+      assert(fragment.text&&fragment.basis,id+" "+key);
+      const row=dossier.rows.find(r=>r.key===key);
+      assert(row.sources.some(r=>r.url===reference.url&&r.proofs.some(p=>p.text===fragment.text)),id+" "+key);
+    }
+  }
+}
+assert.equal(verifiedCount,61);
+assert(totals.uncovered<=329);
+const leninCount=again("Сколько было награждений орденом Ленина?");
+assert.match(leninCount,/41 тысяче человек/);
+assert.match(leninCount,/Это не итог за весь период/);
+assert.match(leninCount,/data-verified-fragment/);
+assert.match(again("Когда учредили орден Ленина и утвердили статут?"),/5 мая/);
+assert.match(again("Какие источники подтверждают материал ордена Ленина?"),/последнего типа содержит золото/);
+assert.match(again("Какие источники подтверждают материалы ордена Славы?"),/вторая из серебра с позолоченным медальоном/);
+assert.match(again("Какие источники подтверждают число награждений орденом Победа?"),/16 лиц и 19 неотменённых награждений/);
+assert.match(again("Экспертный разбор ордена Александра Невского СССР"),/Николая Черкасова/);
+const partial= museumAwardProfile(byAwardId("lenin"),awardRefs.forAward("lenin"));
+assert.equal(partial.rows.find(r=>r.key==="count").status,"missing","war-period data is not lifetime total");
+assert.equal(museumAwardEvidence(byAwardId("lenin"),{field:"provenance"},awardRefs.forAward("lenin")).sources.flatMap(r=>r.proofs).length,0,"no provenance proof from general history");
+console.log("PASS 61 sourced fragments across 11 exhibits, precise partial totals, date distinction, and field isolation");
