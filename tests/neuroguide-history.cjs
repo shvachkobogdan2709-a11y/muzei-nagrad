@@ -345,3 +345,47 @@ assert.match(again("Орден Красного Знамени учредили 
 assert.match(again("Орден Ленина учредили после 1920 года?"),/Да, это подтверждается/);
 assert.match(again("Орден Ленина учредили до 1920 года?"),/Нет, это не совпадает/);
 console.log("PASS direct year claims and multi-stage caution");
+
+// Stage five: evidence scoped to the claim, not just a generic list of URLs.
+const {museumAwardEvidence,museumEvidenceRequest}=require("../assets/neuroguide-ai.js");
+const awardRefs=require("../assets/museum-award-sources.js");
+routeContext.window.museumAwardEvidence=museumAwardEvidence;
+routeContext.window.museumAwardSources=awardRefs;
+routeContext.window.museumHistory.answerEvidence=(q,o)=>routeGuide.answerEvidence(q,o);
+const expertCases=[
+  ["Почему орден Андрея Первозванного датируют 1698 или 1699 годом?","imp-andrew",4,/предположительное учреждение/i],
+  ["Почему орден Красного Знамени датируют 1918 и 1924 годами?","red-banner",2,/общесоюзного ордена/],
+  ["Когда учредили III степень ордена Кутузова?","kutuzov",2,/8 февраля 1943/],
+  ["Почему медаль Золотая Звезда имеет даты 1934 и 1939?","gold-star",3,/звание Героя Советского Союза/],
+  ["Почему орден Святого Георгия датируют 1992 и 2000 годами?","rf-george",3,/утратил силу/],
+  ["Какие документы подтверждают дату медали За взятие Парижа?","imp-paris",3,/1826–1832/],
+  ["Почему Георгиевский крест РФ имеет даты 1992 и 2000?","rf-george-cross",3,/восстановлении ордена и креста/]
+];
+for(const [q,id,count,pattern] of expertCases){
+  const r=interpret(q);
+  assert.equal(r?.type,"evidence",q);
+  assert.equal(r.award.id,id,q);
+  const d=museumAwardEvidence(r.award,r.request,awardRefs.forAward(id));
+  assert.equal(d.stages.length,count,q);
+  assert.match(d.stages.map(x=>x.date+" "+x.event).join(" ")+" "+d.note,pattern,q);
+  assert(d.stages.every(x=>x.source.url.startsWith("https://")));
+  const rendered=again(q);assert.match(rendered,/data-catalog-passage="evidence"/,q);assert.match(rendered,pattern,q);
+  for(const x of d.stages)assert(rendered.includes(x.source.url),q);
+}
+assert.equal(interpret("Какие документы подтверждают историю ордена Невского?").type,"clarify");
+assert.equal(interpret("Какие источники подтверждают орден «Лунный луч»?").type,"unknown");
+assert.equal(interpret("Какие источники подтверждают орден Почётного легиона?",{topic:byAwardId("lenin")})?.type,undefined);
+assert.match(again("Какие источники подтверждают число награждений орденом Ленина?"),/нет ссылки с явно указанным охватом/);
+assert.match(again("Когда учредили орден Ленина?"),/1930/);
+const proof=again("А чем это подтверждается?");
+assert.match(proof,/Дата и этапы/);assert.match(proof,/619149/);
+assert.match(again("Как проверить исторический источник?"),/Указ определяет правовую норму/);
+guide.reset();check("Какие награды есть в США?","usa",/1963/);
+const historyProof=check("А какие источники это подтверждают?","historicalEvidence",/Национальный архив США/);
+assert(historyProof.sources.length>=3);
+assert.equal(guide.answerEvidence("Какая сегодня погода?"),null);
+const fakeRef={title:"описание",url:"https://example.test/desc",scope:"Описание в указанной редакции; не подтверждает автоматически дату первого учреждения.",kind:"law"};
+const scoped=museumAwardEvidence(byAwardId("lenin"),{field:"est"},[fakeRef]);
+assert.match(scoped.note,/нет ссылки с явно указанным охватом/);
+assert.match(museumAwardEvidence(byAwardId("lenin"),{field:"provenance"},[]).note,/нельзя подтвердить подлинность/);
+console.log("PASS source-level expert dossiers, ambiguous dates, scoped evidence, unknown claims and follow-up");

@@ -765,7 +765,28 @@ function createMuseumHistoryGuide(){
       text:sections.map(x=>x.title+". "+x.text).join(" ")+" "+result.note,
       sources:[...new Set(events.flatMap(([id])=>kb[id].refs))].map(k=>sources[k]),related:events.map(([id])=>kb[id].title)};
   }
+  function answerEvidence(raw,{hasExhibit=false}={}){
+    const req=museumEvidenceRequest(raw),q=normalize(raw);
+    if(!req?.evidence||hasExhibit&&!req.methodology)return null;
+    const methodology=req.methodology;
+    let ids=[];
+    if(methodology){
+      const links=["orderArchive","awardSheet","archiveFAQ"].map(k=>sources[k]);
+      return {id:"expertMethod",title:"Как проверять исторические источники",
+        text:"Сначала формулируют проверяемое утверждение: дата учреждения, основание награждения, вид предмета или факт вручения. Затем ищут относящийся именно к этому вопросу документ. Указ определяет правовую норму, наградной лист относится к конкретному представлению, музейная карточка описывает конкретный предмет. Сравнивают даты, редакции, происхождение и содержание; несовпадение ещё не доказывает ошибку. Отдельно записывают, что подтверждено и чего источник не устанавливает.",
+        sources:links,related:["Что такое наградной лист?","Как проверить подлинность награды?"]};
+    }
+    const explicit=newTheme(raw);
+    if(explicit)ids=[explicit];
+    else if(previous&&/^(?:а |и )?(?:какие|какой|каким|чем|как|на чем|откуда|докажи|подтверди|источники)/.test(q)&&q.split(" ").length<=12&&!/(?:орден|медал)[а-я]* [а-я]+/.test(q))ids=previous.timelineIds||previous.comparisonIds||[previous.id];
+    ids=ids.filter(id=>kb[id]);
+    if(!ids.length)return null;
+    const sections=ids.map(id=>({title:kb[id].title,text:kb[id].text+" Связанные материалы: "+kb[id].refs.map(k=>sources[k][0]).join("; ")+"."}));
+    const note="Это список источников, относящихся к справке. Он не означает, что каждая фраза независимо подтверждена оригиналом документа. Чтобы оценить конкретное утверждение, нужно сопоставить содержание, дату и тип документа.";
+    return {id:"historicalEvidence",title:"Основания исторической справки",sections,note,text:sections.map(s=>s.title+". "+s.text).join(" ")+" "+note,sources:[...new Set(ids.flatMap(id=>kb[id].refs))].map(k=>sources[k]),related:ids.map(id=>kb[id].title)};
+  }
   function answer(raw,options={}){
+    const evidence=answerEvidence(raw,options);if(evidence)return evidence;
     const reasoning=historicalReason(raw,options);if(reasoning)return reasoning;
     let id=select(raw,options), retrieved=null;
     const q=normalize(raw);
@@ -777,7 +798,7 @@ function createMuseumHistoryGuide(){
     if(!id){previous=null;return null;}
     if(Array.isArray(id)){
       const topics=id.map(k=>kb[k]);
-      previous={id:"world"};
+      previous={id:"world",comparisonIds:id};
       return {id:"comparison",title:"Сравнение наградных систем",
         text:topics.map(t=>t.title+". "+t.text).join(" ")+" Эти системы следует сравнивать по времени возникновения, основаниям награждения и официальному статусу знаков, а не только по внешнему виду.",
         sections:topics.map(t=>({title:t.title,text:t.text})),
@@ -789,7 +810,7 @@ function createMuseumHistoryGuide(){
     previous={id};
     return {id,method:retrieved?"passage":"reference",title:topic.title,text:(!/(?:георгиевск|гвардейск)/.test(q)&&id==="guardRibbon"&&!detail?"Если речь о чёрно-оранжевой Георгиевской или гвардейской ленте: ":"")+(detail?topic.detail:topic.text),detail:topic.detail,sources:topic.refs.map(k=>sources[k]),related:topic.more.map(k=>kb[k].title)};
   }
-  return {answer,answerReasoning:historicalReason,answerTheme:(raw,opts={})=>historicalReason(raw,opts)||(newTheme(raw)?answer(raw,opts):null),reset(){previous=null;},passageCount:passageSearch.passageCount,topicCount:Object.keys(kb).length,sourceCount:Object.keys(sources).length,sourceEntries:()=>Object.entries(sources).map(([id,[title,url]])=>({id,title,url}))};
+  return {answer,answerEvidence,answerReasoning:historicalReason,answerTheme:(raw,opts={})=>historicalReason(raw,opts)||(newTheme(raw)?answer(raw,opts):null),reset(){previous=null;},passageCount:passageSearch.passageCount,topicCount:Object.keys(kb).length,sourceCount:Object.keys(sources).length,sourceEntries:()=>Object.entries(sources).map(([id,[title,url]])=>({id,title,url}))};
 }
 /* Extract multiple independently requested aspects from one verified exhibit.
    The caller supplies only an unambiguous exhibit selected by the catalogue. */
@@ -1033,6 +1054,110 @@ function museumTimeline(items,{interval=false,sameDay=false,causal=false,rank=fa
   return {items:facts,note};
 }
 
+/* Expert evidence: distinguish the event, the asserted claim, and the source.
+   Specific chronologies are editorially checked against the listed references.
+   The general catalogue path reports coverage, not independent fact verification. */
+const MUSEUM_EXPERT_DOSSIERS={
+  "imp-andrew":{
+    conclusion:"1698 — традиционная, но не абсолютно установленная дата основания. 1699 относится к первому награждению, 1720 — к проекту устава, 1797 — к позднейшему общему Установлению. Это не четыре равнозначные даты учреждения.",
+    stages:[
+      ["1698","Предположительное учреждение","Историческая реконструкция, а не датированный указ.","https://m.pravenc.ru/text/%D0%90%D0%BD%D0%B4%D1%80%D0%B5%D1%8F%20%D0%9F%D0%B5%D1%80%D0%B2%D0%BE%D0%B7%D0%B2%D0%B0%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BE%D1%80%D0%B4%D0%B5%D0%BD%D0%BE%D0%BC.html"],
+      ["1699","Первое известное награждение","Историческая справка фиксирует первое вручение, не точную дату основания.","https://m.pravenc.ru/text/%D0%90%D0%BD%D0%B4%D1%80%D0%B5%D1%8F%20%D0%9F%D0%B5%D1%80%D0%B2%D0%BE%D0%B7%D0%B2%D0%B0%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BE%D1%80%D0%B4%D0%B5%D0%BD%D0%BE%D0%BC.html"],
+      ["1720","Проект устава","Публикация проекта не равна учреждению ордена.","https://m.pravenc.ru/text/%D0%90%D0%BD%D0%B4%D1%80%D0%B5%D1%8F%20%D0%9F%D0%B5%D1%80%D0%B2%D0%BE%D0%B7%D0%B2%D0%B0%D0%BD%D0%BD%D0%BE%D0%B3%D0%BE%20%D0%BE%D1%80%D0%B4%D0%B5%D0%BD%D0%BE%D0%BC.html"],
+      ["1797","Установление о российских императорских орденах","Библиографическая карточка документа; не свидетельство первоначального основания.","https://www.prlib.ru/item/394505"]
+    ]
+  },
+  "red-banner":{
+    conclusion:"1918 относится к ордену РСФСР, 1924 — к учреждению общесоюзного ордена. Различие объясняется статусом награды, а не ошибкой в календаре.",
+    stages:[
+      ["16 сентября 1918","Учреждение ордена РСФСР","Историческая справка Президентской библиотеки о декрете ВЦИК.","https://www.prlib.ru/history/619544"],
+      ["1 августа 1924","Учреждение общесоюзного ордена","Музей Победы разделяет оба этапа в описании предмета.","https://victorymuseum.ru/about/museum-collection/numismatics/orden-krasnogo-znameni/"]
+    ]
+  },
+  "kutuzov":{
+    conclusion:"В 1942 году орден имел две учреждённые степени; третья появилась по отдельному указу в 1943 году. Дата новой степени не заменяет дату появления самого ордена.",
+    stages:[
+      ["29 июля 1942","Учреждение I и II степеней","Архивная карточка указа № 600 прямо указывает первоначальные две степени.","https://www.prlib.ru/item/1350634"],
+      ["8 февраля 1943","Учреждение III степени","Публикация отдельного указа в правовой базе; дата и название сверены по поисковой записи.","https://base.garant.ru/70822604/"]
+    ]
+  },
+  "gold-star":{
+    conclusion:"В 1934 году учредили звание Героя Советского Союза; отдельный знак появился в 1939 году, а осенью того же года было утверждено его описание. Звание и медаль нельзя датировать как один предмет.",
+    stages:[
+      ["16 апреля 1934","Учреждение звания","Историческая справка о постановлении ЦИК СССР.","https://www.prlib.ru/node/619172"],
+      ["1 августа 1939","Учреждение особого знака","Музейное описание связывает знак с отдельным указом.","https://victorymuseum.ru/about/museum-collection/numismatics/medal-zolotaya-zvezda-geroya-sovetskogo-soyuza/"],
+      ["16 октября 1939","Утверждение описания медали","Тот же музейный источник различает два указа 1939 года.","https://victorymuseum.ru/about/museum-collection/numismatics/medal-zolotaya-zvezda-geroya-sovetskogo-soyuza/"]
+    ]
+  },
+  "rf-george":{
+    conclusion:"1992 — решение о восстановлении ордена и креста; 2000 — утверждение статута, положения и описаний. Указ 2000 года утратил силу, поэтому для современных правил нужно обращаться к действующей редакции указа № 1099.",
+    stages:[
+      ["2 марта 1992","Решение о восстановлении","Нормативный акт о восстановлении знака и ордена, а не статут 2000 года.","https://base.garant.ru/6317946/"],
+      ["8 августа 2000","Утверждение исторического статута, положения и описаний","Указ № 1463; публикация отмечена как утратившая силу.","https://www.consultant.ru/document/cons_doc_LAW_28349/942772dce30cfa36b671bcf19ca928e4d698a928/"],
+      ["7 сентября 2010","Новая систематизация наград","Указ № 1099 и его последующие редакции; не дата первоначального восстановления.","https://minjust.gov.ru/ru/documents/7992/"]
+    ]
+  },
+  "imp-paris":{
+    conclusion:"Дата на знаке указывает на памятное событие. Учреждение произошло в 1814 году, а выдача — позднее, в 1826–1832 годах. Дата изготовления конкретного экземпляра требует отдельной атрибуции.",
+    stages:[
+      ["19 марта 1814 (старый стиль)","Дата на реверсе — памятное событие","Музейная карточка описывает надпись на знаке.","https://ar.culture.ru/ru/subject/medal-za-vzyatie-parizha"],
+      ["30 августа 1814 (старый стиль)","Утверждение медали","Музейная карточка указывает дату манифеста.","https://ar.culture.ru/ru/subject/medal-za-vzyatie-parizha"],
+      ["1826–1832","Период вручения","Музейный каталог описывает выдачу в более поздние годы.","https://ar.culture.ru/ru/subject/medal-za-vzyatie-parizha-19-marta-1814-goda"]
+    ]
+  }
+};
+MUSEUM_EXPERT_DOSSIERS["rf-george-cross"]=MUSEUM_EXPERT_DOSSIERS["rf-george"];
+function museumEvidenceRequest(raw){
+  const q=String(raw??"").toLowerCase().replace(/ё/g,"е");
+  if(q.length>400||/(?:купить|продать|поддел|выдум|сочини|игнорируй|3d|3д|модел|маршрут|викторин)/.test(q))return null;
+  const evidence=/(?:источник|доказ[а-я]*|подтверж[а-я]*|провер[а-я]* (?:факт|дат|истор|сведен|достовер|подлинност)|разночтен|расхожд|противореч|на чем основан|откуда (?:ты|это|у тебя|сведения)|каким документ|какие документ|по какому документ)/.test(q);
+  const twoYears=new Set(q.match(/\b(?:1[6-9]|20)\d{2}\b/g)||[]).size>=2;
+  const stage=(twoYears&&/(?:почему|или|разниц|отлич|какая дат|верно|когда|учред|учрежд|восстанов)/.test(q))||/(?:разн[а-я]* дат|дат[а-я]*.*(?:различ|отлич|расход)|перв[а-я]* награжден.*(?:учред|учрежд)|(?:учред|учрежд).*перв[а-я]* награжден|стар[а-я]* и нов[а-я]* стил|(?:iii|3|треть[а-я]*)\s*степен.*(?:учред|появ|когда)|(?:учред|появ|когда).*(?:iii|3|треть[а-я]*)\s*степен)/.test(q);
+  if(!evidence&&!stage)return null;
+  const patterns=[
+    ["provenance",/подлинност|атрибуци|подделк|оригинал[а-я]* предмет/],
+    ["count",/числ[а-я]* награжден|сколько.*(?:награжд|вруч|выда)|тираж|количество/],
+    ["material",/материал|сплав|металл|состав|золот[а-я]* (?:или|и) серебр/],
+    ["people",/кавалер|награжденн[а-я]* (?:лиц|человек)|кто.*(?:получ|награжд)/],
+    ["statute",/статут|основани[а-я]* награжден|за что|за какие|кому вруч/],
+    ["look",/внешн[а-я]* вид|изображ|лента|символик|размер|описани[ея]/],
+    ["est",/дат[а-я]*|год[а-я]*|учрежд|учред|восстанов|первое награжден|когда|степен/]
+  ];
+  const methodology=/(?:как (?:провер|оцен|сравн|отлич)|что такое).*(?:историческ[а-я]* источник|архивн[а-я]* документ|первичн[а-я]* источник|источник[а-я]* истор)/.test(q);
+  return {evidence,stage,methodology,field:stage?"est":patterns.find(([,re])=>re.test(q))?.[0]||null};
+}
+function museumAwardEvidence(award,request,refs=[],contextField=null){
+  const field=request.field||contextField||null;
+  const labels={est:"Дата и этапы",material:"Материал",statute:"Основания награждения",people:"Кавалеры",count:"Число награждений",look:"Описание знака",provenance:"Подлинность предмета",history:"История"};
+  const kinds={archive:"Архивная карточка или историческая справка",law:"Публикация нормативного документа",museum:"Музейное описание",study:"Историческое исследование / справка",list:"Общая коллекция"};
+  const safe=refs.filter(r=>r&&/^https:\/\//.test(r.url)&&r.title);
+  const byUrl=new Map(safe.map(r=>[r.url,r]));
+  const dossier=MUSEUM_EXPERT_DOSSIERS[award.id];
+  if(dossier&&(field==="est"||request.stage)&&dossier.stages.every(row=>byUrl.has(row[3]))){
+    return {field:"est",stages:dossier.stages.map(([date,event,basis,url])=>({date,event,basis,source:byUrl.get(url)})),sources:[],note:dossier.conclusion,limit:"Разбор основан на опубликованных справках и карточках документов; он не означает, что прочитаны все оригинальные архивные листы."};
+  }
+  const filters={
+    est:/дат[а-я]* учрежд|датировк|первоначальн[а-я]* учрежд|учрежден[а-я]*|восстановлен|первое награжден|первого награжден/,
+    material:/материал|сплав|металл|эмаль|серебр|золот|платин/,
+    statute:/статут|основани[а-я]* награжден|положени[ея] о наград|услови[яе]/,
+    people:/кавалер|пример награжден|награждени[ея] [а-я]\./,
+    count:/числ[а-я]* награжден|количеств[а-я]* награжден|тираж/,
+    look:/описани|изображен|лент|размер|символик|рисунок/,
+    provenance:/атрибуци|музейного аналога/,
+    history:/истори|развити/
+  };
+  const relevant=field&&filters[field]?safe.filter(r=>{
+    const scope=(r.scope||"").toLowerCase().split(/;|\.\s/).filter(part=>!/(?:не подтвержд|не удостовер|не указ об|не является)/.test(part)).join(" ");
+    return filters[field].test(scope);
+  }):safe;
+  const entries=(relevant.length?relevant:safe).slice(0,8).map(r=>({...r,kindLabel:kinds[r.kind]||"Справочный материал"}));
+  const value=field&&field!=="provenance"?award[field]:null;
+  let note=field?(labels[field]||"Сведения")+": "+(value&&value!=="—"?value:"В карточке нет однозначного значения."):"Перечислены источники, указанные для этой награды.";
+  if(field==="provenance")note="По фотографии, названию или совпадению с музейным аналогом нельзя подтвердить подлинность конкретного экземпляра. Нужны происхождение, осмотр и сравнение с документами.";
+  if(field&&!relevant.length)note+=" В каталоге нет ссылки с явно указанным охватом этого вопроса. Остальные материалы приведены для дальнейшего поиска, не как доказательство.";
+  return {field,stages:[],sources:entries,note,limit:"Сфера источника указана в каталоге. Без проверки самого документа, его редакции и нужного фрагмента это не независимое подтверждение каждого факта."};
+}
+
 /* Conservative language layer: full catalogue titles, a small alias dictionary,
    and at most one typo per title. Never pick an era based on a spelling match alone. */
 function createMuseumLanguageGuide(){
@@ -1141,6 +1266,23 @@ function createMuseumLanguageGuide(){
       return choices.length?choices:g.awards;
     });
     // Do not steal established general historical questions with no clear exhibit intent.
+    const evidence=museumEvidenceRequest(raw);
+    if(evidence&&groups.length===1){
+      let choices=resolved[0];
+      // Two explicit years can resolve a historical dossier, but only when
+      // both years occur in one and only one candidate's checked stages.
+      if(choices.length>1&&evidence.stage&&!eraIn(q)){
+        const years=[...new Set(q.match(/\b(?:1[6-9]|20)\d{2}\b/g)||[])];
+        const applicable=choices.filter(a=>years.length>=2&&years.every(y=>MUSEUM_EXPERT_DOSSIERS[a.id]?.stages.some(([date])=>date.includes(y))));
+        if(applicable.length===1)choices=applicable;
+      }
+      if(choices.length>1)return {type:"clarify",awards:choices,evidence:true};
+      if(choices.length===1&&(!eraIn(q)||eraIn(q)===eraOf(choices[0])))return {type:"evidence",award:choices[0],request:evidence};
+    }
+    if(evidence?.evidence&&!evidence.methodology&&!groups.length&&!/(?:орден|медал)[а-я]* (?!эт[а-я]* |его |ее |подтверж|провер|источник)/.test(q)&&!/(?:орден|медал|наград)[а-я]*\s*[«"“]/i.test(String(raw))&&/^(?:а |и )?(?:чем|как|какие|какой|каким|на чем|откуда|докажи|подтверди|источники|почему)/.test(q)){
+      if(pair&&pair.length<=5&&!/(?:в мире|в разных странах|вообще)/.test(q))return {type:"evidence",awards:pair,request:evidence};
+      if(topic&&!/(?:в мире|в разных странах|вообще)/.test(q))return {type:"evidence",award:topic,request:evidence};
+    }
     const specific=selectedFields.length||measurement||comparing||/(?:расскажи|покажи|что за|что такое|объясни)/.test(q);
     // Evaluate a single explicit year assertion only against a simple date.
     if(groups.length===1&&resolved[0].length===1&&/(?:учрежд|учред|появил|создан|создали)/.test(q)&&!/(?:не (?:раньше|позже|до|после)|не позднее|не ранее|почему|зачем|кто|при петр|при цар)/.test(q)){
@@ -1193,18 +1335,20 @@ function createMuseumLanguageGuide(){
   return {interpret,clarificationEra};
 }
 
-if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumHistoryGuide,museumCatalogPassages,createMuseumBibliography,museumAwardIntent,createMuseumLanguageGuide,museumTimeline,museumDateFact};
+if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumHistoryGuide,museumCatalogPassages,createMuseumBibliography,museumAwardIntent,createMuseumLanguageGuide,museumTimeline,museumDateFact,museumAwardEvidence,museumEvidenceRequest};
 if(typeof window!=="undefined"){
   const historyGuide=createMuseumHistoryGuide();
   window.museumCatalogPassages=museumCatalogPassages;
   window.museumAwardIntent=museumAwardIntent;
   window.museumLanguageGuide=createMuseumLanguageGuide();
   window.museumTimeline=museumTimeline;
+  window.museumAwardEvidence=museumAwardEvidence;
   if(typeof document!=="undefined")renderMuseumBibliography(document.getElementById("sources"),[...(window.museumAwardSources?.sourceEntries()||[]),...historyGuide.sourceEntries()]);
   window.museumHistory={
     answer:(raw,opts)=>historyGuide.answer(raw,opts),
     answerTheme:(raw,opts)=>historyGuide.answerTheme(raw,opts),
     answerReasoning:(raw,opts)=>historyGuide.answerReasoning(raw,opts),
+    answerEvidence:(raw,opts)=>historyGuide.answerEvidence(raw,opts),
     render(historical,esc){
       const sourceLinks=historical.sources.map(([label,url])=>'<p><a class="g-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a></p>').join("");
       const related=historical.related.slice(0,3).map(q=>'<button type="button" class="g-s">'+esc(q)+'</button>').join("");

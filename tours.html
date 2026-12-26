@@ -580,7 +580,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
 @media(prefers-reduced-motion:reduce){#hallList .card,#hallList .card .stand img,#hallList .card .stand svg{transition:none;transform:none}}
 </style>
 <script defer src="assets/museum-polish.js?v=1"></script>
-<script src="assets/museum-award-sources.js?v=5"></script>
+<script src="assets/museum-award-sources.js?v=6"></script>
 <style>main > .mp-hidden{display:none!important}</style>
 <link rel="stylesheet" href="hall-design.css?v=5">
 <script defer src="assets/atlas-uniform-v1.js?v=imperial2"></script>
@@ -3884,7 +3884,8 @@ let guideTopic=null;
 let guidePair=null;
 let museumContext=null;
 let guideClarify=null;
-function setTopic(a){ museumContext=null; guidePair=null; guideClarify=null; guideTopic=a; }
+let guideEvidenceField=null;
+function setTopic(a){ museumContext=null; guidePair=null; guideClarify=null; guideEvidenceField=null; guideTopic=a; }
 function compareAwards(pair,field,note=""){
  const rows=field?(Array.isArray(field[0])?field:[field]):[[null,"est","Дата и этапы"],[null,"statute","За что вручали"],[null,"material","Материал"]];
  const title=a=>esc(a.name)+" · "+ERA_NAME[eraOf(a)];
@@ -3937,8 +3938,19 @@ function reply(raw){
  const historicalReason=window.museumHistory?.answerReasoning?.(raw,{hasExhibit:!!(guideTopic||guidePair)});
  if(historicalReason){guideTopic=null;guidePair=null;guideClarify=null;return window.museumHistory.render(historicalReason,esc);}
  const language=window.museumLanguageGuide?.interpret(raw,AWARDS,eraOf,{topic:guideTopic,pair:guidePair});
+ if(language?.type==="evidence"&&window.museumAwardEvidence){
+   const items=language.awards||[language.award],field=guideEvidenceField;
+   const results=items.map(a=>[a,window.museumAwardEvidence(a,language.request,window.museumAwardSources?.forAward(a.id)||[],guideTopic?.id===a.id?field:null)]);
+   if(items.length===1){setTopic(items[0]);guideEvidenceField=results[0][1].field;}else{guideTopic=null;guidePair=items;}
+   const link=r=>'<a class="g-link" href="'+esc(r.url)+'" target="_blank" rel="noopener noreferrer">'+esc(r.title)+'</a>';
+   return '<div data-catalog-passage="evidence"><b>Источниковедческий разбор</b>'+results.map(([a,r])=>'<div class="g-sec"><b class="k">'+esc(a.name)+'</b>'+r.stages.map(x=>'<p><strong>'+esc(x.date+' — '+x.event)+'</strong><br>'+esc(x.basis)+'</p><div class="g-src">'+link(x.source)+'</div>').join("")+'<p>'+esc(r.note)+'</p>'+r.sources.map(x=>'<div class="g-src"><p>'+esc(x.kindLabel)+'</p>'+link(x)+'<p>'+esc(x.scope||"")+'</p></div>').join("")+'<p class="g-note">'+esc(r.limit)+'</p>'+chips([a])+'</div>').join("")+'</div>';
+ }
+ if(language?.type!=="clarify"&&language?.type!=="unknown"){
+   const evidence=window.museumHistory?.answerEvidence?.(raw,{hasExhibit:!!(guideTopic||guidePair)});
+   if(evidence){guideTopic=null;guidePair=null;guideClarify=null;return window.museumHistory.render(evidence,esc);}
+ }
  if(language?.type==="dateClaim"){
-   const a=language.award;setTopic(a);
+   const a=language.award;setTopic(a);guideEvidenceField="est";
    return '<div data-catalog-passage="'+esc(a.id)+'"><b>'+esc(a.name)+'</b><p>'+esc(language.text)+'</p>'+chips([a])+srcLine(a)+'</div>';
  }
  if(language?.type==="incompleteComparison"){
@@ -3979,7 +3991,7 @@ function reply(raw){
    return compareAwards(guidePair,fields,note);
  }
  if(language?.type==="measurement"){
-   const a=language.award;setTopic(a);
+   const a=language.award;setTopic(a);guideEvidenceField="look";
    const detail=[a.look,a.material].filter(Boolean).join(" ");
    const wantsMass=/(?:вес|грамм)/.test(q), wantsSize=/(?:размер|диаметр|толщин|миллиметр|сантиметр)/.test(q);
    const mass=/\d+(?:[,.]\d+)?\s*(?:грамм[а-я]*|кг|г)(?:\s|[.,;)]|$)/i.test(detail),size=/\d+(?:[,.]\d+)?\s*(?:мм|см|миллиметр[а-я]*|сантиметр[а-я]*)(?:\s|[.,;)]|$)/i.test(detail);
@@ -3987,7 +3999,7 @@ function reply(raw){
    return '<div data-catalog-passage="'+esc(a.id)+'"><b>'+esc(a.name)+'</b><p>'+esc(verified?detail:"Точных подтверждённых размеров или массы в карточке нет. Значения могут различаться в зависимости от типа и степени награды; я не буду угадывать.")+'</p>'+chips([a])+srcLine(a)+'</div>';
  }
  if(language?.type==="fact"){
-   const a=language.award;setTopic(a);
+   const a=language.award;setTopic(a);guideEvidenceField=language.fields.length===1?language.fields[0].key:null;
    const rows=language.fields.map(x=>'<div class="g-sec"><b class="k">'+esc(x.label)+'</b>'+esc(a[x.key]&&a[x.key]!=="—"?a[x.key]:"В карточке экспоната эти сведения пока отсутствуют.")+'</div>').join("");
    const caution=language.uncertain?'<p class="g-note">Это сведения из карточки. Если точная причина, автор или значение символа прямо не подтверждены источником, однозначный вывод сделать нельзя.</p>':"";
    return '<div data-catalog-passage="'+esc(a.id)+'"><b>'+esc(a.name)+'</b>'+rows+caution+chips([a])+srcLine(a)+'</div>';
@@ -4066,7 +4078,7 @@ function standardReply(raw){
  }
  if(a&&!general){
    setTopic(a);
-   if(f){const [,key,label]=f;const value=a[key];return '<b>'+esc(a.name)+'</b><div class="g-sec"><b class="k">'+label+'</b>'+esc(value&&value!=="—"?value:"В карточке экспоната эти сведения пока отсутствуют.")+'</div>'+chips([a])+srcLine(a);}
+   if(f){const [,key,label]=f;guideEvidenceField=key;const value=a[key];return '<b>'+esc(a.name)+'</b><div class="g-sec"><b class="k">'+label+'</b>'+esc(value&&value!=="—"?value:"В карточке экспоната эти сведения пока отсутствуют.")+'</div>'+chips([a])+srcLine(a);}
    if(/подробнее|расскажи больше/.test(q)) return modeText(a,"full")+chips([a])+srcLine(a);
  }
  if(matches.length>1&&!explicit&&!general&&(kind||f)) return "Уточните, какую награду вы имеете в виду:"+chips(matches.slice(0,5).map(x=>x.a));
@@ -4583,7 +4595,7 @@ renderGrads(); renderSvoArchive(); syncSvoTabs(); if(location.hash.startsWith("#
 <script defer src="assets/guide-light.js?v=1"></script>
 <script defer src="assets/neuroguide-voice.js?v=4"></script>
 <script defer src="assets/neuroguide-v2.js?v=4"></script>
-<script defer src="assets/neuroguide-ai.js?v=bibliography-2-intent-4"></script>
+<script defer src="assets/neuroguide-ai.js?v=bibliography-2-intent-5"></script>
 <script defer src="assets/neuroguide-museum.js?v=1"></script>
 <script defer src="assets/neuroguide-tour.js?v=8"></script>
 </body>
