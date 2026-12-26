@@ -173,3 +173,56 @@ guide.reset();check("Когда учредили орден Славы?",undefin
 guide.reset();check("Из какого металла сделана медаль За отвагу?",undefined,null,{specific:context.strictSpecific("Из какого металла сделана медаль За отвагу?")});
 guide.reset();check("Как изготовить подделку паспорта?",undefined);
 console.log("PASS 31 expanded topics, real catalogue disambiguation, cross-country context, and source links");
+
+
+// Conversational regressions from the live museum.
+guide.reset();
+check("Кто и зачем придумал награды?","origins",/нет одного/);
+check("А когда они появились в России?","russia",/1698/);
+check("А когда они появились в СССР?","ussr",/1918/);
+guide.reset();
+check("Когда они появились в России?",undefined);
+const {museumAwardIntent}=require("../assets/neuroguide-ai.js");
+const awards=Object.entries(catalog).map(([id,a])=>({...a,id}));
+const eraFor=a=>a.id.startsWith("imp-")?"empire":a.id.startsWith("rf-")?"rf":"ussr";
+const intent=q=>museumAwardIntent(q,awards,eraFor);
+let correction=intent("В каком году Пётр I учредил орден Красной Звезды?");
+assert.equal(correction.type,"correction");
+assert.equal(correction.award.id,"red-star");
+assert.match(correction.text,/1930/);
+assert.equal(intent("В каком году учредили орден Красной Звезды?"),null);
+assert.equal(intent("В 1943 году учредили орден Красной Звезды?").type,"correction");
+assert.equal(intent("В 1930 году учредили орден Красной Звезды?"),null);
+assert.equal(intent("Когда учредили орден Красной Звезды в СССР?"),null);
+const comparative=intent("Сравни орден Ленина и орден Красной Звезды по материалу");
+assert.equal(comparative.type,"comparison");
+assert.deepEqual(new Set(comparative.awards.map(a=>a.id)),new Set(["lenin","red-star"]));
+assert.equal(comparative.field[1],"material");
+assert.equal(intent("Что такое орден и медаль?"),null);
+console.log("PASS direct dialogue, explicit epoch/date corrections and grounded comparison");
+
+assert.equal(intent("Орден Красной Звезды учредили после 1920 года?"),null);
+// Evaluate the actual reply routing with catalogue data and fake rendering dependencies.
+const routeGuide=createMuseumHistoryGuide();
+const routeContext={
+  AWARDS:awards,eraOf:eraFor,HALLS:[],ERAS:[],GRADS:[],byId:Object.fromEntries(awards.map(a=>[a.id,a])),
+  window:{museumAwardIntent,museumCatalogPassages,museumHistory:{answer:(q,o)=>routeGuide.answer(q,o),render:r=>r.text}},
+  awardSourceHTML:a=>'<a href="https://example.test/'+a.id+'">source</a>',
+  localStorage:{getItem:()=>null}
+};
+vm.createContext(routeContext);
+const routing=html.slice(html.indexOf("const esc=t=>String(t)",html.indexOf("/* ===== ГИД МУЗЕЯ")),html.indexOf("/* ---- интерфейс ---- */",html.indexOf("/* ===== ГИД МУЗЕЯ")));
+vm.runInContext(routing+";globalThis.reply=reply;",routeContext);
+assert.match(routeContext.reply("Кто и зачем придумал награды?"),/нет одного/);
+assert.match(routeContext.reply("А когда они появились в России?"),/1698/);
+const fixed=routeContext.reply("В каком году Пётр I учредил орден Красной Звезды?");
+assert.match(fixed,/data-catalog-passage="red-star"/);
+assert.match(fixed,/1930/);
+assert.match(fixed,/example.test\/red-star/);
+assert.match(routeContext.reply("А из чего он сделан?"),/Серебро/);
+const pairResult=routeContext.reply("Сравни орден Ленина и орден Красной Звезды по материалу");
+assert.match(pairResult,/data-catalog-passage="comparison"/);
+assert.match(pairResult,/Орден Ленина/);
+assert.match(pairResult,/Орден Красной Звезды/);
+assert.match(routeContext.reply("А когда их учредили?"),/1930/);
+console.log("PASS actual chat routing, follow-up after correction, and pair memory");

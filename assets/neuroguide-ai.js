@@ -601,7 +601,7 @@ function createMuseumHistoryGuide(){
     const distinct=countries.filter(id=>id!=="russia"||!countries.some(x=>["empire","ussr","rf"].includes(x)));
     const hasAward=awardWord.test(q), general=wide.test(q);
     if(!distinct.length&&/(?:кита[йея]|инде[ий]|инд[ииюя]|америк|турци|перси|испан|африк|бразили|узбекист|казахстан)/.test(q))return null;
-    const countryFollow=context&&distinct.length&&/^(?:(?:а|и|а как|а что|а когда|а почему|как|что|когда) )?(?:в |во |у |про |насчет |о |об )/.test(q);
+    const countryFollow=context&&distinct.length&&(/^(?:(?:а|и|а как|а что|а когда|а почему|как|что|когда) )?(?:в |во |у |про |насчет |о |об )/.test(q)||(!hasAward&&/^(?:а |и |ну |тогда )?(?:когда|как|откуда) /.test(q)&&/(?:^| )(?:они|их|такие|это)(?: |$)/.test(q)&&origin.test(q)));
     if(distinct.length>1&&(general||context)&&/(?:сравн|отлич|разниц|между|разн[а-я]* стран|и )/.test(q))return distinct.slice(0,3);
     if(distinct.length===1&&((hasAward&&(general||origin.test(q)||/истори|систем/.test(q)))||countryFollow))return distinct[0];
     if(hasAward&&(/(?:разных|других|зарубежных) стран|за рубеж|в мире|миров[а-я]* систем/.test(q))&&/систем|сравн|страны|стран|отлич|какие/.test(q)&&!origin.test(q))return "world";
@@ -793,10 +793,51 @@ function renderMuseumBibliography(section,sourceEntries){
   panel.replaceWith(style,root);
 }
 
-if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumHistoryGuide,museumCatalogPassages,createMuseumBibliography};
+/* Recognize full named exhibits before broad historical retrieval.
+   Only catalogue-backed facts; ambiguous names are deliberately left to the existing resolver. */
+function museumAwardIntent(raw,awards,eraOf){
+  const words=s=>String(s??"").toLowerCase().replace(/ё/g,"е").match(/[а-яa-z0-9]+/g)||[];
+  const tokens=words(raw), q=tokens.join(" ");
+  const found=awards.filter(a=>{
+    const term=words(a.name);
+    if(term.length<2)return false;
+    return tokens.some((_,i)=>term.every((w,j)=>w===tokens[i+j]||
+      (j===0&&((w==="орден"&&/^орден[а-я]*$/.test(tokens[i+j]||""))||
+      (w==="медаль"&&/^медал[а-я]*$/.test(tokens[i+j]||""))))));
+  });
+  const distinct=found.filter(a=>!found.some(b=>b!==a&&words(b.name).join(" ")===words(a.name).join(" ")));
+  if(distinct.length===2&&found.length===2&&/(?:сравн|чем.*отлич|в чем разниц|какая разниц|что.*раньше|како[йя].*старше)/.test(q)){
+    const field=/(?:материал|металл|из чего)/.test(q)?["","material","Материал"]:
+      /(?:внешн|как выгляд|символик|лент)/.test(q)?["","look","Внешний вид"]:
+      /(?:за что|кому вруч|основани|статут)/.test(q)?["","statute","Основания награждения"]:
+      /(?:когда|дата|раньше|старше)/.test(q)?["","est","Дата и этапы"]:null;
+    return {type:"comparison",awards:distinct,field,chronology:/(?:раньше|старше)/.test(q)};
+  }
+  if(distinct.length!==1||found.length!==1||!/(?:учрежд|учред|создал|создан|ввел|введ|появил)/.test(q))return null;
+  const a=distinct[0], e=eraOf(a);
+  const claims=[
+    [/(?:^| )(?:петр[аеуом]* (?:i|1|первый)|при петр[аеу] |при цар[ея]|в российской империи|в царской россии)/,"empire","Российской империи"],
+    [/(?:^| )(?:в ссср|при советской власти|в советском союзе)(?: |$)/,"ussr","СССР"],
+    [/(?:^| )(?:в российской федерации|в современной россии|в рф)(?: |$)/,"rf","Российской Федерации"]
+  ].filter(([re])=>re.test(q));
+  if(claims.length===1&&claims[0][1]!==e){
+    const labels={empire:"Российской империи",ussr:"СССР",rf:"Российской Федерации"};
+    return {type:"correction",award:a,text:"В вопросе смешаны разные эпохи. Эта награда относится к "+labels[e]+", а не к указанной эпохе. Дата и этапы: "+a.est+"."};
+  }
+  // Many awards changed in later years; only reject a date if a verified, single year is recorded.
+  const years=[...new Set((q.match(/\b(?:1[6-9]\d\d|20\d\d)\b/g)||[]).map(Number))];
+  const recorded=[...new Set((String(a.est).match(/\b(?:1[6-9]\d\d|20\d\d)\b/g)||[]).map(Number))];
+  if(years.length===1&&recorded.length===1&&years[0]!==recorded[0]&&/(?:^| )в (?:1[6-9]\d\d|20\d\d) год[ауе]?(?: |$)/.test(q)){
+    return {type:"correction",award:a,text:"В карточке музея указана другая дата: "+a.est+". Указанный в вопросе год не совпадает с ней."};
+  }
+  return null;
+}
+
+if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumHistoryGuide,museumCatalogPassages,createMuseumBibliography,museumAwardIntent};
 if(typeof window!=="undefined"){
   const historyGuide=createMuseumHistoryGuide();
   window.museumCatalogPassages=museumCatalogPassages;
+  window.museumAwardIntent=museumAwardIntent;
   if(typeof document!=="undefined")renderMuseumBibliography(document.getElementById("sources"),[...(window.museumAwardSources?.sourceEntries()||[]),...historyGuide.sourceEntries()]);
   window.museumHistory={
     answer:(raw,opts)=>historyGuide.answer(raw,opts),

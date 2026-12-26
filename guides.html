@@ -3887,10 +3887,10 @@ function setTopic(a){ museumContext=null; guidePair=null; guideTopic=a; }
 function compareAwards(pair,field){
  const rows=field?[field]:[[null,"est","Дата и этапы"],[null,"statute","За что вручали"],[null,"material","Материал"]];
  const title=a=>esc(a.name)+" · "+ERA_NAME[eraOf(a)];
- return "<b>Сравнение наград</b>"+rows.map(([,key,label])=>
+ return '<div data-catalog-passage="comparison"><b>Сравнение наград</b>'+rows.map(([,key,label])=>
    '<div class="g-sec"><b class="k">'+label+'</b>'+pair.map(a=>
      '<p><b>'+title(a)+'</b><br>'+esc(a[key]&&a[key]!=="—"?a[key]:"В карточке нет сведений.")+'</p>').join("")+'</div>'
- ).join("")+chips(pair)+pair.map(srcLine).join("");
+ ).join("")+chips(pair)+pair.map(srcLine).join("")+"</div>";
 }
 function comparison(q,field){
  const request=q.replace(/^(?:а )?(?:сравни(?:те|ть)?|чем отличаются|чем отличается|(?:в чем |какая )?разница между) /,"");
@@ -3928,6 +3928,17 @@ function reply(raw){
  const museum=window.museumInfo?.answer(raw,{context:museumContext,hasExhibit:!!(guideTopic||guidePair)});
  if(museum){museumContext=museum.id;guideTopic=null;guidePair=null;return window.museumInfo.render(museum,esc);}
  museumContext=null;
+ const intent=window.museumAwardIntent?.(raw,AWARDS,eraOf);
+ if(intent?.type==="correction"){
+   setTopic(intent.award);
+   return '<div data-catalog-passage="'+esc(intent.award.id)+'"><b>'+esc(intent.award.name)+'</b><p>'+esc(intent.text)+'</p>'+chips([intent.award])+srcLine(intent.award)+'</div>';
+ }
+ if(intent?.type==="comparison"){
+   guideTopic=null; guidePair=intent.awards;
+   const earlier=intent.chronology&&guidePair[0].year!==guidePair[1].year?
+     '<p>По датам каталога раньше появилась награда «'+esc(guidePair.slice().sort((a,b)=>a.year-b.year)[0].name)+'».</p>':"";
+   return earlier+compareAwards(guidePair,intent.field);
+ }
  if(window.museumHistory){
    const candidates=matchAward(q,detectEra(q),detectKind(q));
    const best=candidates[0], next=candidates[1];
@@ -4506,7 +4517,7 @@ renderGrads(); renderSvoArchive(); syncSvoTabs(); if(location.hash.startsWith("#
 <script defer src="assets/guide-light.js?v=1"></script>
 <script defer src="assets/neuroguide-voice.js?v=4"></script>
 <script defer src="assets/neuroguide-v2.js?v=4"></script>
-<script defer src="assets/neuroguide-ai.js?v=bibliography-2"></script>
+<script defer src="assets/neuroguide-ai.js?v=bibliography-2-intent-1"></script>
 <script defer src="assets/neuroguide-museum.js?v=1"></script>
 <script defer src="assets/neuroguide-tour.js?v=8"></script>
 </body>
