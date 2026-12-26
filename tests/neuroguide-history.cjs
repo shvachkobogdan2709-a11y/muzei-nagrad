@@ -7,8 +7,8 @@ function check(question,id,expected,options){
   if(id){assert.match(result.text,expected); assert(result.sources.length>0); for(const [name,url] of result.sources){assert(name);assert.match(url,/^https:\/\//);}}
   return result;
 }
-assert.equal(guide.topicCount,55);
-assert.equal(guide.sourceCount,67);
+assert.equal(guide.topicCount,64);
+assert.equal(guide.sourceCount,82);
 check("а кто и почему решили вообще выдавать награды","origins",/нет одного известного изобретателя/);
 check("а почему?","origins",/Важно различать/);
 check("а в России?","russia",/1698/);
@@ -92,7 +92,7 @@ check("А какого цвета лента?",undefined,null,{specific:false,ha
 console.log("PASS named ribbons, symbolism, follow-ups and concrete award priority");
 
 // Retrieval tests use descriptions and synonyms absent from the original question templates.
-assert.equal(guide.passageCount,110);
+assert.equal(guide.passageCount,128);
 for(const [q,id,re] of [
   ["Откуда у людей возник обычай отмечать заслуги почётными знаками?","origins",/одного известного изобретателя|одну дату/],
   ["Что послужило истоком обычая награждать?","origins",/наград/],
@@ -275,3 +275,18 @@ console.log("PASS short clarification reply and additional paraphrases");
 assert.match(again("В каком году в Российской империи учредили орден «Лунный луч»?"),/не удалось подтвердить/);
 assert.match(again("Что такое орден «Virtuti Militari»?"),/1792/);
 console.log("PASS unknown-name guard does not hide sourced foreign history");
+
+// Expanded historical references and multi-country comparison.
+guide.reset();
+const historicalCases=[["Когда учредили полководческие ордена 1942 года?","commanders1942","29 июля 1942"],["Почему медали за оборону городов учредили в 1942 году?","defenseCities","22 декабря 1942"],["Чем отличаются медали за взятие и освобождение городов?","cityCapture","9 июня 1945"],["Почему в 1943 году изменилось ношение наград?","reform1943","19 июня 1943"],["Когда учредили ордена Ушакова и Нахимова?","naval1944","3 марта 1944"],["Почему дата на медали отличается от даты учреждения?","awardDates","9 июня 1945"],["Какие награды есть в США?","usa","1963"],["А в Индии?","india","1954"],["А в Австралии?","australia","1975"]];
+for(const [q,id,date] of historicalCases)check(q,id,new RegExp(date));
+guide.reset();
+const countries=check("Сравни наградные системы США и Индии","comparison",/1954/);
+assert.equal(countries.sections.length,2);
+assert.match(countries.text,/1963/);
+routeGuide.reset();
+routeContext.window.museumHistory.answerTheme=q=>routeGuide.answerTheme(q);
+for(const [q,id,date] of historicalCases)assert.match(again(q),new RegExp(date),q);
+assert.match(again("Когда учредили орден Красной Звезды?"),/1930/);
+assert.equal(routeGuide.answerTheme("Когда учредили ордена Ушакова и Нахимова в РФ?"),null);
+console.log("PASS new thematic answers, sources, country follow-ups and catalogue precedence");

@@ -3934,6 +3934,8 @@ function reply(raw){
  const museum=window.museumInfo?.answer(raw,{context:museumContext,hasExhibit:!!(guideTopic||guidePair)});
  if(museum){museumContext=museum.id;guideTopic=null;guidePair=null;return window.museumInfo.render(museum,esc);}
  museumContext=null;
+ const theme=window.museumHistory?.answerTheme?.(raw);
+ if(theme){guideTopic=null;guidePair=null;guideClarify=null;return window.museumHistory.render(theme,esc);}
  const language=window.museumLanguageGuide?.interpret(raw,AWARDS,eraOf,{topic:guideTopic,pair:guidePair});
  const intent=window.museumAwardIntent?.(language?.normalized||raw,AWARDS,eraOf);
  if(intent?.type==="correction"){
@@ -4560,7 +4562,7 @@ renderGrads(); renderSvoArchive(); syncSvoTabs(); if(location.hash.startsWith("#
 <script defer src="assets/guide-light.js?v=1"></script>
 <script defer src="assets/neuroguide-voice.js?v=4"></script>
 <script defer src="assets/neuroguide-v2.js?v=4"></script>
-<script defer src="assets/neuroguide-ai.js?v=bibliography-2-intent-2"></script>
+<script defer src="assets/neuroguide-ai.js?v=bibliography-2-intent-3"></script>
 <script defer src="assets/neuroguide-museum.js?v=1"></script>
 <script defer src="assets/neuroguide-tour.js?v=8"></script>
 </body>

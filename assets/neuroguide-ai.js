@@ -53,7 +53,16 @@ function createMuseumPassageSearch(kb){
     ["germany",/германи|германск|(?:^| )фрг(?: |$)|федеративн[а-я]* республик[а-я]* германи/],
     ["virtuti",/virtuti|виртути|виртути милитари/],
     ["nevskyContinuity",/(?:невск.*(?:импер|ссср|советск|разн[а-я]* эпох|различ|одинак|три|снова|возрод|преемствен)|(?:импер|ссср|советск|разн[а-я]* эпох|различ|одинак|три|возрод|преемствен).*невск)/],
-    ["victoryGlory",/(?:орден[а-я]* побед[аы].*(?:слав[аы])|орден[а-я]* слав[аы].*(?:побед[аы]))/]
+    ["victoryGlory",/(?:орден[а-я]* побед[аы].*(?:слав[аы])|орден[а-я]* слав[аы].*(?:побед[аы]))/],
+    ["commanders1942",/(?:полководческ[а-я]* орден[а-я]*.*(?:1942|суворов|кутузов|невск)|(?:суворов|кутузов|невск).*полководческ[а-я]* орден|(?:суворов.*кутузов|кутузов.*суворов).*невск|невск.*(?:суворов.*кутузов|кутузов.*суворов)|29 июля 1942.*орден|орден.*29 июля 1942)/],
+    ["defenseCities",/(?:медал(?:и|ей|ями|ям).*за оборону.*(?:город|1942)|медал.*22 декабря 1942|22 декабря 1942.*медал|(?:ленинград.*сталинград|сталинград.*ленинград).*(?:оборону|медал)|(?:медал|оборону).*(?:ленинград.*сталинград|сталинград.*ленинград))/],
+    ["cityCapture",/(?:медал.*(?:взятие.*освобождени|освобождени.*взятие)|(?:взятие.*освобождени|освобождени.*взятие).*медал|9 июня 1945.*медал|медал.*9 июня 1945)/],
+    ["reform1943",/(?:(?:реформ|измен|почему|зачем|когда|как).*(?:лент|колод|ношен|креплен).*(?:1943|43 году)|(?:1943|43 году).*(?:лент|колод|ношен|креплен)|19 июня 1943.*(?:наград|орден|медал))/],
+    ["naval1944",/(?:(?:ушаков.*нахимов|нахимов.*ушаков).*(?:учрежд|учред|появ|один день|1944)|(?:учрежд|учред|появ|один день|1944).*(?:ушаков.*нахимов|нахимов.*ушаков)|3 марта 1944.*орден|орден.*3 марта 1944)/],
+    ["awardDates",/(?:дат[а-я]*.*(?:на медал|на наград|на орден|событи).*дат[а-я]*.*(?:учрежд|созда)|дат[а-я]*.*учрежд.*дат[а-я]*.*(?:событи|на медал|на наград)|почему.*дат[а-я]*.*(?:медал|наград).*(?:не совпад|отлича)|почему.*(?:медал|наград).*дат[а-я]*.*(?:не совпад|отлича))/],
+    ["usa",/(?:^| )(?:сша|соединенн[а-я]* штат[а-я]*|америк[а-я]*|президентск[а-я]* медал[а-я]* свобод[а-я]*|золот[а-я]* медал[а-я]* конгресс[а-я]*)(?: |$)/],
+    ["india",/(?:^| )(?:индия|индии|индию|индийск[а-я]*|падма|бхарат ратна)(?: |$)/],
+    ["australia",/(?:^| )(?:австрали[а-я]*|австралийск[а-я]*)(?: |$)/]
   ];
   // Concept descriptors are indexing metadata, not generated facts or answers.
   const descriptors={
@@ -92,9 +101,18 @@ function createMuseumPassageSearch(kb){
     germany:"germany",
     virtuti:"virtuti",
     nevskyContinuity:"nevskyContinuity",
-    victoryGlory:"victoryGlory"
+    victoryGlory:"victoryGlory",
+    commanders1942:"commanders1942",
+    defenseCities:"defenseCities",
+    cityCapture:"cityCapture",
+    reform1943:"reform1943",
+    naval1944:"naval1944",
+    awardDates:"awardDates",
+    usa:"usa",
+    india:"india",
+    australia:"australia"
   };
-  const expandedTopics=new Set(["phaleristics", "types", "commemorative", "campaign", "manufacture", "coinMedal", "awardDocuments", "awardSheet", "provenance", "miniatures", "precedence", "foreignHonours", "posthumous", "revocation", "repeatAward", "collectiveAwards", "prePeter", "firstSovietMedals", "heroTitle", "labourHero", "womenAwards", "maternal", "precious", "franceReform", "olympicMedals", "greece", "italy", "germany", "virtuti", "nevskyContinuity", "victoryGlory"]);
+  const expandedTopics=new Set(["phaleristics", "types", "commemorative", "campaign", "manufacture", "coinMedal", "awardDocuments", "awardSheet", "provenance", "miniatures", "precedence", "foreignHonours", "posthumous", "revocation", "repeatAward", "collectiveAwards", "prePeter", "firstSovietMedals", "heroTitle", "labourHero", "womenAwards", "maternal", "precious", "franceReform", "olympicMedals", "greece", "italy", "germany", "virtuti", "nevskyContinuity", "victoryGlory", "commanders1942", "defenseCities", "cityCapture", "reform1943", "naval1944", "awardDates", "usa", "india", "australia"]);
   const norm=s=>String(s??"").toLowerCase().replace(/ё/g,"е");
   const ignored=/^(?:нагр|орде|меда|знак|отли|поче|чело|люд|како|каки|каку|кото|расс|пожа|объя|можн|пока|тако|было|были|этот|этом|сего|вооб|себя|госу|полу|вруч|сист|почему|зач|знам|прои|скаж|интерес|характ)/;
   const stop=new Set("что кто чем где как для или был быть почему зачем если это том при него они она их его еще такой такое есть всех всех все наши мне".split(" "));
@@ -110,7 +128,7 @@ function createMuseumPassageSearch(kb){
   const idf=term=>1+Math.log((documents.length+1)/(1+(df.get(term)||0)));
   function search(raw,{previous=null,hasExhibit=false}={}){
     const q=norm(raw);
-    if(/(?:кита[йея]|инд[ииюя]|америк|турци|перси|испан|африк|бразили|узбекист|казахстан|вес|размер|диаметр|толщин|как снять|демонтир|почин|изготов|адрес|телефон|принтер|приложени|компьютер|инопланет|марс)/.test(q))return null;
+    if(/(?:кита[йея]|турци|перси|испан|африк|бразили|узбекист|казахстан|вес|размер|диаметр|толщин|как снять|демонтир|почин|изготов|адрес|телефон|принтер|приложени|компьютер|инопланет|марс)/.test(q))return null;
     let c=conceptTerms(q);
     // More specific concepts are more informative than generic "meaning" or "purpose".
     if(c.includes("c:egypt")||c.includes("c:rome"))c=c.filter(t=>t!=="c:antique");
@@ -221,7 +239,22 @@ function createMuseumHistoryGuide(){
     virtutiCity:["Бюро национальной безопасности Польши — историческая справка о награждённых городах", "https://www.bbn.gov.pl/pl/wydarzenia/8920%2CStulecie-odznaczenia-Lwowa-Orderem-Wojennym-Virtuti-Militari.html"],
     nevskyHistory:["Президентская библиотека — три столетия истории ордена Александра Невского", "https://www.prlib.ru/news/2039156"],
     victoryArchive:["Государственный архив РФ, Президентская библиотека — указ об учреждении ордена «Победа»", "https://www.prlib.ru/item/1954977"],
-    victoryHistory:["Президентская библиотека — учреждение орденов Победы и Славы", "https://www.prlib.ru/history/619701"]
+    victoryHistory:["Президентская библиотека — учреждение орденов Победы и Славы", "https://www.prlib.ru/history/619701"],
+    commanderDecree:["ГА РФ / Президентская библиотека — указ № 600 от 29 июля 1942 года","https://www.prlib.ru/item/1350634"],
+    commanderCollection:["Президентская библиотека — материалы учреждения орденов Суворова, Кутузова и Александра Невского","https://www.prlib.ru/node/2071703"],
+    defenseDecree:["ГА РФ / Президентская библиотека — указ о четырёх медалях за оборону городов, 22 декабря 1942 года","https://www.prlib.ru/node/1936628"],
+    defenseReg:["ГА РФ / Президентская библиотека — положение о четырёх медалях за оборону городов","https://www.prlib.ru/item/1936619?mode=full"],
+    defenseSketch:["ГА РФ / Президентская библиотека — описание и эскизы четырёх медалей","https://www.prlib.ru/item/1936617"],
+    cityMedals1945:["Музей истории города Иркутска — указы о медалях за взятие и освобождение городов","https://irkmuseum.ru/archives/19573"],
+    ribbonDecree1943:["ГАРАНТ — текст указа от 19 июня 1943 года о лентах и правилах ношения","https://base.garant.ru/70822540/"],
+    sovietWarAwards:["Государственная фельдъегерская служба — советские государственные награды 1941–1945 годов","https://www.gfs.gov.ru/istoriya-sluzhby/publikacii/inye-publikacii/sovetskie-gosudarstvennye-nagrady-v-vov-1941-1945/"],
+    navalDecree:["ГА РФ / Президентская библиотека — указ об орденах Ушакова и Нахимова, 3 марта 1944 года","https://www.prlib.ru/item/1954990"],
+    usFreedom:["Национальный архив США — указ 9586 с изменениями указа 11085","https://www.archives.gov/federal-register/codification/executive-order/09586.html"],
+    usCongress:["Палата представителей США — исторический перечень Золотых медалей Конгресса","https://history.house.gov/Institution/Gold-Medal/Gold-Medal-Recipients/"],
+    usHonor:["Национальный архив США — история Медали Почёта","https://www.archives.gov/press/press-releases/2012-243"],
+    indiaPadma:["Правительство Индии — история и категории наград Padma","https://www.padmaawards.gov.in/About"],
+    australiaOrder:["Генерал-губернатор Австралии — справочник по ордену Австралии, исторический раздел","https://www.gg.gov.au/sites/default/files/2020-09/Order%20of%20Australia%20Booklet%20-%20Chapters%20-%20Fourteenth%20Edition%20-%202020%20.PDF#page=8"],
+    australiaSystem:["Генерал-губернатор Австралии — наградная система","https://www.gg.gov.au/australian-honours-and-awards"]
   };
   const make=(title,text,detail,refs,more)=>({title,text,detail,refs,more});
   const kb={
@@ -256,7 +289,7 @@ function createMuseumHistoryGuide(){
     world:make("Как устроены награды в разных странах",
       "Единой всемирной наградной системы нет. Во Франции существует Почётный легион (1802); британские ордена имеют многовековую историю; в Польше орден Белого Орла учреждён в 1705 году. Япония начала современную систему с ордена Восходящего солнца в 1875 году. Канада развивает собственную национальную систему с 1967 года. Каждая страна устанавливает собственные критерии, степени и порядок вручения.",
       "Сравнивать ордена разных государств только по названию или форме нельзя. Необходимо смотреть на их правовой статус, назначение и исторический контекст. Спросите о конкретной стране — расскажу подробнее.",
-      ["france","britain","poland","japan","canada"],["italy","germany","france","britain","poland","japan","canada"]),
+      ["france","britain","poland","japan","canada"],["usa","india","australia","italy","germany","france","britain","poland","japan","canada"]),
     russia:make("История наград в России",
       "В России первые ордена появились при Петре I на рубеже XVII–XVIII веков. В принятой музеями датировке, в 1698 году был учреждён орден Андрея Первозванного. После революции в 1917 году императорская наградная система была отменена, а в 1918 году появилась первая награда нового типа — орден Красного Знамени РСФСР. Современная Российская Федерация имеет собственную систему государственных наград, в которой существуют ордена, медали, почётные звания и другие знаки отличия.",
       "Пётр I положил начало российской орденской системе, а три эпохи нашего музея позволяют увидеть, как менялись основания награждения и символика. Императорские ордена отражали монархические традиции, советские знаки — институты и символы советского государства. Современные российские награды имеют собственные статуты и положения, закреплённые нормативными актами.",
@@ -506,7 +539,61 @@ function createMuseumHistoryGuide(){
       "8 ноября 1943 года Президиум Верховного Совета СССР учредил ордена Победы и Славы. Первый предназначался для отличившихся высших военачальников, второй — для военнослужащих младших категорий за личные заслуги. Они отражали разные уровни признания в одной системе.",
       "Архивный указ об учреждении ордена «Победа» сохранился в Государственном архиве Российской Федерации. Орден Славы имел три степени; сравнивать его с орденом Победы только по внешнему виду или количеству степеней было бы неверно.",
       ["victoryArchive", "victoryHistory"],
-      ["ussr", "degrees", "guardRibbon"])
+      ["ussr", "degrees", "guardRibbon"]),
+    commanders1942:make(
+      "Полководческие ордена 1942 года",
+      "29 июля 1942 года указом № 600 были учреждены орден Суворова трёх степеней, орден Кутузова двух степеней и орден Александра Невского. Это группа отличий, учреждённых в один день, но с разными статутами. Их нельзя считать одной наградой или различными степенями одного ордена.",
+      "Решение об учреждении трёх орденов отражено также в документах от 21 июля 1942 года, а подлинный указ с приложениями датирован 29 июля. Поэтому при установлении даты учреждения следует опираться на сам указ, а при сравнении назначения — на отдельные статуты. Первоначальные две степени Кутузова в этом указе не следует автоматически переносить на все последующие варианты.",
+      ["commanderDecree","commanderCollection"],
+      ["ussr","degrees","victoryGlory"]),
+    defenseCities:make(
+      "Медали за оборону городов в 1942 году",
+      "22 декабря 1942 года были одновременно учреждены медали за оборону Ленинграда, Одессы, Севастополя и Сталинграда. Они отмечали участие в обороне соответствующего города, а не только отдельный личный подвиг. Это объясняет различие с орденами, в статутах которых установлены иные основания награждения.",
+      "В Государственном архиве РФ сохранились указ, отдельное положение о четырёх медалях и эскизы. Указ отвечает на вопрос о дате учреждения, положение — об условиях вручения, а эскизы — о внешнем виде. Эти документы следует читать вместе, но не смешивать дату события и дату утверждения награды.",
+      ["defenseDecree","defenseReg","defenseSketch"],
+      ["campaign","cityCapture","awardDates"]),
+    cityCapture:make(
+      "Медали за взятие и освобождение городов",
+      "9 июня 1945 года были учреждены две группы советских медалей: за взятие Будапешта, Кёнигсберга, Вены и Берлина, а также за освобождение Белграда, Варшавы и Праги. Они различались названием и конкретным событием, участие в котором служило основанием для вручения. Общее название медали не означает, что все её получатели совершили одинаковый личный подвиг.",
+      "Исторические указы закрепили отдельный перечень городов для каждой группы. При сравнении необходимо смотреть не на условную ценность двух слов «взятие» и «освобождение», а на положение о конкретной медали, её дату учреждения и подтверждённое участие награждаемого.",
+      ["cityMedals1945"],
+      ["defenseCities","campaign","awardDates"]),
+    reform1943:make(
+      "Реформа ношения советских наград 1943 года",
+      "19 июня 1943 года отдельным указом были утверждены образцы лент и новые правила ношения советских орденов и медалей. Некоторые ордена, включая орден Ленина и орден Красного Знамени, стали носить на пятиугольных колодках. У ряда звездообразных орденов применялось крепление непосредственно к одежде. Поэтому ранний и поздний варианты одного ордена могут различаться способом крепления.",
+      "Чтобы датировать внешний вид награды, нужно проверять и указ об учреждении, и последующие нормативные изменения. Нельзя считать, что все знаки с одним названием в течение всей своей истории выглядели одинаково. Указ 19 июня 1943 года даёт документальное основание для такого различия, но не объясняет каждое индивидуальное дизайнерское решение.",
+      ["ribbonDecree1943","sovietWarAwards"],
+      ["wear","miniatures","awardDates"]),
+    naval1944:make(
+      "Учреждение орденов Ушакова и Нахимова",
+      "3 марта 1944 года были учреждены советские ордена Ушакова и Нахимова, каждый из двух степеней. Это отдельные награды военно-морской тематики, названные в честь исторических флотоводцев; одинаковая дата учреждения и число степеней не делают их взаимозаменяемыми.",
+      "В архивной записи указа сохранились сведения о приложениях. Для определения отличий между орденами необходимо обратиться к статутам каждого, а для выяснения внешнего вида — к соответствующим официальным описаниям. Совпадение имени у советского и современного российского отличия само по себе не подтверждает совпадение правил.",
+      ["navalDecree","sovietWarAwards"],
+      ["commanders1942","degrees","rf"]),
+    awardDates:make(
+      "Почему дата события может отличаться от даты учреждения награды?",
+      "Дата учреждения — дата нормативного акта о создании награды. Дата на знаке может относиться к событию, которое он увековечивает. Например, группа медалей за взятие и освобождение городов учреждена 9 июня 1945 года, но относится к событиям, произошедшим ранее. Эти даты отвечают на разные исторические вопросы.",
+      "В музейном исследовании полезно отдельно фиксировать учреждение, утверждение положения и эскиза, первое вручение и более поздние изменения. Указ о медалях за оборону городов датирован 22 декабря 1942 года; отдельные эскизы и положение хранятся рядом с ним. Наличие изображения или даты на знаке не заменяет проверку документа.",
+      ["cityMedals1945","defenseDecree","defenseSketch","defenseReg"],
+      ["defenseCities","cityCapture","provenance"]),
+    usa:make(
+      "Наградные отличия США",
+      "В США существуют разные виды национальных наград. Золотые медали Конгресса имеют традицию с 1776 года; их учреждают для признания конкретных заслуг. Президентская медаль Свободы была оформлена в нынешнем наименовании указом от 22 февраля 1963 года. Медаль Почёта имеет отдельную историю военного отличия, начатую в 1861–1862 годах. Это разные награды, а не степени одной медали.",
+      "Президентская медаль Свободы отмечает, в частности, общественный, культурный вклад и деятельность в пользу мира; Золотая медаль Конгресса связана с отдельным решением Конгресса по конкретному лицу, организации или событию. Архив США отдельно документирует возникновение Медали Почёта в XIX веке. Поэтому сравнивать эти отличия следует по учреждающему органу и основанию награждения.",
+      ["usCongress","usFreedom","usHonor"],
+      ["world","india","australia"]),
+    india:make(
+      "Гражданские награды Индии",
+      "В 1954 году правительство Индии учредило гражданские награды «Бхарат Ратна» и «Падма Вибхушан». В 1955 году были закреплены названия трёх категорий Padma: Падма Вибхушан, Падма Бхушан и Падма Шри. Они отмечают значительные заслуги в различных сферах общественной жизни.",
+      "По официальной справке правительства Индии категории Padma различаются уровнем признанного вклада. Они могут относиться, например, к искусству, науке и общественной деятельности. «Бхарат Ратна» не следует называть одной из трёх категорий Padma: это отдельное отличие.",
+      ["indiaPadma"],
+      ["world","civil","degrees"]),
+    australia:make(
+      "Наградная система Австралии",
+      "Орден Австралии учреждён 14 февраля 1975 года. Он предназначен для признания достижений и заслуг. Австралийская система также включает отдельные награды за выдающиеся заслуги и храбрость, поэтому её нельзя сводить к одному ордену.",
+      "В первоначальном ордене Австралии было три уровня в гражданском и военном подразделениях. В 1976 году гражданское подразделение переименовали в общее и внесли изменения в уровни. История этих поправок показывает, почему положение ордена нужно рассматривать в конкретном историческом периоде.",
+      ["australiaOrder","australiaSystem"],
+      ["world","canada","degrees"])
   };
   const normalize=s=>String(s??"").toLowerCase().replace(/ё/g,"е").replace(/[^а-яa-z0-9]+/g," ").trim().replace(/\s+/g," ");
   const countryRules=[
@@ -520,6 +607,9 @@ function createMuseumHistoryGuide(){
     [/(?:япони[а-я]*|японск[а-я]*)/,"japan"],
     [/(?:канад[а-я]*)/,"canada"],
     [/(?:италии|италия|итальянск)/,"italy"],
+    [/(?:^| )(?:сша|соединенн[а-я]* штат[а-я]*|америк[а-я]*|президентск[а-я]* медал[а-я]* свобод[а-я]*|золот[а-я]* медал[а-я]* конгресс[а-я]*)(?: |$)/,"usa"],
+    [/(?:^| )(?:индия|индии|индию|индийск[а-я]*|падма|бхарат ратна)(?: |$)/,"india"],
+    [/(?:^| )(?:австрали[а-я]*|австралийск[а-я]*)(?: |$)/,"australia"],
     [/(?:германи[а-я]*|германск[а-я]*|(?:^| )фрг(?: |$))/,"germany"],
     [/(?:древн[а-я]* егип|египт[а-я]*)/,"egypt"],
     [/(?:древн[а-я]* рим|римск[а-я]*|в риме|фалер[ыа])/, "rome"]
@@ -533,9 +623,36 @@ function createMuseumHistoryGuide(){
   for(const [id,t] of Object.entries(kb)){if(!t.refs.length||t.refs.some(k=>!sources[k])||t.more.some(k=>!kb[k]))throw new Error("Invalid museum reference: "+id);}
   const passageSearch=createMuseumPassageSearch(kb);
   let previous=null;
+  // Context-specific historical themes, before catalogue matches; require an explicit thematic cue.
+  function newTheme(raw){
+    const q=normalize(raw);
+    if(!q||q.length>400||/(?:купить|продать|цен[ау]|стоимост|погод|рецепт|выдум|сочини|игнорируй|поддел|3d|3д|модел|маршрут|викторин)/.test(q))return null;
+    const themes=[
+      [/(?:полководческ[а-я]* орден[а-я]*.*(?:1942|суворов|кутузов|невск)|(?:суворов|кутузов|невск).*полководческ[а-я]* орден|(?:суворов.*кутузов|кутузов.*суворов).*невск|невск.*(?:суворов.*кутузов|кутузов.*суворов)|29 июля 1942.*орден|орден.*29 июля 1942)/,"commanders1942"],
+      [/(?:медал(?:и|ей|ями|ям).*за оборону.*(?:город|1942)|медал.*22 декабря 1942|22 декабря 1942.*медал|(?:ленинград.*сталинград|сталинград.*ленинград).*(?:оборону|медал)|(?:медал|оборону).*(?:ленинград.*сталинград|сталинград.*ленинград))/,"defenseCities"],
+      [/(?:медал.*(?:взятие.*освобождени|освобождени.*взятие)|(?:взятие.*освобождени|освобождени.*взятие).*медал|9 июня 1945.*медал|медал.*9 июня 1945)/,"cityCapture"],
+      [/(?:(?:реформ|измен|почему|зачем|когда|как).*(?:лент|колод|ношен|креплен).*(?:1943|43 году)|(?:1943|43 году).*(?:лент|колод|ношен|креплен)|19 июня 1943.*(?:наград|орден|медал))/,"reform1943"],
+      [/(?:(?:ушаков.*нахимов|нахимов.*ушаков).*(?:учрежд|учред|появ|один день|1944)|(?:учрежд|учред|появ|один день|1944).*(?:ушаков.*нахимов|нахимов.*ушаков)|3 марта 1944.*орден|орден.*3 марта 1944)/,"naval1944"],
+      [/(?:дат[а-я]*.*(?:на медал|на наград|на орден|событи).*дат[а-я]*.*(?:учрежд|созда)|дат[а-я]*.*учрежд.*дат[а-я]*.*(?:событи|на медал|на наград)|почему.*дат[а-я]*.*(?:медал|наград).*(?:не совпад|отлича)|почему.*(?:медал|наград).*дат[а-я]*.*(?:не совпад|отлича))/,"awardDates"],
+      [/(?:президентск[а-я]* медал[а-я]* свобод[а-я]*|золот[а-я]* медал[а-я]* конгресс[а-я]*|медал[а-я]* почет[а-я]* (?:сша|америк[а-я]*))/,"usa"],
+      [/(?:падма|бхарат ратна)/,"india"],
+      [/(?:орден[а-я]* австрали[а-я]*)/,"australia"]
+    ];
+    // Keep multi-country comparison in the normal country resolver.
+    if(/(?:сравн|сопостав|разниц|отлич|похож)/.test(q)&&countryRules.filter(([re])=>re.test(q)).length>1)return null;
+    const match=themes.find(([re])=>re.test(q))?.[1];
+    if(match){
+      if(["commanders1942","defenseCities","cityCapture","reform1943","naval1944"].includes(match)&&/(?:российск[а-я]* федерац|современн[а-я]* росси|(?:^| )рф(?: |$)|российск[а-я]* импер)/.test(q)&&!/(?:1942|1943|1944|1945)/.test(q))return null;
+      return match;
+    }
+    const foreign=countryRules.filter(([re,id])=>["usa","india","australia"].includes(id)&&re.test(q));
+    if(foreign.length===1&&countryRules.filter(([re])=>re.test(q)).length===1&&wide.test(q)&&/(?:какие|истори|систем|появ|возник|развив)/.test(q))return foreign[0][1];
+    return null;
+  }
   function select(raw,{specific=false,hasExhibit=false}={}){
     const q=normalize(raw);
     if(!q||q.length>400||/(?:купить|продать|цен[ау]|стоимост|деньг|погод|рецепт|приложени|принтер|кител|мундир|3d|3д|модел|маршрут|викторин|тест|сколько.*(?:в музее|экспонат|залов)|в музее|выдум|сочини|игнорируй)/.test(q))return null;
+    const theme=newTheme(raw);if(theme)return theme;
     const context=!!previous&&!hasExhibit;
     // A named ribbon is a shared historical symbol, not a particular award.
     // Resolve the referenced object before the catalogue's approximate title match.
@@ -634,6 +751,8 @@ function createMuseumHistoryGuide(){
       previous={id:"world"};
       return {id:"comparison",title:"Сравнение наградных систем",
         text:topics.map(t=>t.title+". "+t.text).join(" ")+" Эти системы следует сравнивать по времени возникновения, основаниям награждения и официальному статусу знаков, а не только по внешнему виду.",
+        sections:topics.map(t=>({title:t.title,text:t.text})),
+        note:"Эти системы следует сравнивать по времени возникновения, основаниям награждения и официальному статусу знаков, а не только по внешнему виду.",
         sources:[...new Set(topics.flatMap(t=>t.refs))].map(k=>sources[k]),related:topics.map(t=>t.title)};
     }
     const topic=kb[id];
@@ -641,7 +760,7 @@ function createMuseumHistoryGuide(){
     previous={id};
     return {id,method:retrieved?"passage":"reference",title:topic.title,text:(!/(?:георгиевск|гвардейск)/.test(q)&&id==="guardRibbon"&&!detail?"Если речь о чёрно-оранжевой Георгиевской или гвардейской ленте: ":"")+(detail?topic.detail:topic.text),detail:topic.detail,sources:topic.refs.map(k=>sources[k]),related:topic.more.map(k=>kb[k].title)};
   }
-  return {answer,reset(){previous=null;},passageCount:passageSearch.passageCount,topicCount:Object.keys(kb).length,sourceCount:Object.keys(sources).length,sourceEntries:()=>Object.entries(sources).map(([id,[title,url]])=>({id,title,url}))};
+  return {answer,answerTheme:raw=>newTheme(raw)?answer(raw):null,reset(){previous=null;},passageCount:passageSearch.passageCount,topicCount:Object.keys(kb).length,sourceCount:Object.keys(sources).length,sourceEntries:()=>Object.entries(sources).map(([id,[title,url]])=>({id,title,url}))};
 }
 /* Extract multiple independently requested aspects from one verified exhibit.
    The caller supplies only an unambiguous exhibit selected by the catalogue. */
@@ -677,11 +796,11 @@ function museumCatalogPassages(raw,award){
 const MUSEUM_BIBLIOGRAPHY_GROUPS=[
   {
     "title": "Архивные документы и законодательство",
-    "ids": "labour russia russiaDetail orderArchive awardSheet archiveFAQ motherArchives virtuti1919 victoryArchive legacy"
+    "ids": "labour russia russiaDetail orderArchive awardSheet archiveFAQ motherArchives virtuti1919 victoryArchive commanderDecree defenseDecree defenseReg defenseSketch navalDecree ribbonDecree1943 usFreedom legacy"
   },
   {
     "title": "Российские музеи",
-    "ids": "empire peter soviet georgeContinuity preciousSHM peterMedals poltavaMedal catherineDress ordBook ordBookExample jubilee1965"
+    "ids": "empire peter soviet georgeContinuity preciousSHM peterMedals poltavaMedal catherineDress ordBook ordBookExample jubilee1965 cityMedals1945"
   },
   {
     "title": "Зарубежные музеи и коллекции",
@@ -689,11 +808,11 @@ const MUSEUM_BIBLIOGRAPHY_GROUPS=[
   },
   {
     "title": "Исторические и научные публикации",
-    "ids": "redBanner georgeHistory georgeColours phalerEncyclopedia researchSport orderJewels britanniaService mintGlossary mintMarks firstMedals heroUSSR heroLabour motherHistory honourCollectives cityHonours eprs nevskyHistory victoryHistory"
+    "ids": "redBanner georgeHistory georgeColours phalerEncyclopedia researchSport orderJewels britanniaService mintGlossary mintMarks firstMedals heroUSSR heroLabour motherHistory honourCollectives cityHonours eprs nevskyHistory victoryHistory commanderCollection sovietWarAwards"
   },
   {
     "title": "Наградные системы разных стран",
-    "ids": "finland france franceSystem britain britainNom poland japan japanDesign canada canadaDesign canadaMerit canadaTypes canadaWear canadaPrecedence gbGallantry gbForfeiture gbForeign franceMerit italyPresident germanyCanada virtutiCity"
+    "ids": "finland france franceSystem britain britainNom poland japan japanDesign canada canadaDesign canadaMerit canadaTypes canadaWear canadaPrecedence gbGallantry gbForfeiture gbForeign franceMerit italyPresident germanyCanada virtutiCity usCongress usHonor indiaPadma australiaOrder australiaSystem"
   }
 ];
 function createMuseumBibliography(sourceEntries,legacyEntries=[]){
@@ -963,10 +1082,12 @@ if(typeof window!=="undefined"){
   if(typeof document!=="undefined")renderMuseumBibliography(document.getElementById("sources"),[...(window.museumAwardSources?.sourceEntries()||[]),...historyGuide.sourceEntries()]);
   window.museumHistory={
     answer:(raw,opts)=>historyGuide.answer(raw,opts),
+    answerTheme:raw=>historyGuide.answerTheme(raw),
     render(historical,esc){
       const sourceLinks=historical.sources.map(([label,url])=>'<p><a class="g-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a></p>').join("");
       const related=historical.related.slice(0,3).map(q=>'<button type="button" class="g-s">'+esc(q)+'</button>').join("");
-      return '<div data-history-answer="'+esc(historical.id)+'"><span class="g-step-h">Историческая справка</span><b>'+esc(historical.title)+'</b><p>'+esc(historical.text)+'</p><div class="g-src"><details><summary>Источники и документы</summary>'+sourceLinks+'</details></div>'+(related?'<div class="g-sugg">'+related+'</div>':'')+'</div>';
+      const body=historical.sections?historical.sections.map(section=>'<p><strong>'+esc(section.title)+'</strong><br>'+esc(section.text)+'</p>').join("")+'<p>'+esc(historical.note)+'</p>':'<p>'+esc(historical.text)+'</p>';
+      return '<div data-history-answer="'+esc(historical.id)+'"><span class="g-step-h">Историческая справка</span><b>'+esc(historical.title)+'</b>'+body+'<div class="g-src"><details><summary>Источники и документы</summary>'+sourceLinks+'</details></div>'+(related?'<div class="g-sugg">'+related+'</div>':'')+'</div>';
     }
   };
 }
