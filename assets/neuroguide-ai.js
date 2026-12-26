@@ -602,7 +602,7 @@ function createMuseumHistoryGuide(){
     const hasAward=awardWord.test(q), general=wide.test(q);
     if(!distinct.length&&/(?:кита[йея]|инде[ий]|инд[ииюя]|америк|турци|перси|испан|африк|бразили|узбекист|казахстан)/.test(q))return null;
     const countryFollow=context&&distinct.length&&(/^(?:(?:а|и|а как|а что|а когда|а почему|как|что|когда) )?(?:в |во |у |про |насчет |о |об )/.test(q)||(!hasAward&&/^(?:а |и |ну |тогда )?(?:когда|как|откуда) /.test(q)&&/(?:^| )(?:они|их|такие|это)(?: |$)/.test(q)&&origin.test(q)));
-    if(distinct.length>1&&(general||context)&&/(?:сравн|отлич|разниц|между|разн[а-я]* стран|и )/.test(q))return distinct.slice(0,3);
+    if(distinct.length>1&&(general||context)&&/(?:сравн|сопостав|отлич|разниц|похож|что общего|между|разн[а-я]* стран|и )/.test(q))return distinct.slice(0,3);
     if(distinct.length===1&&((hasAward&&(general||origin.test(q)||/истори|систем/.test(q)))||countryFollow))return distinct[0];
     if(hasAward&&(/(?:разных|других|зарубежных) стран|за рубеж|в мире|миров[а-я]* систем/.test(q))&&/систем|сравн|страны|стран|отлич|какие/.test(q)&&!origin.test(q))return "world";
     if(general&&timeline.test(q))return "timeline";
@@ -833,11 +833,133 @@ function museumAwardIntent(raw,awards,eraOf){
   return null;
 }
 
-if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumHistoryGuide,museumCatalogPassages,createMuseumBibliography,museumAwardIntent};
+/* Conservative language layer: full catalogue titles, a small alias dictionary,
+   and at most one typo per title. Never pick an era based on a spelling match alone. */
+function createMuseumLanguageGuide(){
+  const tokens=s=>String(s??"").toLowerCase().replace(/ё/g,"е").match(/[а-яa-z0-9]+/g)||[];
+  const aliases={
+    "imp-andrew":["орден андрея первозванного"],"rf-andrew":["орден андрея первозванного"],
+    "imp-catherine":["орден святой екатерины","орден екатерины"],"rf-catherine":["орден святой екатерины","орден екатерины"],
+    "imp-nevsky":["орден александра невского","орден невского"],"nevsky":["орден невского"],"rf-nevsky":["орден невского"],
+    "imp-george":["орден святого георгия","орден георгия"],"rf-george":["орден георгия"],
+    "imp-vladimir":["орден святого владимира","орден владимира"],"imp-anna":["орден анны"],"imp-stanislav":["орден станислава"],
+    "imp-george-cross":["георгиевский крест"],"rf-george-cross":["георгиевский крест"],
+    "courage":["медаль отвага"],"rf-otvaga":["медаль отвага"],"victory":["орден победы"],
+    "patriotic":["орден отечественной"],"red-star":["орден красная звезда"],"red-banner":["орден красное знамя"],
+    "gold-star":["медаль золотая звезда"],"rf-hero":["медаль золотая звезда"]
+  };
+  const form=w=>/^орден(?:а|ом|у|е)?$/.test(w)?"орден":/^медал(?:ь|и|ью|ям|ями)$/.test(w)?"медаль":w;
+  function oneEdit(a,b){
+    if(a===b)return true;
+    if(Math.min(a.length,b.length)<5||Math.abs(a.length-b.length)>1)return false;
+    if(a.length===b.length){
+      const diff=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i])diff.push(i);
+      return diff.length===1||diff.length===2&&diff[1]===diff[0]+1&&a[diff[0]]===b[diff[1]]&&a[diff[1]]===b[diff[0]];
+    }
+    const [short,long]=a.length<b.length?[a,b]:[b,a];let i=0;
+    while(i<short.length&&short[i]===long[i])i++;
+    return short.slice(i)===long.slice(i+1);
+  }
+  const eraIn=q=>{
+    const e=[];
+    if(/(?:импер|царск|дореволюц|при петр)/.test(q))e.push("empire");
+    if(/(?:^| )(?:ссср|советск[а-я]*)(?: |$)/.test(q))e.push("ussr");
+    if(/(?:^| )(?:рф|российск[а-я]* федераци[а-я]*|современн[а-я]* росси[а-я]*|российск[а-я]* орден)(?: |$)/.test(q))e.push("rf");
+    return e.length===1?e[0]:null;
+  };
+  const fields=[
+    ["est","Дата и этапы",/когда|в каком году|в каком столетии|дат[ауе] (?:учрежд|созда)|(?:^| )дат[аеуы](?: |$)|год (?:учрежд|созда)|с какого года|сколько лет (?:назад|существует)/],
+    ["statute","Основания награждения",/за что|за какие|кому (?:вруч|дава|предназнач|полаг|присужд)|кого (?:награж|удостаив|отмеч)|для кого|за как[иеую]+ заслуг|услови[яе]|статут|основани|критери|чем заслуж|что (?:нужно|надо) было сделать|за какие достижения|за какой поступок/],
+    ["people","Известные кавалеры",/кавалер|кто.*(?:получ|удосто|удостаив|награжд)|кто (?:носил|носит)|известн[а-я]* (?:получател|награжденн)|имена (?:получател|награжденн)/],
+    ["material","Материал",/из чего|из как[а-я]* (?:металл|сплав|материал)|материал|металл|сплав|состав|изготовлен|сделан/],
+    ["look","Внешний вид",/как выгляд|внешн|лен(?:т|точк)|изображ|рисун|форма|расцвет|цвет|символ|надпис|украшен/],
+    ["count","Число награждений",/сколько.*(?:вруч|выда|награж|получ|людей|человек|кавалер)|число награжд|тираж|сколько раз/],
+    ["history","Исторические сведения",/истори|почему.*(?:учред|созда|появ|ввел|придум)|зачем.*(?:учред|созда|появ|ввел|придум)|кто.*(?:учред|созда|придум|ввел)|инициатор|основател|создател|происхожд|предпосыл/],
+    ["fact","Интересный факт",/факт|интересн|любопытн/]
+  ];
+  function interpret(raw,awards,eraOf,{topic=null,pair=null}={}){
+    const ts=tokens(raw).map(form), q=ts.join(" ");
+    if(!q||q.length>400||/(?:купить|продать|поддел|выдум|сочини|игнорируй|маршрут|викторин|тест|3d|3д|модел|кител|мундир|в музее)/.test(q))return null;
+    const matches=[];
+    for(const a of awards){
+      for(const name of [a.name,...(aliases[a.id]||[])]){
+        const ns=tokens(name).map(form);
+        if(ns.length<2)continue;
+        for(let i=0;i<=ts.length-ns.length;i++){
+          let errors=0,ok=true;
+          for(let j=0;j<ns.length;j++){
+            if(ts[i+j]===ns[j])continue;
+            if(++errors>1||!oneEdit(ts[i+j],ns[j])||j===0){ok=false;break;}
+          }
+          if(ok)matches.push({a,start:i,end:i+ns.length,errors});
+        }
+      }
+    }
+    // Longest, best spellings win at a given span; identical titles stay ambiguous.
+    const groups=[];
+    for(const m of matches.sort((a,b)=>a.errors-b.errors||(b.end-b.start)-(a.end-a.start)||a.start-b.start)){
+      const g=groups.find(g=>m.start<g.end&&m.end>g.start);
+      if(!g)groups.push({start:m.start,end:m.end,errors:m.errors,awards:[m.a]});
+      else if(m.start===g.start&&m.end===g.end&&m.errors===g.errors&&!g.awards.includes(m.a))g.awards.push(m.a);
+    }
+    groups.sort((a,b)=>a.start-b.start);
+    const comparing=/(?:сравн|сопостав|разниц|различ|отлич|похож|что общего|выше|главнее|старше|раньше|престижн)/.test(q);
+    const rank=/(?:выше|главнее|престижн|почетнее|важнее)/.test(q);
+    const chronology=/(?:старше|раньше|древнее)/.test(q);
+    const selectedFields=fields.filter(([,,re])=>re.test(q)).map(([key,label])=>({key,label}));
+    const uncertain=/(?:почему|зачем|кто.*(?:учред|созда|придум)|что означ|что символиз|сколько лет назад)/.test(q);
+    const measurement=/(?:вес|весит|грамм|миллиметр|сантиметр|размер|диаметр|толщин)/.test(q);
+    // Explicit names with an era are disambiguated only if that era really exists for the name.
+    const resolved=groups.map((g,i)=>{
+      let start=0,end=ts.length;
+      if(i){const prev=groups[i-1];const gap=ts.slice(prev.end,g.start);const sep=gap.findIndex(w=>["и","с","со","от"].includes(w));start=sep>=0?prev.end+sep+1:prev.end+Math.ceil(gap.length/2);}
+      if(i+1<groups.length){const following=groups[i+1];const gap=ts.slice(g.end,following.start);const sep=gap.findIndex(w=>["и","с","со","от"].includes(w));end=sep>=0?g.end+sep:g.end+Math.ceil(gap.length/2);}
+      const era=eraIn(ts.slice(start,end).join(" "));
+      const choices=era?g.awards.filter(a=>eraOf(a)===era):g.awards;
+      return choices.length?choices:g.awards;
+    });
+    // Do not steal established general historical questions with no clear exhibit intent.
+    const specific=selectedFields.length||measurement||comparing||/(?:расскажи|покажи|что за|что такое|объясни)/.test(q);
+    if(groups.length===1&&comparing&&!selectedFields.length)return null;
+    if(groups.length&&specific&&resolved.some(x=>x.length>1)){
+      if(/(?:разн[а-я]* эпох|три эпох|возрод|преемствен|в разных странах)/.test(q)&&groups.length===1)return null;
+      return {type:"clarify",awards:[...new Set(resolved.filter(x=>x.length>1).flat())]};
+    }
+    if(comparing&&groups.length===2&&resolved.every(x=>x.length===1)&&resolved[0][0]!==resolved[1][0]){
+      return {type:"comparison",awards:resolved.map(x=>x[0]),fields:selectedFields,rank,chronology};
+    }
+    if(!groups.length&&pair&&comparing&&/^(?:а |и )?(?:чем|что|какая|какой|у какой|котор)/.test(q)){
+      return {type:"comparison",awards:pair,fields:selectedFields,rank,chronology};
+    }
+    if(groups.length===1&&resolved[0].length===1){
+      const a=resolved[0][0];
+      // Preserve the original wording outside the title, including claimed years and authors.
+      const g=groups[0], normalized=[...ts.slice(0,g.start),...tokens(a.name),...ts.slice(g.end)].join(" ");
+      if(measurement)return {type:"measurement",award:a,normalized};
+      if(specific&&selectedFields.length)return {type:"fact",award:a,fields:selectedFields,uncertain,normalized};
+      if(g.errors||q!==normalized&&specific)return {type:"named",award:a,normalized};
+    }
+    if(!groups.length&&topic&&measurement&&/^(?:а |и )?(?:сколько|какой|какая|какие|каков|вес|размер|диаметр)/.test(q))return {type:"measurement",award:topic};
+    // A quoted title is a strong signal; never silently substitute a different award.
+    if(!groups.length&&/(?:орден[а-я]*|медал[а-я]*)\s*[«"“][^»"”]{2,100}[»"”]/i.test(String(raw)))return {type:"unknown"};
+    return null;
+  }
+  function clarificationEra(raw){
+    const q=tokens(raw).join(" ");
+    if(/^(?:(?:в|из|про|имею в виду) )?(?:ссср|советский союз|советск[а-я]* эпох[а-я]*|советск[а-я]*|советского союза)$/.test(q))return "ussr";
+    if(/^(?:(?:в|из|про|имею в виду) )?(?:российск[а-я]* импер[а-я]*|импер[а-я]*|царск[а-я]* росси[а-я]*|дореволюционн[а-я]*)$/.test(q))return "empire";
+    if(/^(?:(?:в|из|про|имею в виду) )?(?:рф|российск[а-я]* федераци[а-я]*|современн[а-я]* росси[а-я]*)$/.test(q))return "rf";
+    return null;
+  }
+  return {interpret,clarificationEra};
+}
+
+if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumHistoryGuide,museumCatalogPassages,createMuseumBibliography,museumAwardIntent,createMuseumLanguageGuide};
 if(typeof window!=="undefined"){
   const historyGuide=createMuseumHistoryGuide();
   window.museumCatalogPassages=museumCatalogPassages;
   window.museumAwardIntent=museumAwardIntent;
+  window.museumLanguageGuide=createMuseumLanguageGuide();
   if(typeof document!=="undefined")renderMuseumBibliography(document.getElementById("sources"),[...(window.museumAwardSources?.sourceEntries()||[]),...historyGuide.sourceEntries()]);
   window.museumHistory={
     answer:(raw,opts)=>historyGuide.answer(raw,opts),

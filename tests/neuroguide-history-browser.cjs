@@ -106,6 +106,25 @@ const {chromium}=require("playwright");
       msg=await ask("Когда учредили орден Славы?");
       assert.match(await msg.innerText(),/8 ноября 1943/);
       assert.equal(await msg.locator("[data-history-answer]").count(),0);
+      msg=await ask("Из какого сплава сделан орден Красной Звзеды?");
+      assert.equal(await msg.locator("[data-catalog-passage=red-star]").count(),1);
+      assert.match(await msg.innerText(),/серебро/i);
+      msg=await ask("Сколько он весит?");
+      assert.match(await msg.innerText(),/Точных подтверждённых размеров или массы/);
+      msg=await ask("Когда появился орден Невского?");
+      assert.equal(await msg.locator("[data-catalog-passage=clarify]").count(),1);
+      assert.equal(await msg.locator(".g-chip").count(),3);
+      msg=await ask("СССР");
+      assert.equal(await msg.locator("[data-catalog-passage=nevsky]").count(),1);
+      assert.match(await msg.innerText(),/1942/);
+      msg=await ask("Сопоставь орден Александра Невского СССР и орден Александра Невского РФ по материалу и дате");
+      assert.equal(await msg.locator("[data-catalog-passage=comparison]").count(),1);
+      assert.match(await msg.innerText(),/1942/);
+      msg=await ask("А какая из них выше?");
+      assert.match(await msg.innerText(),/Универсального рейтинга/);
+      msg=await ask("Когда учредили орден «Лунный луч»?");
+      assert.equal(await msg.locator("[data-catalog-passage=unknown]").count(),1);
+      msg=await ask("Когда учредили орден Славы?");
       await page.evaluate(()=>{
         window.__voiceChunks=[];
         window.museumGuideHybrid={...window.museumGuideHybrid,predict:async text=>{

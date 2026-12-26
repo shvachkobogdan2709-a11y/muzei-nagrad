@@ -3883,14 +3883,15 @@ function legacyReply(raw){
 let guideTopic=null;
 let guidePair=null;
 let museumContext=null;
-function setTopic(a){ museumContext=null; guidePair=null; guideTopic=a; }
-function compareAwards(pair,field){
- const rows=field?[field]:[[null,"est","Дата и этапы"],[null,"statute","За что вручали"],[null,"material","Материал"]];
+let guideClarify=null;
+function setTopic(a){ museumContext=null; guidePair=null; guideClarify=null; guideTopic=a; }
+function compareAwards(pair,field,note=""){
+ const rows=field?(Array.isArray(field[0])?field:[field]):[[null,"est","Дата и этапы"],[null,"statute","За что вручали"],[null,"material","Материал"]];
  const title=a=>esc(a.name)+" · "+ERA_NAME[eraOf(a)];
  return '<div data-catalog-passage="comparison"><b>Сравнение наград</b>'+rows.map(([,key,label])=>
    '<div class="g-sec"><b class="k">'+label+'</b>'+pair.map(a=>
      '<p><b>'+title(a)+'</b><br>'+esc(a[key]&&a[key]!=="—"?a[key]:"В карточке нет сведений.")+'</p>').join("")+'</div>'
- ).join("")+chips(pair)+pair.map(srcLine).join("")+"</div>";
+ ).join("")+(note?'<p class="g-note">'+esc(note)+'</p>':"")+chips(pair)+pair.map(srcLine).join("")+"</div>";
 }
 function comparison(q,field){
  const request=q.replace(/^(?:а )?(?:сравни(?:те|ть)?|чем отличаются|чем отличается|(?:в чем |какая )?разница между) /,"");
@@ -3924,14 +3925,53 @@ const guideFacts=[
  [/что такое степень|что означают степени/,"Степени — установленные статутом разновидности одной награды. Их число и порядок награждения зависят от конкретного ордена."]
 ];
 function reply(raw){
+ if(guideClarify){
+   const pending=guideClarify;guideClarify=null;
+   const epoch=window.museumLanguageGuide?.clarificationEra(raw);
+   if(epoch&&pending.awards.some(a=>eraOf(a)===epoch))raw=pending.question+" "+ERA_NAME[epoch];
+ }
  const q=norm(raw);
  const museum=window.museumInfo?.answer(raw,{context:museumContext,hasExhibit:!!(guideTopic||guidePair)});
  if(museum){museumContext=museum.id;guideTopic=null;guidePair=null;return window.museumInfo.render(museum,esc);}
  museumContext=null;
- const intent=window.museumAwardIntent?.(raw,AWARDS,eraOf);
+ const language=window.museumLanguageGuide?.interpret(raw,AWARDS,eraOf,{topic:guideTopic,pair:guidePair});
+ const intent=window.museumAwardIntent?.(language?.normalized||raw,AWARDS,eraOf);
  if(intent?.type==="correction"){
    setTopic(intent.award);
    return '<div data-catalog-passage="'+esc(intent.award.id)+'"><b>'+esc(intent.award.name)+'</b><p>'+esc(intent.text)+'</p>'+chips([intent.award])+srcLine(intent.award)+'</div>';
+ }
+ if(language?.type==="clarify"){
+   guideTopic=null;guidePair=null;guideClarify={question:raw,awards:language.awards};
+   return '<div data-catalog-passage="clarify"><b>Нужно уточнить эпоху.</b><p>В каталоге есть несколько наград с таким названием. Выберите нужную карточку или назовите эпоху:</p>'+language.awards.map(a=>'<p>'+esc(ERA_NAME[eraOf(a)])+'</p>'+chips([a])).join("")+'</div>';
+ }
+ if(language?.type==="comparison"){
+   guideTopic=null; guidePair=language.awards;
+   let note="";
+   if(language.rank)note="Официальное старшинство определяется отдельными статутами. Универсального рейтинга наград разных эпох нет; по одному названию или материалу определить старшинство нельзя.";
+   if(language.chronology){
+     const a=guidePair[0],b=guidePair[1];
+     note+=(note?" ":"")+(a.year===b.year?"По каталогу обе награды относятся к одному году; сравните точные даты ниже.":"По датам каталога раньше появилась награда «"+(a.year<b.year?a.name:b.name)+"».");
+   }
+   const fields=language.fields.length?language.fields.map(x=>[null,x.key,x.label]):language.chronology?[[null,"est","Дата и этапы"]]:null;
+   return compareAwards(guidePair,fields,note);
+ }
+ if(language?.type==="measurement"){
+   const a=language.award;setTopic(a);
+   const detail=[a.look,a.material].filter(Boolean).join(" ");
+   const wantsMass=/(?:вес|грамм)/.test(q), wantsSize=/(?:размер|диаметр|толщин|миллиметр|сантиметр)/.test(q);
+   const mass=/\d+(?:[,.]\d+)?\s*(?:грамм[а-я]*|кг|г)(?:\s|[.,;)]|$)/i.test(detail),size=/\d+(?:[,.]\d+)?\s*(?:мм|см|миллиметр[а-я]*|сантиметр[а-я]*)(?:\s|[.,;)]|$)/i.test(detail);
+   const verified=(!wantsMass||mass)&&(!wantsSize||size)&&(mass||size);
+   return '<div data-catalog-passage="'+esc(a.id)+'"><b>'+esc(a.name)+'</b><p>'+esc(verified?detail:"Точных подтверждённых размеров или массы в карточке нет. Значения могут различаться в зависимости от типа и степени награды; я не буду угадывать.")+'</p>'+chips([a])+srcLine(a)+'</div>';
+ }
+ if(language?.type==="fact"){
+   const a=language.award;setTopic(a);
+   const rows=language.fields.map(x=>'<div class="g-sec"><b class="k">'+esc(x.label)+'</b>'+esc(a[x.key]&&a[x.key]!=="—"?a[x.key]:"В карточке экспоната эти сведения пока отсутствуют.")+'</div>').join("");
+   const caution=language.uncertain?'<p class="g-note">Это сведения из карточки. Если точная причина, автор или значение символа прямо не подтверждены источником, однозначный вывод сделать нельзя.</p>':"";
+   return '<div data-catalog-passage="'+esc(a.id)+'"><b>'+esc(a.name)+'</b>'+rows+caution+chips([a])+srcLine(a)+'</div>';
+ }
+ if(language?.type==="named"){
+   setTopic(language.award);
+   return '<div data-catalog-passage="'+esc(language.award.id)+'">'+answerAward(norm(language.normalized),language.award,[])+'</div>';
  }
  if(intent?.type==="comparison"){
    guideTopic=null; guidePair=intent.awards;
@@ -3944,8 +3984,11 @@ function reply(raw){
    const best=candidates[0], next=candidates[1];
    const specific=!!best&&best.ratio>=.75&&(!next||best.score>next.score+.25);
    const historical=window.museumHistory.answer(raw,{specific,hasExhibit:!!(guideTopic||guidePair)});
-   if(historical){guideTopic=null;guidePair=null;return window.museumHistory.render(historical,esc);}
+   const quoted=String(raw).match(/(?:орден[а-я]*|медал[а-я]*)\s*[«"“]([^»"”]{2,100})[»"”]/i)?.[1];
+   const directlySupported=language?.type!=="unknown"||(quoted&&historical&&norm(historical.title+" "+historical.text+" "+(historical.detail||"")).includes(norm(quoted)));
+   if(historical&&directlySupported){guideTopic=null;guidePair=null;return window.museumHistory.render(historical,esc);}
  }
+ if(language?.type==="unknown")return '<div data-catalog-passage="unknown">В материалах музея не удалось подтвердить награду с таким названием. Возможно, она относится к другой стране или отсутствует в экспозиции. Уточните название, эпоху или страну.</div>';
  if(window.museumCatalogPassages){
    const ranked=matchAward(q,detectEra(q),detectKind(q));
    const first=ranked[0];
@@ -4517,7 +4560,7 @@ renderGrads(); renderSvoArchive(); syncSvoTabs(); if(location.hash.startsWith("#
 <script defer src="assets/guide-light.js?v=1"></script>
 <script defer src="assets/neuroguide-voice.js?v=4"></script>
 <script defer src="assets/neuroguide-v2.js?v=4"></script>
-<script defer src="assets/neuroguide-ai.js?v=bibliography-2-intent-1"></script>
+<script defer src="assets/neuroguide-ai.js?v=bibliography-2-intent-2"></script>
 <script defer src="assets/neuroguide-museum.js?v=1"></script>
 <script defer src="assets/neuroguide-tour.js?v=8"></script>
 </body>

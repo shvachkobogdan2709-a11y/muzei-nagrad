@@ -226,3 +226,52 @@ assert.match(pairResult,/Орден Ленина/);
 assert.match(pairResult,/Орден Красной Звезды/);
 assert.match(routeContext.reply("А когда их учредили?"),/1930/);
 console.log("PASS actual chat routing, follow-up after correction, and pair memory");
+
+
+// Second-stage language behaviour: conservative typo repair and ambiguity.
+const {createMuseumLanguageGuide}=require("../assets/neuroguide-ai.js");
+const language=createMuseumLanguageGuide();
+const interpret=(q,opts)=>language.interpret(q,awards,eraFor,opts);
+let parsed=interpret("Из какого сплава сделан орден Красной Звзеды?");
+assert.equal(parsed.type,"fact");
+assert.equal(parsed.award.id,"red-star");
+assert(parsed.fields.some(f=>f.key==="material"));
+parsed=interpret("За какие заслуги полагалась медаль Отвага?");
+assert.equal(parsed.type,"clarify");
+assert.deepEqual(new Set(parsed.awards.map(a=>a.id)),new Set(["courage","rf-otvaga"]));
+parsed=interpret("За какие заслуги полагалась медаль Отвага в СССР?");
+assert.equal(parsed.type,"fact");
+assert.equal(parsed.award.id,"courage");
+parsed=interpret("Когда появился орден Невского?");
+assert.equal(parsed.type,"clarify");
+assert.equal(parsed.awards.length,3);
+parsed=interpret("Сопоставь орден Александра Невского СССР и орден Александра Невского РФ по материалу и дате");
+assert.equal(parsed.type,"comparison");
+assert.deepEqual(parsed.awards.map(a=>a.id),["nevsky","rf-nevsky"]);
+assert(parsed.fields.some(f=>f.key==="material"));
+assert(parsed.fields.some(f=>f.key==="est"));
+assert.equal(interpret("Сколько весит орден Красной Звезды?").type,"measurement");
+assert.equal(interpret("Когда учредили орден «Лунный луч»?").type,"unknown");
+assert.equal(interpret("Какая сегодня погода?"),null);
+// Use the actual inline routing, not only the isolated resolver.
+routeContext.window.museumLanguageGuide=language;
+const again=q=>routeContext.reply(q);
+assert.match(again("Из какого сплава сделан орден Красной Звзеды?"),/data-catalog-passage="red-star"/);
+assert.match(again("Сколько он весит?"),/Точных подтверждённых размеров или массы/);
+assert.match(again("Когда учредили орден «Лунный луч»?"),/не удалось подтвердить/);
+assert.match(again("Когда появился орден Невского?"),/уточнить эпоху/i);
+assert.match(again("Сопоставь орден Александра Невского СССР и орден Александра Невского РФ по материалу и дате"),/data-catalog-passage="comparison"/);
+assert.match(again("А какая из них выше?"),/Универсального рейтинга/);
+assert.match(again("В каком году Пётр I учредил орден Красной Звзеды?"),/смешаны разные эпохи/);
+console.log("PASS conservative spelling repair, aliases, era ambiguity, source limits and cross-era comparison");
+
+assert.equal(language.clarificationEra("Советский Союз"),"ussr");
+assert.equal(language.clarificationEra("РФ"),"rf");
+assert.match(again("Когда появился орден Невского?"),/уточнить эпоху/i);
+assert.match(again("СССР"),/data-catalog-passage="nevsky"/);
+assert.match(again("Что надо было сделать, чтобы получить орден Красной Звезды?"),/Основания награждения/);
+console.log("PASS short clarification reply and additional paraphrases");
+
+assert.match(again("В каком году в Российской империи учредили орден «Лунный луч»?"),/не удалось подтвердить/);
+assert.match(again("Что такое орден «Virtuti Militari»?"),/1792/);
+console.log("PASS unknown-name guard does not hide sourced foreign history");
