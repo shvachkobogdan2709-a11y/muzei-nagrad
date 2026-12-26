@@ -389,3 +389,54 @@ const scoped=museumAwardEvidence(byAwardId("lenin"),{field:"est"},[fakeRef]);
 assert.match(scoped.note,/нет ссылки с явно указанным охватом/);
 assert.match(museumAwardEvidence(byAwardId("lenin"),{field:"provenance"},[]).note,/нельзя подтвердить подлинность/);
 console.log("PASS source-level expert dossiers, ambiguous dates, scoped evidence, unknown claims and follow-up");
+
+// Stage six: full collection's field-by-field evidence coverage.
+const {museumAwardProfile}=require("../assets/neuroguide-ai.js");
+assert.equal(awards.length,83);
+const totals={reviewed:0,scoped:0,uncovered:0,missing:0};
+for(const award of awards){
+  const refs=awardRefs.forAward(award.id);
+  const dossier=museumAwardProfile(award,refs);
+  assert.equal(dossier.rows.length,8,award.id);
+  assert.equal(new Set(dossier.rows.map(r=>r.key)).size,8);
+  assert.equal(Object.values(dossier.counts).reduce((a,b)=>a+b,0),8);
+  for(const [key,n] of Object.entries(dossier.counts))totals[key]+=n;
+  for(const row of dossier.rows){
+    assert(row.next,award.id);
+    assert(row.sources.every(r=>refs.some(x=>x.url===r.url)),award.id);
+    if(row.status==="scoped")assert(row.sources.length>0&&row.value,award.id);
+    if(row.status==="uncovered")assert(row.sources.length===0&&row.value,award.id);
+    if(row.status==="missing")assert.equal(row.value,null,award.id);
+    if(row.status==="reviewed")assert(dossier.stages.length>0&&row.key==="est",award.id);
+  }
+  const era={empire:"Российская империя",ussr:"СССР",rf:"Российская Федерация"}[eraFor(award)];
+  const question="Экспертный разбор: "+award.name+" "+era;
+  const parsed=interpret(question);
+  assert.equal(parsed?.type,"evidence",question);
+  assert.equal(parsed.award.id,award.id,question);
+  assert.equal(parsed.request.profile,true,question);
+  assert.match(again(question),/data-expert-profile/,question);
+}
+assert.equal(totals.reviewed,7);
+assert.equal(Object.values(totals).reduce((a,b)=>a+b,0),664);
+assert(totals.uncovered>0&&totals.scoped>0&&totals.missing>0);
+console.log("PASS 83 expert profiles and 664 field statuses",totals);
+const full=again("Сделай экспертный разбор ордена Ленина");
+assert.match(full,/Паспорт источников/);
+assert.match(full,/Дата и этапы/);
+assert.match(full,/Нужен источник/);
+assert.match(full,/https:\/\/www.prlib.ru\/history\/619149/);
+assert.match(full,/не доказывает конкретный факт/);
+const gaps=again("Что ещё требует проверки?");
+assert.match(gaps,/Что требует дальнейшей проверки/);
+assert.match(gaps,/Орден Ленина/);
+assert.match(again("Какие источники подтверждают материал?"),/Материал/);
+assert.equal(interpret("Сделай экспертный разбор ордена Невского").type,"clarify");
+assert.equal(interpret("Сделай экспертный разбор ордена «Лунный луч»").type,"unknown");
+assert.equal(interpret("Экспертный разбор ордена Почётного легиона",{topic:byAwardId("lenin")})?.type,undefined);
+const missing=museumAwardProfile({id:"test",name:"Тест",est:"—",look:"Описание"},[fakeRef]);
+assert.equal(missing.rows.find(x=>x.key==="est").status,"missing");
+assert.equal(missing.rows.find(x=>x.key==="look").status,"scoped");
+assert.equal(museumAwardProfile(byAwardId("imp-andrew"),[]).counts.reviewed,0);
+assert(!museumAwardProfile(byAwardId("imp-andrew"),awardRefs.forAward("imp-andrew"),{gaps:true}).rows.some(x=>x.status==="reviewed"));
+console.log("PASS full profiles, contextual verification gaps, uncertainty and no fabricated sources");

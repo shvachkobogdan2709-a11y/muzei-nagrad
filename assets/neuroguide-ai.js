@@ -1113,7 +1113,9 @@ function museumEvidenceRequest(raw){
   const evidence=/(?:источник|доказ[а-я]*|подтверж[а-я]*|провер[а-я]* (?:факт|дат|истор|сведен|достовер|подлинност)|разночтен|расхожд|противореч|на чем основан|откуда (?:ты|это|у тебя|сведения)|каким документ|какие документ|по какому документ)/.test(q);
   const twoYears=new Set(q.match(/\b(?:1[6-9]|20)\d{2}\b/g)||[]).size>=2;
   const stage=(twoYears&&/(?:почему|или|разниц|отлич|какая дат|верно|когда|учред|учрежд|восстанов)/.test(q))||/(?:разн[а-я]* дат|дат[а-я]*.*(?:различ|отлич|расход)|перв[а-я]* награжден.*(?:учред|учрежд)|(?:учред|учрежд).*перв[а-я]* награжден|стар[а-я]* и нов[а-я]* стил|(?:iii|3|треть[а-я]*)\s*степен.*(?:учред|появ|когда)|(?:учред|появ|когда).*(?:iii|3|треть[а-я]*)\s*степен)/.test(q);
-  if(!evidence&&!stage)return null;
+  const gaps=/(?:что|какие (?:факты|данные|сведения)).*(?:требу[а-я]* (?:еще )?(?:провер[а-я]*|подтверж[а-я]*)|не подтвержд|не проверен|неизвестно)|(?:пробелы|слабые места) (?:в (?:данных|карточке)|источников)/.test(q);
+  const profile=gaps||/(?:экспертн[а-я]* (?:разбор|досье|паспорт|анализ)|научн[а-я]* (?:досье|паспорт|разбор)|паспорт[а-я]* (?:источник|достоверност)|провер[а-я]* (?:всю карточку|все сведения)|что (?:известно|установлено) достоверно)/.test(q);
+  if(!evidence&&!stage&&!profile)return null;
   const patterns=[
     ["provenance",/подлинност|атрибуци|подделк|оригинал[а-я]* предмет/],
     ["count",/числ[а-я]* награжден|сколько.*(?:награжд|вруч|выда)|тираж|количество/],
@@ -1124,19 +1126,11 @@ function museumEvidenceRequest(raw){
     ["est",/дат[а-я]*|год[а-я]*|учрежд|учред|восстанов|первое награжден|когда|степен/]
   ];
   const methodology=/(?:как (?:провер|оцен|сравн|отлич)|что такое).*(?:историческ[а-я]* источник|архивн[а-я]* документ|первичн[а-я]* источник|источник[а-я]* истор)/.test(q);
-  return {evidence,stage,methodology,field:stage?"est":patterns.find(([,re])=>re.test(q))?.[0]||null};
+  return {evidence:evidence||profile,stage,methodology,profile,gaps,field:stage?"est":patterns.find(([,re])=>re.test(q))?.[0]||null};
 }
-function museumAwardEvidence(award,request,refs=[],contextField=null){
-  const field=request.field||contextField||null;
-  const labels={est:"Дата и этапы",material:"Материал",statute:"Основания награждения",people:"Кавалеры",count:"Число награждений",look:"Описание знака",provenance:"Подлинность предмета",history:"История"};
-  const kinds={archive:"Архивная карточка или историческая справка",law:"Публикация нормативного документа",museum:"Музейное описание",study:"Историческое исследование / справка",list:"Общая коллекция"};
-  const safe=refs.filter(r=>r&&/^https:\/\//.test(r.url)&&r.title);
-  const byUrl=new Map(safe.map(r=>[r.url,r]));
-  const dossier=MUSEUM_EXPERT_DOSSIERS[award.id];
-  if(dossier&&(field==="est"||request.stage)&&dossier.stages.every(row=>byUrl.has(row[3]))){
-    return {field:"est",stages:dossier.stages.map(([date,event,basis,url])=>({date,event,basis,source:byUrl.get(url)})),sources:[],note:dossier.conclusion,limit:"Разбор основан на опубликованных справках и карточках документов; он не означает, что прочитаны все оригинальные архивные листы."};
-  }
-  const filters={
+  const MUSEUM_EVIDENCE_LABELS={est:"Дата и этапы",material:"Материал",statute:"Основания награждения",people:"Кавалеры",count:"Число награждений",look:"Описание знака",provenance:"Подлинность предмета",history:"История",fact:"Дополнительный факт"};
+  const MUSEUM_EVIDENCE_KINDS={archive:"Архивная карточка или историческая справка",law:"Публикация нормативного документа",museum:"Музейное описание",study:"Историческое исследование / справка",list:"Общая коллекция"};
+  const MUSEUM_EVIDENCE_FILTERS={
     est:/дат[а-я]* учрежд|датировк|первоначальн[а-я]* учрежд|учрежден[а-я]*|восстановлен|первое награжден|первого награжден/,
     material:/материал|сплав|металл|эмаль|серебр|золот|платин/,
     statute:/статут|основани[а-я]* награжден|положени[ея] о наград|услови[яе]/,
@@ -1144,12 +1138,48 @@ function museumAwardEvidence(award,request,refs=[],contextField=null){
     count:/числ[а-я]* награжден|количеств[а-я]* награжден|тираж/,
     look:/описани|изображен|лент|размер|символик|рисунок/,
     provenance:/атрибуци|музейного аналога/,
-    history:/истори|развити/
+    history:/истори|развити/,
+    fact:/дополнительн[а-я]* факт|интересн[а-я]* факт/
   };
-  const relevant=field&&filters[field]?safe.filter(r=>{
-    const scope=(r.scope||"").toLowerCase().split(/;|\.\s/).filter(part=>!/(?:не подтвержд|не удостовер|не указ об|не является)/.test(part)).join(" ");
-    return filters[field].test(scope);
-  }):safe;
+function museumScopedRefs(refs,field){
+  const filter=MUSEUM_EVIDENCE_FILTERS[field];
+  if(!filter)return [];
+  return refs.filter(r=>{
+    const scope=(r.scope||"").toLowerCase().replace(/ё/g,"е").split(/;|\.\s|,(?=\s*не )/).filter(part=>!/(?:не подтвержд|не удостовер|не указ об|не является|не дата|не свидетельств|требу[а-я]* отдельн)/.test(part)).join(" ");
+    return filter.test(scope);
+  });
+}
+function museumAwardProfile(award,refs=[],{gaps=false}={}){
+  const safe=refs.filter(r=>r&&/^https:\/\//.test(r.url)&&r.title);
+  const byUrl=new Map(safe.map(r=>[r.url,r]));
+  const dossier=MUSEUM_EXPERT_DOSSIERS[award.id];
+  const checked=!!dossier&&dossier.stages.every(row=>byUrl.has(row[3]));
+  const rows=["est","statute","look","material","people","count","history","fact"].map(key=>{
+    const raw=String(award[key]??"").trim();
+    const value=raw&&!/^(?:—|-|нет данных|неизвестно)$/i.test(raw)?raw:null;
+    const sources=museumScopedRefs(safe,key).map(r=>({...r,kindLabel:MUSEUM_EVIDENCE_KINDS[r.kind]||"Справочный материал"}));
+    const status=!value?"missing":key==="est"&&checked?"reviewed":sources.length?"scoped":"uncovered";
+    let next=status==="missing"?"В карточке нет значения; нужен документ или предметная справка.":status==="reviewed"?"Этапы разобраны отдельно по указанным публикациям.":status==="scoped"?"Есть источник с заявленным охватом; нужно сопоставить конкретное утверждение с его текстом.":"Нет ссылки с явно указанным охватом; нужен отдельный источник.";
+    if(key==="est"&&value&&!checked&&!museumDateFact(value))next+=" Дата или этапы приведены как записано в карточке; уточните календарь и характер события, прежде чем сравнивать даты.";
+    if(key==="material"||key==="look")next+=" Характеристики конкретного экземпляра могут отличаться от общего описания.";
+    if(key==="count")next+=" Следует уточнить период, единицу подсчёта и полноту учёта.";
+    return {key,label:MUSEUM_EVIDENCE_LABELS[key],value,status,next,sources};
+  });
+  const counts=Object.fromEntries(["reviewed","scoped","uncovered","missing"].map(status=>[status,rows.filter(r=>r.status===status).length]));
+  const stages=checked?dossier.stages.map(([date,event,basis,url])=>({date,event,basis,source:byUrl.get(url)})):[];
+  return {field:null,profile:true,gaps,rows:gaps?rows.filter(r=>r.status!=="reviewed"):rows,counts,stages,sources:[],note:(checked?dossier.conclusion+" ":"")+"Паспорт показывает состояние источниковой базы, а не процент исторической достоверности.",limit:"Сведения взяты из карточки музея. Совпадение тематики источника не доказывает конкретный факт. Подлинность отдельного предмета требует самостоятельной атрибуции."};
+}
+function museumAwardEvidence(award,request,refs=[],contextField=null){
+  if(request.profile)return museumAwardProfile(award,refs,request);
+  const labels=MUSEUM_EVIDENCE_LABELS,kinds=MUSEUM_EVIDENCE_KINDS;
+  const field=request.field||contextField||null;
+  const safe=refs.filter(r=>r&&/^https:\/\//.test(r.url)&&r.title);
+  const byUrl=new Map(safe.map(r=>[r.url,r]));
+  const dossier=MUSEUM_EXPERT_DOSSIERS[award.id];
+  if(dossier&&(field==="est"||request.stage)&&dossier.stages.every(row=>byUrl.has(row[3]))){
+    return {field:"est",stages:dossier.stages.map(([date,event,basis,url])=>({date,event,basis,source:byUrl.get(url)})),sources:[],note:dossier.conclusion,limit:"Разбор основан на опубликованных справках и карточках документов; он не означает, что прочитаны все оригинальные архивные листы."};
+  }
+  const relevant=field?museumScopedRefs(safe,field):safe;
   const entries=(relevant.length?relevant:safe).slice(0,8).map(r=>({...r,kindLabel:kinds[r.kind]||"Справочный материал"}));
   const value=field&&field!=="provenance"?award[field]:null;
   let note=field?(labels[field]||"Сведения")+": "+(value&&value!=="—"?value:"В карточке нет однозначного значения."):"Перечислены источники, указанные для этой награды.";
@@ -1279,7 +1309,7 @@ function createMuseumLanguageGuide(){
       if(choices.length>1)return {type:"clarify",awards:choices,evidence:true};
       if(choices.length===1&&(!eraIn(q)||eraIn(q)===eraOf(choices[0])))return {type:"evidence",award:choices[0],request:evidence};
     }
-    if(evidence?.evidence&&!evidence.methodology&&!groups.length&&!/(?:орден|медал)[а-я]* (?!эт[а-я]* |его |ее |подтверж|провер|источник)/.test(q)&&!/(?:орден|медал|наград)[а-я]*\s*[«"“]/i.test(String(raw))&&/^(?:а |и )?(?:чем|как|какие|какой|каким|на чем|откуда|докажи|подтверди|источники|почему)/.test(q)){
+    if(evidence?.evidence&&!evidence.methodology&&!groups.length&&!/(?:орден|медал)[а-я]* (?!эт[а-я]* |его |ее |подтверж|провер|источник)/.test(q)&&!/(?:орден|медал|наград)[а-я]*\s*[«"“]/i.test(String(raw))&&/^(?:а |и )?(?:чем|как|какие|какой|каким|на чем|откуда|докажи|подтверди|источники|почему|что|сделай|покажи|дай|экспертный|паспорт|научное)/.test(q)){
       if(pair&&pair.length<=5&&!/(?:в мире|в разных странах|вообще)/.test(q))return {type:"evidence",awards:pair,request:evidence};
       if(topic&&!/(?:в мире|в разных странах|вообще)/.test(q))return {type:"evidence",award:topic,request:evidence};
     }
@@ -1335,7 +1365,7 @@ function createMuseumLanguageGuide(){
   return {interpret,clarificationEra};
 }
 
-if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumHistoryGuide,museumCatalogPassages,createMuseumBibliography,museumAwardIntent,createMuseumLanguageGuide,museumTimeline,museumDateFact,museumAwardEvidence,museumEvidenceRequest};
+if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumHistoryGuide,museumCatalogPassages,createMuseumBibliography,museumAwardIntent,createMuseumLanguageGuide,museumTimeline,museumDateFact,museumAwardEvidence,museumEvidenceRequest,museumAwardProfile};
 if(typeof window!=="undefined"){
   const historyGuide=createMuseumHistoryGuide();
   window.museumCatalogPassages=museumCatalogPassages;
