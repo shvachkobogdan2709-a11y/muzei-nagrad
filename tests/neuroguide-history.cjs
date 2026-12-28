@@ -456,7 +456,7 @@ for(const id of verifiedAwards){
     }
   }
 }
-assert.equal(verifiedCount,61);
+assert.equal(verifiedCount,63);
 assert(totals.uncovered<=329);
 const leninCount=again("Сколько было награждений орденом Ленина?");
 assert.match(leninCount,/41 тысяче человек/);
@@ -470,4 +470,21 @@ assert.match(again("Экспертный разбор ордена Алекса�
 const partial= museumAwardProfile(byAwardId("lenin"),awardRefs.forAward("lenin"));
 assert.equal(partial.rows.find(r=>r.key==="count").status,"missing","war-period data is not lifetime total");
 assert.equal(museumAwardEvidence(byAwardId("lenin"),{field:"provenance"},awardRefs.forAward("lenin")).sources.flatMap(r=>r.proofs).length,0,"no provenance proof from general history");
-console.log("PASS 61 sourced fragments across 11 exhibits, precise partial totals, date distinction, and field isolation");
+console.log("PASS 63 sourced fragments across 11 exhibits, precise partial totals, date distinction, and field isolation");
+
+for(const [q,id,term] of [
+ ["Что на реверсе медали Пушкина?","rf-pushkin",/подпись/],
+ ["Что на обороте ордена Пирогова?","rf-pirogov",/Милосердие/],
+ ["Как выглядит реверс ордена Мужества?","rf-courage",/Мужество/],
+ ["Что на обороте медали Суворова РФ?","rf-suvorov-medal",/шпага/],
+]){
+ const result=interpret(q);
+ assert.equal(result?.type,"fact",q);
+ assert.equal(result.award.id,id,q);
+ assert(result.fields.some(f=>f.key==="look"),q);
+ assert.match(result.award.look,term,q);
+}
+console.log("PASS reverse-side lookup for four award descriptions");
+
+for(const a of awards.filter(a=>a.id.startsWith("rf-"))){const r=awardRefs.forAward(a.id);assert(r.some(x=>x.evidence?.look),a.id+" reverse evidence");assert(r.some(x=>x.visualReference),a.id+" official drawing");assert(awardRefs.renderVisual(a.id).includes("Официальный рисунок"),a.id);}
+console.log("PASS all 22 Russian Federation awards have individually sourced descriptions and normative drawings");

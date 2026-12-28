@@ -37,7 +37,7 @@ assert.equal(reviewed.length,68);
 for(const id of reviewed){assert(checked[id],id);for(const key of ["name","est","statute","look","material","people","history","fact","count"])assert.equal(catalog[id][key],checked[id][key],id+" "+key);assert(sources.forAward(id).length,id);}
 assert.equal(checked["home-front"].material,"Медь");assert.match(checked["victory"].count,/19 действительных/);assert.match(checked["patriotic"].history,/юбилейном награждении/);assert.equal(checked["rf-courage"].material,"Серебро (без эмали).");assert.match(checked["rf-mother"].material,/бриллиант/);assert.match(checked["rf-bravery"].material,/Серебро/);assert.equal(checked["rf-pushkin"].material,"Серебро");assert.equal(checked["rf-luka"].material,"Серебро");
 for(const path of ["index.html","exhibition.html","guides.html","heroes.html","quiz.html","sources.html","timeline.html","tours.html"]){
- const s=fs.readFileSync(path,"utf8");assert(s.includes("museum-award-sources.js?v=9"));assert(s.includes("neuroguide-tour.js?v=10"));assert(s.includes("museum-polish.css?v=2"));assert.equal((s.match(/data-lesson="lesson-/g)||[]).length,4);assert.equal((s.match(/data-tour-route="/g)||[]).length,9);assert(s.includes('tours:"tours.html"'));assert(s.indexOf('id="tours"')<s.indexOf('data-lesson="lesson-'));assert(s.indexOf('data-lesson="lesson-')<s.indexOf('id="tour-guides"'));
+ const s=fs.readFileSync(path,"utf8");assert(s.includes("museum-award-sources.js?v=10"));assert(s.includes("neuroguide-tour.js?v=10"));assert(s.includes("museum-polish.css?v=2"));assert.equal((s.match(/data-lesson="lesson-/g)||[]).length,4);assert.equal((s.match(/data-tour-route="/g)||[]).length,9);assert(s.includes('tours:"tours.html"'));assert(s.indexOf('id="tours"')<s.indexOf('data-lesson="lesson-'));assert(s.indexOf('data-lesson="lesson-')<s.indexOf('id="tour-guides"'));
  assert.equal(s.slice(s.indexOf("const AWARDS ="),s.indexOf("const METALS =")),html.slice(html.indexOf("const AWARDS ="),html.indexOf("const METALS =")));assert(!s.includes("В каком году учреждена награда"));assert(!s.includes("Её учредили в ${a.year}"));
  for(const m of s.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new vm.Script(m[1]);
 }
@@ -65,3 +65,21 @@ for(const path of ["index.html","exhibition.html","guides.html","heroes.html","q
  assert(gallery.includes('<img src="${a.photo}"'));assert(!gallery.includes('reconstruction'));assert(!gallery.includes('data-masked'));
  assert(s.includes('photo:"assets/award-reference/kutuzov-i-mmk.jpg"'));assert(s.includes('"kutuzov": "models/ussr/kutuzov-relief-v2.glb"'));assert(s.includes('File:Order_of_Mikhail_Kutuzov_1st_class_2nd_type.png'));
 }
+
+const rf=fs.readFileSync("rf.html","utf8");
+const rfSource=rf.match(/<script>([\s\S]*?)<\/script>/)[1];
+const rfCtx=vm.createContext({location:{search:""},URLSearchParams});
+vm.runInContext(rfSource.slice(0,rfSource.indexOf("function selectionEntries"))+"\n globalThis.test={scene,byId,seniority};",rfCtx);
+const {scene,byId:rfIds,seniority}=rfCtx.test;
+assert.equal(new Set(seniority).size,22);
+const selection=(id,n=0)=>({a:rfIds[id],v:rfIds[id].grades[n],n});
+const orderedScene=scene([selection("rf-luka"),selection("rf-courage"),selection("rf-otvaga"),selection("rf-combat-dist"),selection("rf-nevsky")]);
+const order=[...orderedScene.matchAll(/data-award="([^"]+)"/g)].map(x=>x[1]);
+assert.deepEqual(order,["rf-nevsky","rf-courage","rf-otvaga","rf-luka","rf-combat-dist"]);
+const starsScene=scene([selection("rf-catherine"),selection("rf-merit",1),selection("rf-george",1),selection("rf-andrew")]);
+const stars=[...starsScene.matchAll(/<image[^>]*href="assets\/rf-awards\/([^"]*star[^"]*)\.webp"[^>]*>/g)];
+assert.equal(stars.length,4);
+assert.deepEqual(stars.map(x=>x[1]),["andrew-star","george-star-1","merit-star-2","catherine-star"]);
+assert.equal(new Set(stars.map(x=>x[0].match(/ x="([^"]+)"/)[1])).size>1,true); // varying widths, common center
+for(let i=1;i<stars.length;i++)assert(Number(stars[i][0].match(/ y="([^"]+)"/)[1])>Number(stars[i-1][0].match(/ y="([^"]+)"/)[1]));
+console.log("PASS RF precedence and vertical order of stars");
