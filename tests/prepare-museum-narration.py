@@ -7,9 +7,9 @@ import wave
 from huggingface_hub import hf_hub_download
 from faster_whisper import WhisperModel
 try:
-    from piper_tts import PiperVoice
+    from piper_tts import PiperVoice, SynthesisConfig
 except ImportError:
-    from piper import PiperVoice
+    from piper import PiperVoice, SynthesisConfig
 
 folder = "ru/ru_RU/dmitri/medium/"
 base = "ru_RU-dmitri-medium.onnx"
@@ -27,13 +27,13 @@ scripts = {
 }
 out = Path("narration-candidates")
 out.mkdir(exist_ok=True)
-asr = WhisperModel("base", device="cpu", compute_type="int8")
+asr = WhisperModel("small", device="cpu", compute_type="int8")
 report = {}
 for key, text in scripts.items():
     wav = out / (key + ".wav")
     mp3 = out / (key + ".mp3")
     with wave.open(str(wav), "wb") as file:
-        voice.synthesize_wav(text, file)
+        voice.synthesize_wav(text, file, syn_config=SynthesisConfig(length_scale=1.28, noise_scale=0.5, noise_w_scale=0.333))
     subprocess.run(["ffmpeg","-v","error","-y","-i",str(wav),"-codec:a","libmp3lame","-b:a","64k",str(mp3)],check=True)
     subprocess.run(["ffmpeg","-v","error","-xerror","-i",str(mp3),"-f","null","-"],check=True)
     wav.unlink()
