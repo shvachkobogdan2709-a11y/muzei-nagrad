@@ -753,7 +753,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
     </section>
     <section class="svo-block" id="svo-awards" role="tabpanel" aria-labelledby="svo-tab-awards" hidden>
       <h3 id="svoAwardTitle">Награды участников</h3>
-      <p class="svo-note">Экспонаты, упоминаемые в биографических карточках. Откройте награду, чтобы посмотреть её музейное описание.</p>
+      <p class="svo-note">Типовые экспонаты из биографических карточек, а не фотографии личных наград. Статус подтверждения конкретного награждения указан в биографии.</p>
       <div class="svo-award-grid" id="svoAwardGrid"></div>
     </section>
     <section class="svo-block" id="svo-photos" role="tabpanel" aria-labelledby="svo-tab-photos" hidden>
@@ -2027,6 +2027,84 @@ const GRADS = [
   "fallen": true
  }
 ];
+const GRAD_AWARD_EVIDENCE = {
+  "lyzlov": {
+    "status": "publication",
+    "note": "Публикация о мемориальной доске называет орден Мужества и дату награждения 11.08.2022. Это подтверждение по публикации, а не проверка подлинника указа или удостоверения.",
+    "sources": [
+      {
+        "title": "Сообщение об открытии мемориальной доски",
+        "url": "https://asbest-gid.ru/news/v_reftinskoj_shkole_otkryli_memorialnuju_dosku_vypuskniku/2026-07-18-44547",
+        "basis": "текст публикации"
+      }
+    ]
+  },
+  "lbov": {
+    "status": "pending",
+    "note": "Медаль и негосударственный знак перечислены по материалам школьной карточки; индивидуальные наградные документы не представлены. Уточнить полное название, учреждение и основание выдачи знака.",
+    "sources": []
+  },
+  "terenin": {
+    "status": "no-record",
+    "note": "В текущей карточке награды не перечислены. Это не означает, что наград не было: необходимы данные школьного архива.",
+    "sources": []
+  },
+  "dolmatov": {
+    "status": "pending",
+    "note": "Орден Мужества указан в школьной карточке; документ о его вручении пока не найден. Публикация от 30.06.2025 касается другой, муниципальной награды и не доказывает вручение ордена.",
+    "sources": [
+      {
+        "title": "Сообщение о муниципальном знаке отличия",
+        "url": "https://asbest-gid.ru/news/v_reftinskom_nagradili_geroja_posmertno/2025-06-30-50747",
+        "basis": "поисковый фрагмент; иной вид награды"
+      }
+    ]
+  },
+  "esaulkov": {
+    "status": "partial",
+    "note": "В коллективном сообщении о церемонии вручения перечислены имя выпускника, орден и медаль. Из формулировки нельзя однозначно определить, какая конкретная награда относится к каждому человеку. Нужен персональный наградной документ.",
+    "sources": [
+      {
+        "title": "Сообщение о вручении наград",
+        "url": "https://asbestgid.ru/news/v_reftinskom_vruchili_nagrady_semjam_pogibshikh_na_specoperacii/2026-08-21-16331",
+        "basis": "текст публикации, групповое упоминание"
+      }
+    ]
+  },
+  "ryazanov": {
+    "status": "partial",
+    "note": "В поисковом фрагменте публикации муниципальной библиотеки упоминается медаль за боевые заслуги; точное официальное наименование и вручение ордена Мужества этим фрагментом не подтверждаются. Полная страница при проверке недоступна.",
+    "sources": [
+      {
+        "title": "Муниципальная библиотека — мемориальный сборник",
+        "url": "https://reft-lib.ru/node/2269",
+        "basis": "поисковый фрагмент, полный текст недоступен"
+      }
+    ]
+  },
+  "sokolov": {
+    "status": "pending",
+    "note": "Названия и заявленная степень указаны по школьной карточке. Индивидуальные документы о награждении не представлены; необходимо сверить точные наименования и степень.",
+    "sources": []
+  },
+  "badrtdinov": {
+    "status": "pending",
+    "note": "Публикация образовательной организации подтверждает биографическую связь со школой, но не подтверждает перечень наград. Необходимы индивидуальные документы и проверка степени медали.",
+    "sources": [
+      {
+        "title": "Мемориальная биография образовательной организации",
+        "url": "https://olimpreft.uralschool.ru/site/pub?id=583",
+        "basis": "биографический материал, не доказательство награждения"
+      }
+    ]
+  }
+};
+const GRAD_EVIDENCE_LABELS = Object.freeze({publication:"Подтверждение по публикации",partial:"Частичное подтверждение",pending:"Требуется первичный источник","no-record":"Нет сведений о наградах"});
+function gradAwardEvidenceHTML(g,e){
+ const evidence=GRAD_AWARD_EVIDENCE[g.id];
+ if(!evidence)return "";
+ return '<div class="vet-awt" data-grad-evidence="'+e(evidence.status)+'"><p><strong>'+e(GRAD_EVIDENCE_LABELS[evidence.status])+'</strong>. '+e(evidence.note)+'</p>'+evidence.sources.map(s=>'<p><a class="g-link" href="'+e(s.url)+'" target="_blank" rel="noopener noreferrer">'+e(s.title)+'</a> · '+e(s.basis)+'</p>').join("")+'</div>';
+}
 const PERSON_ICON='<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
 function renderGrads(){
   const el=document.getElementById("svoGrid"), e=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -2044,6 +2122,7 @@ function renderGrads(){
         ${first?`<p class="vet-st">${e(first)}</p>`:""}
         ${rest.length?`<details><summary>Читать полностью</summary>${rest.map(p=>`<p>${e(p)}</p>`).join("")}</details>`:""}
         ${aw.length||g.awardsText?`<div class="vet-aw"><span class="vet-awl">Награды</span>${aw.length?`<div class="g-chips">${aw.map(a=>`<button type="button" class="g-chip" data-open="${a.id}">${e(a.name)}</button>`).join("")}</div>`:""}${g.awardsText?`<p class="vet-awt">${e(g.awardsText)}</p>`:""}</div>`:""}
+        ${gradAwardEvidenceHTML(g,e)}
       </div></article>`;
   }).join("");
 }
@@ -3932,6 +4011,13 @@ function reply(raw){
    if(epoch&&pending.awards.some(a=>eraOf(a)===epoch))raw=pending.question+" "+ERA_NAME[epoch];
  }
  const q=norm(raw);
+ const graduates=GRADS.filter(g=>surnameHit(g,q));
+ if(graduates.length===1&&/наград|орден|медал|кавалер|удостоверен|степен/.test(q)){
+   const g=graduates[0];
+   guideTopic=null;guidePair=null;guideClarify=null;museumContext=null;
+   const names=(g.awards||[]).map(id=>byId[id]?.name).filter(Boolean);
+   return '<div data-museum-answer="grad-awards"><b>'+esc(g.name)+'</b><p>Запись школьного архива: '+esc(names.join(", ")||"сведения о наградах в карточке не перечислены")+'.</p>'+(g.awardsText?'<p>'+esc(g.awardsText)+'</p>':"")+gradAwardEvidenceHTML(g,esc)+'<p><a class="g-link" href="heroes.html#vet-'+esc(g.id)+'" data-close>Биографическая карточка</a></p></div>';
+ }
  const museum=window.museumInfo?.answer(raw,{context:museumContext,hasExhibit:!!(guideTopic||guidePair)});
  if(museum){museumContext=museum.id;guideTopic=null;guidePair=null;return window.museumInfo.render(museum,esc);}
  museumContext=null;
