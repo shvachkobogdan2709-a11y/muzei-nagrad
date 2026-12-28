@@ -26,7 +26,19 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Synthesize and play real museum voice
         run: |
-          python3 -m http.server 8768 > /tmp/voice-http.log 2>&1 &
+          python3 -m http.server 8768 --bind 127.0.0.1 > /tmp/voice-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..30}; do
+            if curl --fail --silent --max-time 2 http://127.0.0.1:8768/index.html -o /dev/null; then
+              break
+            fi
+            sleep 1
+          done
+          if ! curl --fail --silent --max-time 5 http://127.0.0.1:8768/index.html -o /dev/null; then
+            cat /tmp/voice-http.log
+            exit 1
+          fi
           node tests/neuroguide-real-voice-audit.cjs
       - name: Decode and transcribe the browser audio
         if: always()
