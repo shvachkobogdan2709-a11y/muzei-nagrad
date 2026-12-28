@@ -138,6 +138,7 @@ function createMuseumStress(){
   // Accents explicitly encode the stressed vowel (U+0301). Words with different
   // stresses depending on context, e.g. "ордена", are not globally overridden.
   const entries=[
+    "о́рден","о́рдену","о́рденом","о́рдене","ордено́в","ордена́м","ордена́ми","ордена́х",
     "меда́ль","меда́ли","меда́лей","меда́лью","меда́лями","медальо́н","медальо́ны","медалье́р","медалье́ры","медалье́рный","медалье́рного",
     "кавале́р","кавале́ра","кавале́ры","кавале́ров","кавале́рами","кавале́рский","кавале́рская","кавале́рственного",
     "первозва́нный","первозва́нного","первозва́нному","первозва́нным",
@@ -170,16 +171,38 @@ function createMuseumStress(){
   }
   const vowel=/^[aæɐɑɒʌəɛeɪiɨɯɔoʊuyøɵɜɞɘɤ]$/u;
   const full={а:"a",я:"a",о:"o",ё:"o",е:"e",э:"ɛ",и:"i",ы:"ɨ",у:"u",ю:"u"};
+  // "ордена": genitive singular (о́рдена) and nominative/accusative
+  // plural (ордена́). Only use high-confidence grammatical cues.
+  function orderTargets(text){
+    const value=String(text??"").toLowerCase();
+    return [...value.matchAll(/(?<![а-яё])ордена(?![а-яё])/gu)].map(m=>{
+      const left=value.slice(0,m.index),right=value.slice(m.index+m[0].length);
+      const prev=left.match(/([а-яё]+)\s*$/u)?.[1]||"";
+      if(/^(?:два|две|три|четыре|оба|полтора|этого|того|одного|первого|второго|третьего|данного|каждого|любого|самого|нового|старого|боевого|советского|российского|императорского|почётного|почетного|высшего|названного|учреждения|учреждение|история|истории|статут|статута|статуте|степень|степени|степеней|знак|знака|звезда|звезды|лента|ленты|колодка|колодки|кавалер|кавалера|кавалеры|кавалеров|описание|описания|название|названия|символика|символики|изображение|изображения|модель|модели|формы|форма|материал|материалы|диаметр|реверс|аверс|образец|экземпляр|тираж|номер|дата|создание|создания|вручение|вручения|получение|получения|внешность|появление|появления|у|без|от|для)$/u.test(prev))return 0;
+      if(/^(?:все|всё|эти|те|такие|какие|многие|разные|другие|новые|старые|боевые|советские|российские|императорские|почётные|почетные|высшие|государственные|первые|вторые|третьи|учреждены|вручены|выдавали|вручали|получил|получили|получать|учредили|носят|носятся|носили|показать|посмотреть|рассмотреть|изучать)$/u.test(prev))return 2;
+      if(/^\s*(?:и|или)\s+медал[ьи](?![а-яё])/u.test(right)||/^\s*(?:были|бывают|учреждены|вручены|отличаются|делятся|выдавались|появились|сохранились)(?![а-яё])/u.test(right))return 2;
+      // A standalone section title names the plural category.
+      if((!left.trim()||/[.!?;:]\s*$/.test(left))&&(/^\s*[.!?]?$/.test(right)||/^\s+(?:российской империи|советского союза|российской федерации|россии|эс эс эс эр|эр эф)(?![а-яё])/u.test(right)))return 2;
+      return null;
+    });
+  }
   function hints(text){
     const words=(String(text).toLowerCase().match(/[а-яё]+/gu)||[]);
-    return [...new Set(words)].filter(w=>byWord.has(w)).map(w=>({...byWord.get(w),count:words.filter(x=>x===w).length}));
+    const rows=[...new Set(words)].filter(w=>byWord.has(w)).map(w=>({...byWord.get(w),count:words.filter(x=>x===w).length}));
+    const targets=orderTargets(text);
+    if(targets.some(x=>x!==null))rows.push({word:"ордена",target:targets.find(x=>x!==null),vowels:["о","е","а"],count:targets.length,targets});
+    return rows;
   }
-  // Written stress hints for fallback engines that support explicit accents.
-  // Restrict this to the local place name; existing cleaned narration is unchanged.
+  // Explicit speech-only accents also reach the fallback voice. Do not mark
+  // ambiguous occurrences for which no grammatical cue was found.
   function localStress(text){
-    return String(text??"").replace(/(^|[^а-яё])(рефтинск[а-яё]+)(?=$|[^а-яё])/giu,(m,prefix,word)=>{
-      const hint=byWord.get(word.toLowerCase());
-      return hint?.target===0?prefix+word.replace(/[еЕ]/,v=>v+"\u0301"):m;
+    const value=String(text??""),targets=orderTargets(value);let orderIndex=0;
+    return value.replace(/[а-яё]+/giu,(word)=>{
+      const w=word.toLowerCase(),hint=byWord.get(w);
+      const target=w==="ордена"?targets[orderIndex++]:/^(?:орден(?:у|ом|е|ов|ам|ами|ах)?|рефтинск[а-яё]+)$/u.test(w)?hint?.target:null;
+      if(target==null)return word;
+      let i=0;
+      return word.replace(/[аеёиоуыэюя]/giu,v=>i++===target?v+"\u0301":v);
     });
   }
   function encode(phonemes,map){
@@ -228,7 +251,6 @@ function createMuseumStress(){
       // Remove only terminal punctuation and leading/trailing whitespace.
       const plain=sample.slice();while(sep(plain[0])&&plain.length)plain.shift();while(sep(plain.at(-1))&&plain.length)plain.pop();
       if(!plain.length)continue;
-      const replacement=corrected(plain,hint,map);if(!replacement)continue;
       const positions=[];
       for(let i=0;i<=phonemes.length-plain.length;i++){
         if(sep(phonemes[i-1])&&sep(phonemes[i+plain.length])&&plain.every((v,j)=>phonemes[i+j]===v))positions.push(i);
@@ -236,8 +258,15 @@ function createMuseumStress(){
       // Exact full-word match only. Contextual assimilations/homophones may
       // fail matching; in that case preserve the model's original reading.
       if(positions.length!==hint.count)continue;
-      for(let i=positions.length-1;i>=0;i--)phonemes.splice(positions[i],plain.length,...replacement);
-      changed.push(hint.word);
+      let applied=false;
+      for(let i=positions.length-1;i>=0;i--){
+        const target=hint.targets?hint.targets[i]:hint.target;
+        if(target==null)continue;
+        const replacement=corrected(plain,{...hint,target},map);
+        if(!replacement)continue;
+        phonemes.splice(positions[i],plain.length,...replacement);applied=true;
+      }
+      if(applied)changed.push(hint.word);
     }
     return {ids:changed.length?encode(phonemes,map)||original:original,changed};
   }
@@ -327,7 +356,7 @@ if(typeof window!=="undefined")(()=>{
       if(!row)throw Error("Неполный результат фонемизации "+problem);
       return row;
     };
-    const result=await one(text);
+    const result=await one(stress.localStress(text));
     for(const word of missing)try{sampleCache.set(word,await one(word));}catch{sampleCache.set(word,null);}
     return stress.fix(result,Object.fromEntries(sampleCache),text,model.config.phoneme_id_map);
   }

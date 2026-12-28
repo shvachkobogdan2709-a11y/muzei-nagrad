@@ -53,6 +53,21 @@ const reftPhrase=[...reftWrong,"."];
 const reftResult=t.fix({phonemes:reftPhrase,phoneme_ids:t.encode(reftPhrase,reftMap)},{рефтинский:{phonemes:reftWrong}},"Рефтинский.",reftMap);
 assert.deepEqual(reftResult.changed,["рефтинский"]);
 assert.deepEqual(reftResult.ids,t.encode([...reftCorrect,"."],reftMap));
+// Орден: singular and plural are distinguished; no blanket substitution.
+assert.equal(t.localStress("Орден Славы"),"О́рден Славы");
+assert.equal(t.localStress("История ордена и боевые ордена"),"История о́рдена и боевые ордена́");
+assert.equal(t.localStress("Ордена и медали"),"Ордена́ и медали");
+assert.equal(t.localStress("Ордена Российской империи"),"Ордена́ Российской империи");
+assert.equal(t.localStress("Три ордена"),"Три о́рдена");
+assert.equal(t.localStress("сведения ордена"),"сведения ордена");
+assert.deepEqual(t.hints("Статут ордена. Эти ордена. Неясно ордена.").find(h=>h.word==="ордена").targets,[0,2,null]);
+assert.equal(t.localStress("орденом, орденов, орденами"),"о́рденом, ордено́в, ордена́ми");
+const orderMap=Object.fromEntries(Array.from(new Set("^_$ˈordʲɪnə a.")).map((p,i)=>[p,[i]]));
+const orderSample=Array.from("ˈordʲɪnə");
+const orderPhrase=[...orderSample," ",...orderSample,"."];
+const orderResult=t.fix({phonemes:orderPhrase,phoneme_ids:t.encode(orderPhrase,orderMap)},{ордена:{phonemes:orderSample}},"Статут ордена. Эти ордена.",orderMap);
+assert.deepEqual(orderResult.changed,["ордена"]);
+assert.deepEqual(orderResult.ids,t.encode([...orderSample," ",...Array.from("ərdʲɪnˈa"),"."],orderMap));
 console.log("PASS museum speech normalization, lossless chunks, stress dictionary and guarded phoneme correction",t.size);
 
 (async()=>{
