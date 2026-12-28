@@ -66,6 +66,11 @@ function createMuseumSpeechText(){
       return a+pre+" "+year(y,p==="в"?"prep":p==="к"?"dat":"gen")+" "+(p==="в"?"году":p==="к"?"году":"года")+ending(m,offset,whole);
     });
     t=t.replace(/(?<!\d)(\d{4})\s*(год(?:у|а|е|ом)?|г\.(?![а-яё]))/gi,(m,y,suf,offset,whole)=>+y>=1000&&+y<3000?year(y,/году|годе/i.test(suf)?"prep":/года/i.test(suf)?"gen":"nom")+" "+(/^г\.$/i.test(suf)?"год":suf)+ending(m,offset,whole):m);
+    // A range of centuries in a prepositional phrase is not two standalone ordinals.
+    t=t.replace(new RegExp("(^|[^а-яё])([Вв])\\s+("+romanToken+")\\s*[–—-]\\s*("+romanToken+")\\s+веках(?=$|[^а-яё])","gu"),(m,a,pre,x,y)=>{
+      if(!roman[x]||!roman[y]||roman[x]>=roman[y])return m;
+      return a+pre+" период с "+inflect(ord(roman[x]),"gen")+" по "+ord(roman[y])+" век";
+    });
     // Roman numerals: only when their meaning is clear in this museum.
     t=t.replace(new RegExp("(^|[^а-яё])((?:П[её]тр|Александр|Николай|Павел|Иван|Константин|Филипп|Карл|Георг|Наполеон|Екатерина|Елизавета|Анна))\\s+("+romanToken+")(?=$|[^A-Zа-яё])","g"),(m,a,name,r)=>roman[r]?a+name+" "+inflect(ord(roman[r]),/Екатерина|Елизавета|Анна/.test(name)?"fem":"nom"):m);
     t=t.replace(new RegExp("(^|[^а-яё])((?:Петра|Александра|Николая|Павла|Ивана|Константина|Карла|Наполеона|Екатерины|Елизаветы|Анны))\\s+("+romanToken+")(?=$|[^A-Zа-яё])","g"),(m,a,name,r)=>roman[r]?a+name+" "+inflect(ord(roman[r]),/Екатерины|Елизаветы|Анны/.test(name)?"femgen":"gen"):m);
@@ -82,12 +87,25 @@ function createMuseumSpeechText(){
       .replace(/(^|[^а-яё])РККА(?=$|[^а-яё])/gu,"$1Рабоче-крестьянская Красная армия")
       .replace(/(^|[^а-яё])СНК(?=$|[^а-яё])/gu,"$1Совет народных комиссаров")
       .replace(/(^|[^а-яё])ЦИК(?=$|[^а-яё])/gu,"$1Центральный исполнительный комитет")
+      .replace(/(^|[^а-яё])3D[-\s]+модель(?=$|[^а-яё])/giu,"$1трёхмерная модель")
+      .replace(/(^|[^а-яё])3D[-\s]+(?=модел[а-яё]+(?=$|[^а-яё]))/giu,"$1три дэ ")
       .replace(/(^|[^а-яё])3D(?=$|[^а-яё])/giu,"$1трёхмерная модель")
       .replace(/\bVirtuti\s+Militari\b/gi,"Виртути милитари");
     t=t.replace(/(^|[^а-яё])им\.(?=\s)/giu,"$1имени");
     const letters={А:"а",Б:"бэ",В:"вэ",Г:"гэ",Д:"дэ",Е:"е",Ё:"ё",Ж:"жэ",З:"зэ",И:"и",К:"ка",Л:"эль",М:"эм",Н:"эн",О:"о",П:"пэ",Р:"эр",С:"эс",Т:"тэ",У:"у",Ф:"эф",Х:"ха",Ц:"цэ",Ч:"чэ",Ш:"ша",Э:"э",Ю:"ю",Я:"я"};
     t=t.replace(/(?:[А-ЯЁ]\.\s*){1,3}(?=[А-ЯЁ][а-яё])/g,m=>m.replace(/([А-ЯЁ])\.\s*/g,(_,ch)=>(letters[ch]||ch)+" "));
-    t=t.replace(/(\d)\s+(?=\d{3}(?:\D|$))/g,"$1").replace(/(\d)\s*млн\.?/gi,"$1 миллионов").replace(/(\d)\s*тыс\.?/gi,"$1 тысяч").replace(/(\d)\s*мм(?=$|[^а-яё])/gi,"$1 миллиметров").replace(/(\d)\s*см(?=$|[^а-яё])/gi,"$1 сантиметров").replace(/вкл\./gi,"включая").replace(/т\s*\.\s*е\./gi,"то есть").replace(/т\s*\.\s*д\./gi,"и так далее").replace(/(^|\s)ст\./g,"$1степень").replace(/(^|\s)гг\./g,"$1годы");
+    const unitForms={мм:["миллиметр","миллиметра","миллиметров"],см:["сантиметр","сантиметра","сантиметров"],кг:["килограмм","килограмма","килограммов"],г:["грамм","грамма","граммов"]};
+    function unit(number,kind){
+      const forms=unitForms[kind.toLowerCase()];
+      if(/[.,]/.test(number))return number+" "+forms[1];
+      const n=Number(number),last=n%10,last2=n%100;
+      return number+" "+forms[last2>=11&&last2<=14?2:last===1?0:last>=2&&last<=4?1:2];
+    }
+    t=t.replace(/(?<![\d.,])(\d+(?:[.,]\d+)?)\s*(мм|см|кг)(?=$|[^а-яё])/giu,(_,n,k)=>unit(n,k));
+    // Decimal weight or an explicit mass/weight phrase; do not confuse г. (год).
+    t=t.replace(/(?<![\d.,])(\d+[.,]\d+)\s*г\.(?=$|[^а-яё])/giu,(m,n,off,whole)=>unit(n,"г")+ending(m,off,whole));
+    t=t.replace(/((?:массой|масса|весит|вес|весом)\s*[:=]?\s*)(\d+)\s*г\.(?=$|[^а-яё])/giu,(m,prefix,n,off,whole)=>prefix+unit(n,"г")+ending(m,off,whole));
+    t=t.replace(/(\d)\s+(?=\d{3}(?:\D|$))/g,"$1").replace(/(\d)\s*млн\.?/gi,"$1 миллионов").replace(/(\d)\s*тыс\.?/gi,"$1 тысяч").replace(/вкл\./gi,"включая").replace(/т\s*\.\s*е\./gi,"то есть").replace(/т\s*\.\s*д\./gi,"и так далее").replace(/(^|\s)ст\./g,"$1степень").replace(/(^|\s)гг\./g,"$1годы");
     return restoreYo(t).replace(/\s*[—–]\s*/g,", ").replace(/\s+([,.:;!?])/g,"$1").replace(/([,:;!?])(?=[а-яёa-z])/giu,"$1 ").replace(/\.{2,}/g,".").replace(/\s+/g," ").trim();
   }
   // Prefer one sentence per request. Long sentences are cut only at real
@@ -134,6 +152,9 @@ function createMuseumStress(){
     "росси́йский","росси́йской","росси́йские","сове́тский","сове́тской","сове́тского","сове́тских","импе́рия","импе́рии","импе́рский",
     "олимпи́йский","олимпи́йская","олимпи́йские","олимпи́йских","президе́нт","президе́нта","президе́нтский","пара́дный","пара́дном","мунди́р","мунди́ра","мунди́ре",
     "спа́сская","спа́сской","прямоуго́льный","прямоуго́льной","прямоуго́льную","госуда́рственный","госуда́рственного","госуда́рственной","герба́","гербо́м","коло́дка","коло́дки","коло́дкой","чека́нка","чека́нки","ште́мпель","ште́мпели","орденоно́сец","орденоно́сцы","орденоно́сцев",
+    "экспона́т","экспона́та","экспона́ты","экспона́тов","экспози́ция","экспози́ции","экспози́цией","музе́йный","музе́йная","музе́йного","музе́йных",
+    "исто́чник","исто́чника","исто́чники","исто́чников","фотогра́фия","фотогра́фии","фотогра́фий","реконстру́кция","реконстру́кции","реконстру́кций",
+    "трёхме́рный","трёхме́рная","трёхме́рную","трёхме́рной","трёхме́рные","трёхме́рных","достове́рность","достове́рности","диа́метр","диа́метра","крепле́ние","крепле́ния",
     // Местное произношение: Ре́фтинский, ударение на первом слоге.
     "ре́фтинский","ре́фтинского","ре́фтинскому","ре́фтинским","ре́фтинском","ре́фтинская","ре́фтинской","ре́фтинскую","ре́фтинское","ре́фтинские","ре́фтинских","ре́фтинскими"
   ];
@@ -362,7 +383,7 @@ if(typeof window!=="undefined")(()=>{
     if(cache.has(key)){const value=cache.get(key);cache.delete(key);cache.set(key,value);return Promise.resolve(value);}
     const job=queue.then(async()=>{
       if(!active())throw new Error("Отменено");if(cache.has(key))return cache.get(key);
-      let result;
+      let result,enginePath="phoneme";
       if(advancedAvailable){
         try{result=await advancedPredict(key,progress,active);}
         catch(error){if(!active())throw error;advancedAvailable=false;
@@ -372,10 +393,10 @@ if(typeof window!=="undefined")(()=>{
           modelPromise=null;
         }
       }
-      if(!result){const tts=await loadLegacy();if(!active())throw Error("Отменено");result={blob:await tts.predict({text:stress.localStress(key),voiceId},progress),changed:[]};}
+      if(!result){enginePath="legacy";const tts=await loadLegacy();if(!active())throw Error("Отменено");result={blob:await tts.predict({text:stress.localStress(key),voiceId},progress),changed:[]};}
       if(!active())throw Error("Отменено");
       if(!(result.blob instanceof Blob)||!result.blob.size)throw Error("Пустая озвучка");
-      const value={...(await color(result.blob)),stressCorrections:result.changed};
+      const value={...(await color(result.blob)),stressCorrections:result.changed,enginePath};
       if(active())remember(key,value);return value;
     });
     queue=job.catch(()=>{});
