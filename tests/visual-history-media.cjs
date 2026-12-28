@@ -34,3 +34,15 @@ for(const path of fs.readdirSync('.').filter(p=>p.endsWith('.mp3')).sort()){
  console.log('PASS audio decode',path,Number(track.duration).toFixed(1)+'s');count++;
 }
 assert.equal(count,10);
+const reviewedAudio={
+ 'audio-red-star.mp3':['1e8e59258f88ee79e17ccea37fdde1dadb6439d441fb0dbad2e2df2b91b8d6a9','69bdc2b683f2a6a9714e5a2b4a15ff03f44e5fe2'],
+ 'audio-glory.mp3':['ad9ab72f409f44b9686dbb39bfb144979e7cc993c741da95725078a2284c73ee','be4f41c670e36921b2f69387fdeee5f30cdd74f4'],
+ 'hero-rf-gold-star.mp3':['053d548cab90deaceaf67b2c277450c1b576fbbcef2299ffb25661444cf76cd6','65ca2ee4e14ca69d0aa722dd5408e9c37fc60765'],
+ 'audio-rf-hero-labour.mp3':['58f7def2ec36fee52fdf567f9a1db532f87a5485266ee302da9040c8f42659ae','790f36a6f3a48100fe8b7754b8f6cd1a697abaff'],
+};
+for(const [path,[reviewed,archive]] of Object.entries(reviewedAudio)){
+ const bytes=fs.readFileSync(path),original=fs.readFileSync('assets/audio-archive/'+path);
+ assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),reviewed,'reviewed version '+path);
+ assert.equal(crypto.createHash('sha1').update('blob '+original.length+'\0').update(original).digest('hex'),archive,'unaltered original '+path);
+}
+console.log('PASS revised audio hashes and untouched original recordings');
