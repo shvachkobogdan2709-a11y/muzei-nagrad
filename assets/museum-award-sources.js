@@ -846,6 +846,12 @@
   ],
   "kutuzov": [
     {
+      "url": "https://commons.wikimedia.org/wiki/File:Order_of_Mikhail_Kutuzov_1st_class_2nd_type.png",
+      "title": "Орден Кутузова I степени, второй тип — изображение Wikimedia Commons",
+      "kind": "study",
+      "scope": "Источник изображения лицевой стороны, в записи указаны Музеи Московского Кремля, Н. И. Москалёв и Public Domain Mark. Не подтверждает происхождение предмета нашего музея."
+    },
+    {
       "url": "https://base.garant.ru/70822604/",
       "title": "Указ от 8 февраля 1943 года об учреждении III степени ордена Кутузова (ГАРАНТ)",
       "kind": "law",

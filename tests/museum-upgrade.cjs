@@ -37,7 +37,7 @@ assert.equal(reviewed.length,68);
 for(const id of reviewed){assert(checked[id],id);for(const key of ["name","est","statute","look","material","people","history","fact","count"])assert.equal(catalog[id][key],checked[id][key],id+" "+key);assert(sources.forAward(id).length,id);}
 assert.equal(checked["home-front"].material,"Медь");assert.match(checked["victory"].count,/19 действительных/);assert.match(checked["patriotic"].history,/юбилейном награждении/);assert.equal(checked["rf-courage"].material,"Серебро (без эмали).");assert.match(checked["rf-mother"].material,/бриллиант/);assert.match(checked["rf-bravery"].material,/Серебро/);assert.equal(checked["rf-pushkin"].material,"Серебро");assert.equal(checked["rf-luka"].material,"Серебро");
 for(const path of ["index.html","exhibition.html","guides.html","heroes.html","quiz.html","sources.html","timeline.html","tours.html"]){
- const s=fs.readFileSync(path,"utf8");assert(s.includes("museum-award-sources.js?v=8"));assert(s.includes("neuroguide-tour.js?v=9"));assert(s.includes("museum-polish.css?v=2"));assert.equal((s.match(/data-lesson="lesson-/g)||[]).length,4);assert.equal((s.match(/data-tour-route="/g)||[]).length,9);assert(s.includes('tours:"tours.html"'));assert(s.indexOf('id="tours"')<s.indexOf('data-lesson="lesson-'));assert(s.indexOf('data-lesson="lesson-')<s.indexOf('id="tour-guides"'));
+ const s=fs.readFileSync(path,"utf8");assert(s.includes("museum-award-sources.js?v=9"));assert(s.includes("neuroguide-tour.js?v=10"));assert(s.includes("museum-polish.css?v=2"));assert.equal((s.match(/data-lesson="lesson-/g)||[]).length,4);assert.equal((s.match(/data-tour-route="/g)||[]).length,9);assert(s.includes('tours:"tours.html"'));assert(s.indexOf('id="tours"')<s.indexOf('data-lesson="lesson-'));assert(s.indexOf('data-lesson="lesson-')<s.indexOf('id="tour-guides"'));
  assert.equal(s.slice(s.indexOf("const AWARDS ="),s.indexOf("const METALS =")),html.slice(html.indexOf("const AWARDS ="),html.indexOf("const METALS =")));assert(!s.includes("В каком году учреждена награда"));assert(!s.includes("Её учредили в ${a.year}"));
  for(const m of s.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new vm.Script(m[1]);
 }
@@ -59,3 +59,9 @@ for(const l of lessons){
 }
 click("close");assert.equal(dialog.open,false);assert.equal(timers.size,0);
 console.log(`PASS: 83 exhibits, ${referenceCount} award references, all eight entry pages, JS syntax, five overview routes and four lessons, intro, manual progression and discussion`);
+
+for(const path of ["index.html","exhibition.html","guides.html","heroes.html","quiz.html","sources.html","timeline.html","tours.html"]){
+ const s=fs.readFileSync(path,"utf8"),gallery=s.slice(s.indexOf("function cardHTML(a)"),s.indexOf("function renderHalls()"));
+ assert(gallery.includes('<img src="${a.photo}"'));assert(!gallery.includes('reconstruction'));assert(!gallery.includes('data-masked'));
+ assert(s.includes('photo:"assets/award-reference/kutuzov-i-mmk.jpg"'));assert(s.includes('"kutuzov": "models/ussr/kutuzov-relief-v2.glb"'));assert(s.includes('File:Order_of_Mikhail_Kutuzov_1st_class_2nd_type.png'));
+}

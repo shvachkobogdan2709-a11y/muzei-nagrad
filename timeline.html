@@ -580,7 +580,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
 @media(prefers-reduced-motion:reduce){#hallList .card,#hallList .card .stand img,#hallList .card .stand svg{transition:none;transform:none}}
 </style>
 <script defer src="assets/museum-polish.js?v=1"></script>
-<script src="assets/museum-award-sources.js?v=8"></script>
+<script src="assets/museum-award-sources.js?v=9"></script>
 <style>main > .mp-hidden{display:none!important}</style>
 <link rel="stylesheet" href="hall-design.css?v=5">
 <script defer src="assets/atlas-uniform-v1.js?v=imperial2"></script>
@@ -1278,7 +1278,7 @@ const AWARDS = [
     history:"Сначала орден имел две степени. Третья степень введена 8 февраля 1943 года.",
     fact:"Различия материалов, эмали и размеров помогают определить степень ордена.",
     q:"Полководческий орден, III степень которого введена в феврале 1943 года",
-    shape:"rays", metal:"silver", enamel:"#e9edf0", rays:8, photo:"kutuzov-transparent.webp", inMuseum:true, media:[ { type:"image", src:"model-kutuzov.jpg", caption:"Экспонат нашего музея — модель, напечатанная на 3D-принтере", model:true }, { type:"image", src:"kutuzov-all.jpg", caption:"Три степени ордена" } ] },
+    shape:"rays", metal:"silver", enamel:"#e9edf0", rays:8, photo:"assets/award-reference/kutuzov-i-mmk.jpg", inMuseum:true, media:[ { type:"image", src:"model-kutuzov.jpg", caption:"Экспонат нашего музея — модель, напечатанная на 3D-принтере", model:true }, { type:"image", src:"kutuzov-all.jpg", caption:"Три степени ордена" } ] },
   { id:"nevsky", hall:"war", name:"Орден Александра Невского", sub:"Для командиров от взвода до дивизии",
     year:1942, est:"29 июля 1942", material:"Серебро, позолота, эмаль",
     statute:"За инициативу и умелые действия, принёсшие победу с малыми потерями", count:"—",
@@ -1919,7 +1919,7 @@ document.getElementById("q").addEventListener("input",e=>{query=e.target.value.t
 function cardHTML(a){
   return `<button class="card" type="button" data-open="${a.id}" data-id="${a.id}">
     <span class="seen" ${seen.has(a.id)?"":"hidden"}>осмотрено</span>${a.inMuseum?`<span class="inmus">Есть в музее</span>`:""}
-    <span class="stand${a.photo?" ph":""}"${a.photoBg?` style="--pbg:${a.photoBg}"`:""}>${a.photo?`<img src="${({"nevsky.jpg":"nevsky-reconstruction.png","partisan.jpg":"partisan-reconstruction.png","gold-star.jpg":"gold-star-reconstruction(1).png","hammer.jpg":"hammer-reconstruction(1).png","lenin.jpg":"lenin-reconstruction(1).png","october.jpg":"october-reconstruction(1).png","labour-banner.jpg":"labour-banner-reconstruction(1).png","victory.jpg":"victory-reconstruction.png","mother.jpg":"file_0000000068b0820989526fd48aa42046.png","service.jpg":"file_0000000009d4820991f785fe64a63fe6.png","imp-rescue.jpg":"file_00000000cf4c8211b4550182128fe96e.png","patriotic.jpg":"a_crisp_high_detail_close_up_of_the_soviet_order.png"})[a.photo]||a.photo}" ${({"nevsky.jpg":"nevsky-reconstruction.png","partisan.jpg":"partisan-reconstruction.png","gold-star.jpg":"gold-star-reconstruction(1).png","hammer.jpg":"hammer-reconstruction(1).png","lenin.jpg":"lenin-reconstruction(1).png","october.jpg":"october-reconstruction(1).png","labour-banner.jpg":"labour-banner-reconstruction(1).png","victory.jpg":"victory-reconstruction.png","mother.jpg":"file_0000000068b0820989526fd48aa42046.png","service.jpg":"file_0000000009d4820991f785fe64a63fe6.png","imp-rescue.jpg":"file_00000000cf4c8211b4550182128fe96e.png","patriotic.jpg":"a_crisp_high_detail_close_up_of_the_soviet_order.png"})[a.photo]?'data-masked="1"':""} alt="${a.name}" loading="lazy" decoding="async">`:emblem(a)}</span>
+    <span class="stand${a.photo?" ph":""}"${a.photoBg?` style="--pbg:${a.photoBg}"`:""}>${a.photo?`<img src="${a.photo}" alt="${a.name}" loading="lazy" decoding="async">`:emblem(a)}</span>
     <span class="cap"><span class="yr">${({imp:"Российская империя",ussr:"СССР",rf:"Россия"})[eraOf(a)] || ERAS.find(e=>e.id===eraOf(a)).name} · ${a.year}</span><span class="nm">${a.name}</span><span class="exhibit-cta">Изучить экспонат <span aria-hidden="true">→</span></span></span>
   </button>`;
 }
@@ -2189,7 +2189,7 @@ const awardModelSources = Object.freeze({
   "honour": "models/ussr/honour-relief-v1.glb",
   "suvorov": "models/ussr/suvorov-relief-v1.glb",
   "khmelnitsky": "models/ussr/khmelnitsky-relief-v1.glb",
-  "kutuzov": "models/ussr/kutuzov-relief-v1.glb",
+  "kutuzov": "models/ussr/kutuzov-relief-v2.glb",
   "victory": "models/ussr/victory-relief-v1.glb",
   "friendship": "models/ussr/friendship-relief-v1.glb",
   "mother": "models/ussr/mother-relief-v1.glb",
@@ -2260,6 +2260,7 @@ function openAward(id){
         <p class="sub">${a.sub}</p>
         ${eraOf(a)==="ussr"?`<a class="btn ghost" href="soviet.html?v=2&amp;award=${encodeURIComponent(a.id)}" target="_blank" rel="noopener">Примерить и сравнить на кителе ↗</a>`:""}
         ${eraOf(a)==="rf"?`<a class="btn ghost" href="rf.html?v=1&amp;award=${encodeURIComponent(a.id)}" target="_blank" rel="noopener">Примерить и сравнить на кителе ↗</a>`:""}
+        ${a.id==="kutuzov"?`<p class="zoom-hint">Образец I степени, второй тип. <a href="https://commons.wikimedia.org/wiki/File:Order_of_Mikhail_Kutuzov_1st_class_2nd_type.png" target="_blank" rel="noopener">Изображение: Wikimedia Commons (в записи указаны Музеи Московского Кремля, Н. И. Москалёв; Public Domain Mark)</a>. 3D — учебная фотоадаптация, не точная копия предмета.</p>`:""}
         ${a.id==="rf-bravery"?`<p class="zoom-hint">Образец I степени. <a href="https://commons.wikimedia.org/wiki/File:Medal_%22For_Bravery%22_1st_%D0%A1lass_(Russia).png" target="_blank" rel="noopener">Официальный рисунок, указ Президента РФ № 185 от 23.03.2023; Wikimedia Commons, PD-RU-exempt</a>.</p>`:a.id==="rf-fellowship"?`<p class="zoom-hint">Образец 2017 года. <a href="https://commons.wikimedia.org/wiki/File:RUS_For_Strengthening_Military_Cooperation_Medal_(2017).jpg" target="_blank" rel="noopener">Официальный рисунок, приказ Минобороны РФ № 777 от 14.12.2017; Wikimedia Commons, PD-RU-exempt</a>.</p>`:""}
         ${a.id==="border"?`<p class="zoom-hint">Фото и текстуры: <a href="https://commons.wikimedia.org/wiki/File:RIAN_archive_775416_Medal_%22For_Distinction_in_Guarding_the_State_Border_of_the_USSR%22_(cropped).jpg" target="_blank" rel="noopener">архив РИА Новости №775416 / Д. Чернов</a>, <a href="https://commons.wikimedia.org/wiki/File:Soviet_border_guard_medal_reverse.jpg" target="_blank" rel="noopener">фото оборотной стороны / Fdutil, 07.04.2012</a>. Оба снимка и объёмная фотоадаптация: <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a>.</p>`:""}
         <dl>
@@ -4686,6 +4687,6 @@ renderGrads(); renderSvoArchive(); syncSvoTabs(); if(location.hash.startsWith("#
 <script defer src="assets/neuroguide-v2.js?v=4"></script>
 <script defer src="assets/neuroguide-ai.js?v=bibliography-2-intent-7"></script>
 <script defer src="assets/neuroguide-museum.js?v=1"></script>
-<script defer src="assets/neuroguide-tour.js?v=9"></script>
+<script defer src="assets/neuroguide-tour.js?v=10"></script>
 </body>
 </html>

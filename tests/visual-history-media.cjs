@@ -46,3 +46,15 @@ for(const [path,[reviewed,archive]] of Object.entries(reviewedAudio)){
  assert.equal(crypto.createHash('sha1').update('blob '+original.length+'\0').update(original).digest('hex'),archive,'unaltered original '+path);
 }
 console.log('PASS revised audio hashes and untouched original recordings');
+{
+ const path='models/ussr/kutuzov-relief-v2.glb',b=fs.readFileSync(path),n=b.readUInt32LE(12),j=JSON.parse(b.toString('utf8',20,20+n)),bin=b.subarray(n+28);
+ const v=j.bufferViews[j.images[0].bufferView],data=bin.subarray(v.byteOffset,v.byteOffset+v.byteLength);
+ assert.equal(b.readUInt32LE(8),b.length);
+ assert.equal(j.images[0].mimeType,'image/jpeg');
+ assert.equal(crypto.createHash('sha256').update(data).digest('hex'),'20c721d33e06b2d6daf2500af8e0e854b02624eadbcb2d2472017ba753705cb7');
+ assert.deepEqual(data,fs.readFileSync('assets/award-reference/kutuzov-i-mmk.jpg'));
+ assert(j.bufferViews.every(v=>v.byteOffset+v.byteLength<=bin.length));
+ assert.equal(j.meshes[0].primitives.length,3);
+ assert.equal(j.materials[1].name,'Schematic blank rear');
+ console.log('PASS Kutuzov attributed photo, front relief and explicitly schematic rear');
+}
