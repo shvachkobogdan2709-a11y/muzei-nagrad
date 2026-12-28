@@ -753,7 +753,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
     </section>
     <section class="svo-block" id="svo-awards" role="tabpanel" aria-labelledby="svo-tab-awards" hidden>
       <h3 id="svoAwardTitle">Награды участников</h3>
-      <p class="svo-note">Типовые экспонаты, прямо названные в прочитанных публикациях; это не фотографии личных наград и не проверка подлинников. Остальные сведения и степень их подтверждения указаны в биографиях.</p>
+      <p class="svo-note">Изображения представляют типовые экспонаты музейного каталога, а не фотографии личных наград.</p>
       <div class="svo-award-grid" id="svoAwardGrid"></div>
     </section>
     <section class="svo-block" id="svo-photos" role="tabpanel" aria-labelledby="svo-tab-photos" hidden>
@@ -2232,16 +2232,22 @@ const GRAD_AWARD_EVIDENCE = {
     ]
   }
 };
-const GRAD_EVIDENCE_LABELS = Object.freeze({publication:"Подтверждение по публикации",partial:"Частичное подтверждение",pending:"Требуется первичный источник","no-record":"Нет сведений о наградах"});
-const GRAD_ITEM_LABELS=Object.freeze({publication:"Указано в полном тексте публикации",fragment:"Поисковый фрагмент — требуется сверка",ambiguous:"Групповое упоминание — не атрибутировано",pending:"Запись школы — не подтверждена"});
-function gradVerifiedCatalogIds(g){
- return (GRAD_AWARD_EVIDENCE[g.id]?.items||[]).filter(a=>a.status==="publication"&&a.catalog).map(a=>a.catalog);
+function gradPublicationAwards(g){
+ return (GRAD_AWARD_EVIDENCE[g.id]?.items||[]).filter(a=>a.status==="publication");
 }
-function gradAwardEvidenceHTML(g,e){
- const evidence=GRAD_AWARD_EVIDENCE[g.id];
- if(!evidence)return "";
- const items=evidence.items.map(a=>'<li data-award-evidence="'+e(a.status)+'">'+(a.status==="publication"&&a.catalog?'<button type="button" class="g-chip" data-open="'+e(a.catalog)+'">'+e(a.name)+'</button>':'<strong>'+e(a.name)+'</strong>')+' — '+e(GRAD_ITEM_LABELS[a.status])+(a.detail?'. '+e(a.detail):'')+(Number.isInteger(a.source)?' [источник '+(a.source+1)+']':'')+'</li>').join("");
- return '<div class="vet-awt" data-grad-evidence="'+e(evidence.status)+'"><p><strong>'+e(GRAD_EVIDENCE_LABELS[evidence.status])+'</strong>. '+e(evidence.note)+'</p>'+(items?'<ul>'+items+'</ul>':'')+evidence.sources.map((s,i)=>'<p>'+(i+1)+'. <a class="g-link" href="'+e(s.url)+'" target="_blank" rel="noopener noreferrer">'+e(s.title)+'</a> · '+e(s.basis)+'</p>').join("")+'</div>';
+function gradVerifiedCatalogIds(g){
+ return gradPublicationAwards(g).filter(a=>a.catalog).map(a=>a.catalog);
+}
+function gradAwardCardHTML(g,e){
+ const items=gradPublicationAwards(g);
+ if(!items.length)return "";
+ return '<div class="vet-aw"><span class="vet-awl">Награды</span><div class="g-chips">'+items.map(a=>a.catalog?'<button type="button" class="g-chip" data-open="'+e(a.catalog)+'">'+e(a.name)+'</button>':'<span>'+e(a.name)+'</span>').join("")+'</div></div>';
+}
+function gradAwardAnswerHTML(g,e){
+ const evidence=GRAD_AWARD_EVIDENCE[g.id], items=gradPublicationAwards(g);
+ if(!items.length)return '<p>В прочитанных источниках я не нашёл однозначного перечня наград.</p>';
+ const refs=[...new Set(items.map(a=>a.source))].map(i=>evidence.sources[i]).filter(Boolean);
+ return '<p>В прочитанных публикациях перечислены:</p><ul>'+items.map(a=>'<li>'+e(a.name)+'</li>').join("")+'</ul>'+refs.map(s=>'<p><a class="g-link" href="'+e(s.url)+'" target="_blank" rel="noopener noreferrer">'+e(s.title)+'</a></p>').join("")+'<p>Полнота перечня не установлена.</p>';
 }
 
 const PERSON_ICON='<svg viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4.5 20.5c1.2-4 4.2-6 7.5-6s6.3 2 7.5 6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
@@ -2259,7 +2265,7 @@ function renderGrads(){
         ${g.dates?`<span class="vet-dates">${e(g.dates)}</span>`:""}
         ${first?`<p class="vet-st">${e(first)}</p>`:""}
         ${rest.length?`<details><summary>Читать полностью</summary>${rest.map(p=>`<p>${e(p)}</p>`).join("")}</details>`:""}
-        ${gradAwardEvidenceHTML(g,e)}
+        ${gradAwardCardHTML(g,e)}
       </div></article>`;
   }).join("");
 }
@@ -4153,7 +4159,7 @@ function reply(raw){
  if(graduates.length===1&&/наград|орден|медал|кавалер|удостоверен|степен/.test(q)){
    const g=graduates[0];
    guideTopic=null;guidePair=null;guideClarify=null;museumContext=null;
-   return '<div data-museum-answer="grad-awards"><b>'+esc(g.name)+'</b>'+gradAwardEvidenceHTML(g,esc)+'<p><a class="g-link" href="heroes.html#vet-'+esc(g.id)+'" data-close>Биографическая карточка</a></p></div>';
+   return '<div data-museum-answer="grad-awards"><b>'+esc(g.name)+'</b>'+gradAwardAnswerHTML(g,esc)+'<p><a class="g-link" href="heroes.html#vet-'+esc(g.id)+'" data-close>Биографическая карточка</a></p></div>';
  }
  const museum=window.museumInfo?.answer(raw,{context:museumContext,hasExhibit:!!(guideTopic||guidePair)});
  if(museum){museumContext=museum.id;guideTopic=null;guidePair=null;return window.museumInfo.render(museum,esc);}

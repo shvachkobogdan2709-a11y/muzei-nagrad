@@ -6,10 +6,13 @@ for(const name of pages){
  const h=fs.readFileSync(name+'.html','utf8');
  assert.equal(section(h),canonical,name);
  assert(h.includes('data-museum-answer="grad-awards"'));
- assert(h.includes('gradAwardEvidenceHTML(g,e)'));
+ assert(h.includes('gradAwardCardHTML(g,e)'));
+ assert(!h.includes('gradAwardEvidenceHTML'));
+ assert(!h.includes('data-grad-evidence'));
+ assert(!h.includes('data-award-evidence'));
  for(const m of h.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new vm.Script(m[1]);
 }
-const data=vm.runInNewContext(canonical+';({GRADS,GRAD_AWARD_EVIDENCE,gradAwardEvidenceHTML,gradVerifiedCatalogIds})');
+const data=vm.runInNewContext(canonical+';({GRADS,GRAD_AWARD_EVIDENCE,gradAwardCardHTML,gradAwardAnswerHTML,gradPublicationAwards,gradVerifiedCatalogIds})');
 assert.equal(data.GRADS.length,8);
 const counts={};
 for(const g of data.GRADS){
@@ -17,7 +20,7 @@ for(const g of data.GRADS){
  assert(ev&&ev.note);
  counts[ev.status]=(counts[ev.status]||0)+1;
  for(const s of ev.sources)assert(s.title&&s.basis&&s.url.startsWith('https://'));
- assert(data.gradAwardEvidenceHTML(g,String).includes('data-grad-evidence="'+ev.status+'"'));
+ assert.equal(!!data.gradAwardCardHTML(g,String),ev.items.some(a=>a.status==='publication'));
 }
 assert.deepEqual(counts,{publication:1,pending:1,'no-record':1,partial:5});
 assert.equal(data.GRAD_AWARD_EVIDENCE.lyzlov.status,'publication');
@@ -31,8 +34,9 @@ for(const g of data.GRADS){
   statuses[item.status]=(statuses[item.status]||0)+1;
   if(Number.isInteger(item.source))assert(ev.sources[item.source]);
   if(item.status==="publication")assert(Number.isInteger(item.source));
-  const html=data.gradAwardEvidenceHTML(g,String);
-  assert(html.includes('data-award-evidence="'+item.status+'"'));
+  const html=data.gradAwardCardHTML(g,String);
+  assert.equal(html.includes(item.name),item.status==='publication');
+  assert(!html.includes('data-award-evidence'));
   if(item.catalog&&item.status!=="publication")assert(!html.includes('data-open="'+item.catalog+'"'));
  }
 }
@@ -47,5 +51,7 @@ for(const name of pages){
  assert(h.includes('filter(g=>gradVerifiedCatalogIds(g).includes(a.id))'));
  assert(!h.includes('Награждён орденом Мужества посмертно.'));
 }
-console.log('PASS individual award status, source indexing, withholding unverified catalogue links',statuses);
+assert.match(data.gradAwardAnswerHTML(data.GRADS.find(g=>g.id==='esaulkov'),String),/не нашёл однозначного перечня/);
+assert.match(data.gradAwardAnswerHTML(data.GRADS.find(g=>g.id==='badrtdinov'),String),/II степени/);
+console.log('PASS clean cards, preserved private review data and concise source-based answers',statuses);
 console.log('PASS synchronized archive, evidence status per biography, links and conservative evidence labels',counts);

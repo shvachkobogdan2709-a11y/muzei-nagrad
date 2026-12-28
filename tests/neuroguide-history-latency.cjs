@@ -8,17 +8,19 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{performance}=r
    await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
    await p.addInitScript(()=>localStorage.setItem('guide-voice','off'));
    await p.goto(base+'heroes.html',{waitUntil:'domcontentloaded'});
-   assert.equal(await p.locator('[data-grad-evidence]').count(),8);
-   assert.equal(await p.locator('#svoGrid [data-award-evidence]').count(),17);
+   assert.equal(await p.locator('#svoGrid article.vet').count(),8);
+   assert.equal(await p.locator('[data-grad-evidence]').count(),0);
+   assert.equal(await p.locator('#svoGrid [data-award-evidence]').count(),0);
+   assert.equal(await p.locator('#svoGrid .vet-aw .g-chip').count(),4);
    assert.equal(await p.locator('#svoAwardGrid button').count(),4);
    await p.locator('#navGuide').click();
    for(const [kind,q,re] of [
     ['first','Когда учредили орден Славы?',/1943/],
     ['comparison','Сравни орден Ленина и орден Красной Звезды по материалу',/Орден Ленина/],
     ['source','Какие источники подтверждают сведения об ордене Ленина?',/источник|Источниковедческий/i],
-    ['archive','Какими наградами награждён Лызлов?',/Подтверждение по публикации/],
-    ['archive-partial','Какие награды получил Есаулков?',/Частичное подтверждение/],
-    ['archive-pending','Какие награды у Рязанова?',/не подтверждаются/],
+    ['archive','Какими наградами награждён Лызлов?',/Орден Мужества/],
+    ['archive-partial','Какие награды получил Есаулков?',/не нашёл однозначного перечня/],
+    ['archive-pending','Какие награды у Рязанова?',/не нашёл однозначного перечня/],
     ['archive-individual','Какие награды Бадртдинова?',/II степени/]
    ]){
     await p.locator('#gInput').fill(q);
@@ -29,8 +31,8 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{performance}=r
     assert.match(await msg.innerText(),re,kind);
     if(kind.startsWith('archive'))assert.equal(await msg.locator('[data-museum-answer="grad-awards"]').count(),1);
     if(kind==='archive-individual'){
-     assert.equal(await msg.locator('[data-award-evidence="publication"]').count(),3);
-     assert.equal(await msg.locator('[data-award-evidence="pending"]').count(),3);
+     assert.equal(await msg.locator('li').count(),3);
+     assert(!/не подтверждена|поисковый фрагмент|Требуется первичный источник/i.test(await msg.innerText()));
     }
     const ms=Math.round(performance.now()-start); results.push({viewport:viewport.width,kind,ms});
     console.log('LATENCY',viewport.width,kind,ms+'ms');
