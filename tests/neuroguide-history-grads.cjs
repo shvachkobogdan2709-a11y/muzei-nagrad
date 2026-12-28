@@ -9,7 +9,7 @@ for(const name of pages){
  assert(h.includes('gradAwardEvidenceHTML(g,e)'));
  for(const m of h.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new vm.Script(m[1]);
 }
-const data=vm.runInNewContext(canonical+';({GRADS,GRAD_AWARD_EVIDENCE,gradAwardEvidenceHTML})');
+const data=vm.runInNewContext(canonical+';({GRADS,GRAD_AWARD_EVIDENCE,gradAwardEvidenceHTML,gradVerifiedCatalogIds})');
 assert.equal(data.GRADS.length,8);
 const counts={};
 for(const g of data.GRADS){
@@ -19,9 +19,33 @@ for(const g of data.GRADS){
  for(const s of ev.sources)assert(s.title&&s.basis&&s.url.startsWith('https://'));
  assert(data.gradAwardEvidenceHTML(g,String).includes('data-grad-evidence="'+ev.status+'"'));
 }
-assert.deepEqual(counts,{publication:1,pending:4,'no-record':1,partial:2});
+assert.deepEqual(counts,{publication:1,pending:1,'no-record':1,partial:5});
 assert.equal(data.GRAD_AWARD_EVIDENCE.lyzlov.status,'publication');
 assert.match(data.GRAD_AWARD_EVIDENCE.esaulkov.note,/нельзя однозначно/);
 assert.match(data.GRAD_AWARD_EVIDENCE.ryazanov.note,/не подтверждаются/);
 assert.match(data.GRAD_AWARD_EVIDENCE.terenin.note,/не означает/);
+const statuses={};
+for(const g of data.GRADS){
+ const ev=data.GRAD_AWARD_EVIDENCE[g.id];
+ for(const item of ev.items){
+  statuses[item.status]=(statuses[item.status]||0)+1;
+  if(Number.isInteger(item.source))assert(ev.sources[item.source]);
+  if(item.status==="publication")assert(Number.isInteger(item.source));
+  const html=data.gradAwardEvidenceHTML(g,String);
+  assert(html.includes('data-award-evidence="'+item.status+'"'));
+  if(item.catalog&&item.status!=="publication")assert(!html.includes('data-open="'+item.catalog+'"'));
+ }
+}
+assert.deepEqual(statuses,{publication:4,fragment:7,pending:5,ambiguous:1});
+assert.deepEqual(Array.from(data.gradVerifiedCatalogIds(data.GRADS.find(g=>g.id==="badrtdinov"))),["rf-bravery","rf-combat-dist","rf-fellowship"]);
+assert.equal(data.gradVerifiedCatalogIds(data.GRADS.find(g=>g.id==="sokolov")).length,0);
+assert.equal(data.GRAD_AWARD_EVIDENCE.ryazanov.items[0].catalog,undefined);
+assert.equal(data.GRAD_AWARD_EVIDENCE.terenin.items.length,0);
+for(const name of pages){
+ const h=fs.readFileSync(name+'.html','utf8');
+ assert(h.includes('GRADS.flatMap(gradVerifiedCatalogIds)'));
+ assert(h.includes('filter(g=>gradVerifiedCatalogIds(g).includes(a.id))'));
+ assert(!h.includes('Награждён орденом Мужества посмертно.'));
+}
+console.log('PASS individual award status, source indexing, withholding unverified catalogue links',statuses);
 console.log('PASS synchronized archive, evidence status per biography, links and conservative evidence labels',counts);
