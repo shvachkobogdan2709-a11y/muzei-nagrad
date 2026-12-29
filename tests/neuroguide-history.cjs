@@ -8,7 +8,7 @@ function check(question,id,expected,options){
   return result;
 }
 assert.equal(guide.topicCount,64);
-assert.equal(guide.sourceCount,82);
+assert.equal(guide.sourceCount,86);
 check("а кто и почему решили вообще выдавать награды","origins",/нет одного известного изобретателя/);
 check("а почему?","origins",/Важно различать/);
 check("а в России?","russia",/1698/);
@@ -206,6 +206,7 @@ assert.equal(intent("Орден Красной Звезды учредили п�
 const routeGuide=createMuseumHistoryGuide();
 const routeContext={
   AWARDS:awards,eraOf:eraFor,HALLS:[],ERAS:[],GRADS:[],byId:Object.fromEntries(awards.map(a=>[a.id,a])),
+  awardYearLabel:a=>String(a.year??""), // Full date-label implementation is tested in museum-upgrade.cjs.
   window:{museumAwardIntent,museumCatalogPassages,museumHistory:{answer:(q,o)=>routeGuide.answer(q,o),render:r=>r.text}},
   awardSourceHTML:a=>'<a href="https://example.test/'+a.id+'">source</a>',
   localStorage:{getItem:()=>null}

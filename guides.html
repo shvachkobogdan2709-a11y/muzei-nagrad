@@ -580,7 +580,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
 @media(prefers-reduced-motion:reduce){#hallList .card,#hallList .card .stand img,#hallList .card .stand svg{transition:none;transform:none}}
 </style>
 <script defer src="assets/museum-polish.js?v=1"></script>
-<script src="assets/museum-award-sources.js?v=11"></script>
+<script src="assets/museum-award-sources.js?v=11-chronology-1"></script>
 <style>main > .mp-hidden{display:none!important}</style>
 <link rel="stylesheet" href="hall-design.css?v=5">
 <script defer src="assets/atlas-uniform-v1.js?v=imperial2"></script>
@@ -909,9 +909,9 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
 <script>
 /* ===== ЗАЛЫ ===== */
 const ERAS = [
-  { id:"empire", name:"Российская империя",   years:"1698–1917", lead:"Ордена и медали, учреждённые от Петра I до Николая II. Видно, как за два века сложилась орденская лестница, а в XIX веке появились награды для солдат. Императорские ордена упразднили в январе 1918 года." },
-  { id:"ussr",   name:"СССР",                 years:"1918–1991", lead:"Годы учреждения советских наград. Видно, как в 1942–1944 годах война породила целую систему новых орденов и медалей." },
-  { id:"rf",     name:"Российская Федерация", years:"с 1992",    lead:"Награды современной России. Многие из них — возрождённые имперские или наследники советских." }
+  { id:"empire", name:"Российская империя",   years:"1721–1917 · истоки с 1698", lead:"Российская империя существовала в 1721–1917 годах. Экспозиция включает её наградную систему и предшествующие награды Русского царства: 1698 год — традиционная датировка первого русского ордена. В конце 1917 года в Советской России отменили военные знаки отличия, в январе 1918 года упразднили Капитул российских орденов." },
+  { id:"ussr",   name:"СССР",                 years:"1922–1991 · истоки с 1918", lead:"СССР образован 30 декабря 1922 года. Экспозиция начинается с награды РСФСР 1918 года, предшествовавшей общесоюзной наградной системе. Орден Красного Знамени СССР учреждён в 1924 году. В годы Великой Отечественной войны появились новые ордена и медали." },
+  { id:"rf",     name:"Российская Федерация", years:"награды с 1992",    lead:"Награды Российской Федерации: экспозиция начинается с актов о наградах 1992 года, а не с даты образования государства. Современные награды имеют собственные статуты и положения, даже когда сохраняют исторические названия и символику." }
 ];
 const HALLS = [
   { id:"imp-top",    era:"empire", name:"Высшие ордена империи", note:"Ордена высших сановников, военачальников и членов императорской семьи." },
@@ -982,7 +982,7 @@ const AWARDS = [
     statute:"Высшим сановникам и военачальникам; великие князья получали его при крещении", count:"—",
     look:"Синий андреевский (косой) крест с распятым апостолом на фоне двуглавого орла. Носился на широкой голубой ленте через правое плечо.",
     people:"Фёдор Головин (первый кавалер, 1699), Александр Меншиков, Александр Суворов, Михаил Кутузов.",
-    history:"Первый русский орден, основанный Петром I. Точная дата учреждения документально не установлена. Проект статута 1720 года не был утверждён; правовое положение ордена закрепило Установление о российских императорских орденах 1797 года. Девиз — «За веру и верность».",
+    history:"Первый русский орден, основанный Петром I ещё в Русском царстве, до провозглашения Российской империи в 1721 году. Точная дата учреждения документально не установлена. Проект статута 1720 года не был утверждён; правовое положение ордена закрепило Установление о российских императорских орденах 1797 года. Девиз — «За веру и верность».",
     fact:"Косой крест святого Андрея используется и в знаке ордена, и на Андреевском флаге. Это общая христианская символика, а не доказательство происхождения флага от ордена.",
     q:"Первый русский орден; первым кавалером стал Фёдор Головин",
     shape:"saltire", metal:"gold", enamel:"#2f6fb5", photo:"imp-andrew.jpg", photoBg:"#ffffff", media:[] },
@@ -1362,7 +1362,7 @@ const AWARDS = [
     fact:"Положение допускало награждение не только пограничников, но и гражданских лиц за особые заслуги в охране границ СССР.",
     q:"Её могли получить жители, помогавшие задержать нарушителя границы",
     shape:"disc", metal:"silver", mark:"ГРАНИЦА", ribbon:R.border, photo:"assets/award-reference/border-1966.jpg", photoBg:"#f8f9fb", media:[{type:"image",src:"assets/award-reference/border-reverse-2012.png",caption:"Оборотная сторона. Fdutil, 07.04.2012 / Wikimedia Commons / CC BY-SA 3.0; снимок другого или неустановленного экземпляра."}] },
-  { id:"victory-medal", hall:"medals", name:"Медаль «За победу над Германией»", sub:"Главная медаль Победы",
+  { id:"victory-medal", hall:"medals", name:"Медаль «За победу над Германией»", officialName:"Медаль «За победу над Германией в Великой Отечественной войне 1941–1945 гг.»", sub:"Главная медаль Победы",
     year:1945, est:"9 мая 1945", material:"Латунь",
     statute:"Военнослужащим и лицам вольнонаёмного состава, участвовавшим в войне или обеспечивавшим её в воинских формированиях, согласно положению.", count:"—",
     look:"На аверсе — профиль Сталина и надписи «Наше дело правое», «Мы победили»; название медали помещено на обороте. Лента чёрно-оранжевая.",
@@ -1398,9 +1398,9 @@ const AWARDS = [
     fact:"Дата на оборотной стороне — 3 сентября 1945 года; она отличается от даты учреждения самой медали.",
     q:"На обороте этой медали — дата 3 сентября 1945 года",
     shape:"disc", metal:"brass", mark:"ЯПОНИЯ", ribbon:R.japan, photo:"japan.jpg", photoBg:"#f8f9fb", media:[] },
-  { id:"twenty", hall:"medals", name:"Медаль «Двадцать лет Победы»", sub:"Первая юбилейная медаль Победы",
+  { id:"twenty", hall:"medals", name:"Медаль «Двадцать лет Победы»", officialName:"Юбилейная медаль «Двадцать лет Победы в Великой Отечественной войне 1941–1945 гг.»", sub:"Первая юбилейная медаль Победы",
     year:1965, est:"7 мая 1965", material:"Латунь",
-    statute:"Военнослужащим и партизанам Великой Отечественной войны, награждённым медалью «За победу над Германией», а также военнослужащим Вооружённых Сил СССР на момент учреждения, согласно положению.", count:"—",
+    statute:"Военнослужащим и вольнонаёмному составу, участвовавшим в войне в рядах Вооружённых Сил СССР; партизанам; всему личному составу Вооружённых Сил СССР, а также другим лицам, награждённым медалью «За победу над Германией в Великой Отечественной войне 1941–1945 гг.», согласно положению 1965 года.", count:"—",
     look:"На лицевой стороне — скульптура воина-освободителя из Трептов-парка и даты 1945–1965. На обороте — по окружности юбилейная надпись; в центре XX, выше пятиконечная звезда с лучами.",
     people:"Участники Великой Отечественной войны и лица, подпадавшие под условия положения 1965 года.",
     history:"Появилась в 1965 году, когда 9 Мая снова стал нерабочим днём. Позже вышли медали к 30-, 40- и 50-летию Победы.",
@@ -1510,7 +1510,7 @@ const AWARDS = [
     fact:"Одна из двух трудовых медалей, учреждённых одновременно 27 декабря 1938 года.",
     q:"Учреждена в один день с медалью «За трудовую доблесть»",
     shape:"disc", metal:"silver", mark:"ТРУДОВОЕ\nОТЛИЧИЕ", ribbon:R.labour, photo:"labour-distinction.jpg", photoBg:"#f7f8fa", media:[] },
-  { id:"home-front", hall:"labour", name:"Медаль «За доблестный труд в Великой Отечественной войне»", sub:"Награда тыла",
+  { id:"home-front", hall:"labour", name:"Медаль «За доблестный труд в Великой Отечественной войне»", officialName:"Медаль «За доблестный труд в Великой Отечественной войне 1941–1945 гг.»", sub:"Награда тыла",
     year:1945, est:"6 июня 1945", material:"Медь",
     statute:"Рабочим, служащим, колхозникам, специалистам и другим труженикам тыла, отвечавшим требованиям положения о медали.", count:"—",
     look:"Аверс с профилем Сталина и надписями «Наше дело правое», «Мы победили»; на реверсе — название медали, серп и молот и звезда.",
@@ -1863,7 +1863,7 @@ document.getElementById("heroFacts").innerHTML=`
   <div><b>${AWARDS.length}</b>экспонатов</div>
   <div><b>${ERAS.length}</b>эпохи</div>
   <div><b>${HALLS.length}</b>залов</div>
-  <div><b>${Math.min(...AWARDS.map(a=>a.year))}</b>первый орден</div>`;
+  <div><b>${Math.min(...AWARDS.map(a=>a.year))}</b>первый орден · традиционная дата</div>`;
 
 
 /* ===== ЭПОХИ И ЗАЛЫ ===== */
@@ -1897,11 +1897,16 @@ const HALL_STYLE = {
 };
 const hallById=Object.fromEntries(HALLS.map(h=>[h.id,h]));
 const eraOf=a=>hallById[a.hall].era;
+// The exhibition grouping is not a claim that the state existed on the earliest award date.
+const awardPeriodLabel=(a,compact=false)=>eraOf(a)==="empire"&&a.year<1721?"Русское царство":a.id==="red-banner"?"РСФСР / СССР":eraOf(a)==="rf"&&compact?"Россия":ERAS.find(e=>e.id===eraOf(a)).name;
+const chronologyNotes=Object.freeze({"imp-andrew":"традиционная дата","imp-catherine":"первое награждение","imp-nevsky":"первые награждения","imp-white-eagle":"в российской системе","imp-malta":"в российской системе","imp-anna":"в российской системе","imp-stanislav":"в российской системе","imp-george-cross":"первоначальный знак отличия","imp-george-medal":"медаль «За храбрость»","imp-rescue":"раннее награждение","gold-star":"установление звания","hammer":"установление звания","red-banner":"орден РСФСР","rf-george":"утверждение статута","rf-george-cross":"утверждение положения","rf-nevsky":"современный статут"});
+const chronologyNote=a=>chronologyNotes[a.id]||"";
+const awardYearLabel=a=>String(a.year)+(chronologyNote(a)?" · "+chronologyNote(a):"");
 let era="ussr", hallFilter="all", query="";
 try{ const e=new URLSearchParams(location.search).get("era")||localStorage.getItem("museum-era"); if(ERAS.some(x=>x.id===e)) era=e; }catch(e){}
 const erasEl=document.getElementById("eras"), chips=document.getElementById("chips");
 function renderEras(){
-  erasEl.innerHTML=ERAS.map(e=>`<button class="era" type="button" role="tab" data-era="${e.id}" aria-selected="${e.id===era}"><span class="era-num">Зал ${["I","II","III"][ERAS.indexOf(e)]}</span><b>${e.name}</b><span>${e.years} · ${AWARDS.filter(a=>eraOf(a)===e.id).length} эксп.</span><span class="era-desc">${({empire:"От Петра I до Николая II",ussr:"История советских орденов и медалей",rf:"Современная система государственных наград"})[e.id]}</span><span class="era-enter">${e.id===era?"Зал открыт":"Перейти в зал →"}</span></button>`).join("");
+  erasEl.innerHTML=ERAS.map(e=>`<button class="era" type="button" role="tab" data-era="${e.id}" aria-selected="${e.id===era}"><span class="era-num">Зал ${["I","II","III"][ERAS.indexOf(e)]}</span><b>${e.name}</b><span>${e.years} · ${AWARDS.filter(a=>eraOf(a)===e.id).length} эксп.</span><span class="era-desc">${({empire:"От Русского царства к империи",ussr:"От наград РСФСР к наградам СССР",rf:"Современная система государственных наград"})[e.id]}</span><span class="era-enter">${e.id===era?"Зал открыт":"Перейти в зал →"}</span></button>`).join("");
 }
 function renderChips(){
   chips.innerHTML=`<button class="chip" type="button" data-hall="all" aria-pressed="${hallFilter==="all"}">Все залы</button>`+
@@ -1920,14 +1925,14 @@ function cardHTML(a){
   return `<button class="card" type="button" data-open="${a.id}" data-id="${a.id}">
     <span class="seen" ${seen.has(a.id)?"":"hidden"}>осмотрено</span>${a.inMuseum?`<span class="inmus">Есть в музее</span>`:""}
     <span class="stand${a.photo?" ph":""}"${a.photoBg?` style="--pbg:${a.photoBg}"`:""}>${a.photo?`<img src="${a.photo}" alt="${a.name}" loading="lazy" decoding="async">`:emblem(a)}</span>
-    <span class="cap"><span class="yr">${({imp:"Российская империя",ussr:"СССР",rf:"Россия"})[eraOf(a)] || ERAS.find(e=>e.id===eraOf(a)).name} · ${a.year}</span><span class="nm">${a.name}</span><span class="exhibit-cta">Изучить экспонат <span aria-hidden="true">→</span></span></span>
+    <span class="cap"><span class="yr">${awardPeriodLabel(a,true)} · ${awardYearLabel(a)}</span><span class="nm">${a.name}</span><span class="exhibit-cta">Изучить экспонат <span aria-hidden="true">→</span></span></span>
   </button>`;
 }
 function renderHalls(){
   const out=[]; let total=0;
   HALLS.filter(h=>h.era===era).forEach((h,i)=>{
     if(hallFilter!=="all"&&hallFilter!==h.id) return;
-    const items=AWARDS.filter(a=>a.hall===h.id).filter(a=>!query||[a.name,a.sub,a.est,a.material,a.statute,a.fact,a.look,a.people,a.history,String(a.year)].join(" ").toLowerCase().includes(query));
+    const items=AWARDS.filter(a=>a.hall===h.id).filter(a=>!query||[a.name,a.officialName,a.sub,a.est,a.material,a.statute,a.fact,a.look,a.people,a.history,String(a.year)].join(" ").toLowerCase().includes(query));
     if(!items.length) return; total+=items.length;
     const st=HALL_STYLE[h.id]||["#c8252f","var(--era)"];
     out.push(`<section class="hall" id="hall-${h.id}" style="--hall:${st[0]};--stripe:${st[1]}"><div class="hall-head"><span class="num">Зал ${i+1} · ${ERAS.find(e=>e.id===era).name}</span><h2>${h.name}</h2><p>${h.note}</p></div>${h.id==="imp-ladder"?ladderHTML():""}<div class="grid">${items.map(cardHTML).join("")}</div></section>`);
@@ -2277,7 +2282,7 @@ function renderTimeline(){
   document.getElementById("tlTitle").textContent="Ключевые даты наград: "+E.name;
   document.getElementById("tlLead").textContent=E.lead+" Год на шкале обозначает ключевое событие, выбранное для этой экспозиции; точные даты и этапы приведены в карточках. Для имперских российских дат по возможности указан старый и новый стиль.";
   const years={}; AWARDS.filter(a=>eraOf(a)===era).forEach(a=>(years[a.year]=years[a.year]||[]).push(a));
-  document.getElementById("tl").innerHTML=Object.keys(years).sort().map(y=>`<li><span class="y">${y}</span><div class="items">${years[y].map(a=>`<button type="button" data-open="${a.id}">${a.name}</button>`).join("")}</div></li>`).join("");
+  document.getElementById("tl").innerHTML=Object.keys(years).sort().map(y=>`<li><span class="y">${y}</span><div class="items">${years[y].map(a=>`<button type="button" data-open="${a.id}">${a.name}${chronologyNote(a)?" ("+chronologyNote(a)+")":""}</button>`).join("")}</div></li>`).join("");
 }
 
 document.getElementById("tlEras").addEventListener("click",e=>{const b=e.target.closest("[data-tl-era]");if(b){setEra(b.dataset.tlEra);document.querySelector(`#tlEras [data-tl-era="${era}"]`)?.focus({preventScroll:true});}});
@@ -2398,8 +2403,8 @@ function openAward(id){
     <div class="d-top">
       ${Object.hasOwn(awardModelSources,a.id)?suvorovDemoHTML(a):`<div><div class="d-emb${a.photo?" ph":""}"${a.photoBg?` style="--pbg:${a.photoBg}"`:""}>${a.photo?`<img src="${a.photo}" alt="${a.name}">`:emblem(a)}</div>${a.photo?`<span class="zoom-hint">Нажмите на фото, чтобы увеличить</span>`:""}</div>`}
       <div class="d-body">
-        <span class="eyebrow">${ERAS.find(e=>e.id===hall.era).name} · ${hall.name}</span>
-        <h2 id="dTitle">${a.name}</h2>
+        <span class="eyebrow">${awardPeriodLabel(a)} · ${hall.name}</span>
+        <h2 id="dTitle">${a.officialName||a.name}</h2>
         <button type="button" class="share-qr" data-qr="${a.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h6v6h-6zM14.5 3.5h6v6h-6zM3.5 14.5h6v6h-6z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 6h1v1H6zM17 6h1v1h-1zM6 17h1v1H6zM14 14h2.5v2.5H14zM18 14h2.5v2.5H18zM14 18h2.5v2.5H14zM18 18h2.5v2.5H18z" fill="currentColor"/></svg><span>QR-код этой карточки</span></button>
         <p class="sub">${a.sub}</p>
         ${eraOf(a)==="ussr"?`<a class="btn ghost" href="soviet.html?v=2&amp;award=${encodeURIComponent(a.id)}" target="_blank" rel="noopener">Примерить и сравнить на кителе ↗</a>`:""}
@@ -3861,7 +3866,7 @@ function makeQuestions(){
   return shuffle(AWARDS).slice(0,8).map((a,k)=>{
     if(k%3===2){
       const yrs=shuffle([...new Set(AWARDS.map(x=>x.year))].filter(y=>y!==a.year)).slice(0,3);
-      return {a, text:`К какому году относится запись о награде «${a.name.replace(/^(Медаль|Орден) /,"").replace(/[«»]/g,"")}»?`, opts:shuffle([a.year,...yrs].map(String)), right:String(a.year)};
+      return {a, text:`К какому году относится этап${chronologyNote(a)?" «"+chronologyNote(a)+"»":""} в истории награды «${a.name.replace(/^(Медаль|Орден) /,"").replace(/[«»]/g,"")}»?`, opts:shuffle([a.year,...yrs].map(String)), right:String(a.year)};
     }
     const others=shuffle(AWARDS.filter(x=>x.id!==a.id)).slice(0,3).map(x=>x.name);
     return {a, text:a.q, opts:shuffle([a.name,...others]), right:a.name, hide:true};
@@ -3912,7 +3917,7 @@ const same=(a,b)=>{ const [x,y]=a.length<=b.length?[a,b]:[b,a]; return x.length>
 const ERA_NAME={empire:"Российская империя",ussr:"СССР",rf:"Российская Федерация"};
 const IDX=AWARDS.map(a=>({a,ns:[...new Set(stems(a.name))],kind:/^орден/i.test(a.name)?"order":/^медаль/i.test(a.name)?"medal":"other"}));
 
-function chip(a){ return `<button type="button" class="g-chip" data-open="${a.id}">${esc(a.name)} <span>${a.year}</span></button>`; }
+function chip(a){ return `<button type="button" class="g-chip" data-open="${a.id}">${esc(a.name)} <span>${esc(awardYearLabel(a))}</span></button>`; }
 function chips(list){ return `<div class="g-chips">${list.map(chip).join("")}</div>`; }
 function detectEra(q){
   if(/импер|царск|дореволюц|петр|екатерин(ы|е) ii/.test(q)) return "empire";
@@ -4828,7 +4833,7 @@ renderGrads(); renderSvoArchive(); syncSvoTabs(); if(location.hash.startsWith("#
 <script defer src="assets/guide-light.js?v=1"></script>
 <script defer src="assets/neuroguide-voice.js?v=6"></script>
 <script defer src="assets/neuroguide-v2.js?v=4"></script>
-<script defer src="assets/neuroguide-ai.js?v=bibliography-2-intent-8"></script>
+<script defer src="assets/neuroguide-ai.js?v=bibliography-2-intent-9"></script>
 <script defer src="assets/neuroguide-museum.js?v=1"></script>
 <script defer src="assets/neuroguide-tour.js?v=10"></script>
 </body>

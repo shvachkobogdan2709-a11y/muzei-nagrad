@@ -83,3 +83,25 @@ assert.deepEqual(stars.map(x=>x[1]),["andrew-star","george-star-1","merit-star-2
 assert.equal(new Set(stars.map(x=>x[0].match(/ x="([^"]+)"/)[1])).size>1,true); // varying widths, common center
 for(let i=1;i<stars.length;i++)assert(Number(stars[i][0].match(/ y="([^"]+)"/)[1])>Number(stars[i-1][0].match(/ y="([^"]+)"/)[1]));
 console.log("PASS RF precedence and vertical order of stars");
+
+// State boundaries, catalogue key dates and the verified full names must stay distinct.
+const dateCtx=vm.createContext({});
+const dateRules=html.slice(html.indexOf("const hallById="),html.indexOf("let era=",html.indexOf("const hallById=")));
+vm.runInContext(data+"\n"+dateRules+"\n globalThis.check={ERAS,AWARDS,awardPeriodLabel,awardYearLabel};",dateCtx);
+const chronology=dateCtx.check,ca=Object.fromEntries(chronology.AWARDS.map(a=>[a.id,a]));
+assert.match(chronology.ERAS[0].years,/1721–1917/);assert.match(chronology.ERAS[1].years,/1922–1991/);
+assert.match(chronology.ERAS[0].lead,/традиционная датировка/);assert.match(chronology.ERAS[1].lead,/30 декабря 1922/);
+assert.equal(chronology.awardPeriodLabel(ca["imp-andrew"]),"Русское царство");
+assert.equal(chronology.awardPeriodLabel(ca["imp-catherine"]),"Русское царство");
+assert.equal(chronology.awardPeriodLabel(ca["red-banner"]),"РСФСР / СССР");
+assert.match(chronology.awardYearLabel(ca["imp-andrew"]),/1698 · традиционная дата/);
+assert.match(chronology.awardYearLabel(ca["gold-star"]),/1934 · установление звания/);
+assert.match(chronology.awardYearLabel(ca["hammer"]),/1938 · установление звания/);
+assert.match(ca.twenty.statute,/вольнонаёмному составу/);
+assert.match(ca.twenty.statute,/другим лицам/);
+for(const id of ["twenty","victory-medal","home-front"]){assert.match(ca[id].officialName,/1941–1945 гг\./);assert.equal(catalog[id].officialName,ca[id].officialName);}
+assert.match(html,/первый орден · традиционная дата/);
+assert.match(fs.readFileSync("imperial.html","utf8"),/1721–1917 \(истоки наградной системы с 1698\)/);
+assert(sources.forAward("imp-andrew").some(r=>r.url==="https://www.prlib.ru/history/619684"));
+assert(sources.forAward("red-banner").some(r=>r.url==="https://www.prlib.ru/node/1417130"));
+console.log("PASS state periods, predecessor labels, date-event labels, three official names and corrected 1965 criteria");
