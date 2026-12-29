@@ -36,9 +36,15 @@ assert.equal(checked["rf-george-cross"].officialName,"Знак отличия о
 assert.match(checked["rf-andrew"].statute,/руководителей иностранных государств/);
 assert.match(checked["rf-pushkin"].statute,/20 лет/);
 assert.match(checked["rf-suvorov-medal"].statute,/результаты подготовки/);
+assert.equal(checked["rf-hero-labour"].officialName,"Золотая медаль «Герой Труда Российской Федерации»");
+assert.match(checked["rf-mother"].fact,/десятому ребёнку/);
+assert.match(checked["rf-nevsky"].statute,/организаций/);
+assert.match(checked["rf-pirogov"].statute,/добровольчестве/);
+assert.match(checked["rf-bravery"].statute,/лиц без гражданства/);
+assert.match(checked["rf-fellowship"].people,/гражданский персонал/);
 const reviewed=["gold-star","hammer","lenin","october","labour-banner","friendship","honour","mother","maternal-glory","personal-courage","red-banner","red-star","victory","glory","patriotic","suvorov","kutuzov","nevsky","khmelnitsky","ushakov","nakhimov","service","courage","merit","partisan","border","victory-medal","berlin","koenigsberg","japan","twenty","leningrad","moscow","arctic","caucasus","stalingrad","sevastopol","odessa","kiev","labour-glory","labour-valor","labour-distinction","home-front","virgin","drowning","veteran","rf-hero","rf-hero-labour","rf-mother","rf-andrew","rf-merit","rf-nevsky","rf-catherine","rf-honour","rf-friendship","rf-pirogov","rf-george","rf-george-cross","rf-courage","rf-otvaga","rf-suvorov-medal","rf-bravery","rf-pushkin","rf-luka","rf-rescue","rf-defender","rf-combat-dist","rf-fellowship"];
 assert.equal(reviewed.length,68);
-for(const id of reviewed){assert(checked[id],id);for(const key of ["name","est","statute","look","material","people","history","fact","count"])assert.equal(catalog[id][key],checked[id][key],id+" "+key);assert(sources.forAward(id).length,id);}
+for(const id of reviewed){assert(checked[id],id);for(const key of ["name","officialName","est","statute","look","material","people","history","fact","count"])assert.equal(catalog[id][key],checked[id][key],id+" "+key);assert(sources.forAward(id).length,id);}
 assert.equal(checked["home-front"].material,"Медь");assert.match(checked["victory"].count,/19 действительных/);assert.match(checked["patriotic"].history,/юбилейном награждении/);assert.equal(checked["rf-courage"].material,"Серебро (без эмали).");assert.match(checked["rf-mother"].material,/бриллиант/);assert.match(checked["rf-bravery"].material,/Серебро/);assert.equal(checked["rf-pushkin"].material,"Серебро");assert.equal(checked["rf-luka"].material,"Серебро");
 for(const path of ["index.html","exhibition.html","guides.html","heroes.html","quiz.html","sources.html","timeline.html","tours.html"]){
  const s=fs.readFileSync(path,"utf8");assert(s.includes("museum-award-sources.js?v=12"));assert(s.includes("neuroguide-tour.js?v=10"));assert(s.includes("museum-polish.css?v=2"));assert.equal((s.match(/data-lesson="lesson-/g)||[]).length,4);assert.equal((s.match(/data-tour-route="/g)||[]).length,9);assert(s.includes('tours:"tours.html"'));assert(s.indexOf('id="tours"')<s.indexOf('data-lesson="lesson-'));assert(s.indexOf('data-lesson="lesson-')<s.indexOf('id="tour-guides"'));
