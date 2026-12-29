@@ -2341,6 +2341,173 @@
     }
   ]
 };
+  const reverseReferences={
+  "leningrad": {
+    "url": "https://sammlung.ru/?page_id=56930",
+    "title": "Историческое описание: Медаль «За оборону Ленинграда»",
+    "kind": "study",
+    "description": "Серп и молот над надписью «ЗА НАШУ СОВЕТСКУЮ РОДИНУ»."
+  },
+  "odessa": {
+    "url": "https://sammlung.ru/?page_id=56930",
+    "title": "Историческое описание: Медаль «За оборону Одессы»",
+    "kind": "study",
+    "description": "Серп и молот над надписью «ЗА НАШУ СОВЕТСКУЮ РОДИНУ»."
+  },
+  "sevastopol": {
+    "url": "https://sammlung.ru/?page_id=56930",
+    "title": "Историческое описание: Медаль «За оборону Севастополя»",
+    "kind": "study",
+    "description": "Серп и молот над надписью «ЗА НАШУ СОВЕТСКУЮ РОДИНУ»."
+  },
+  "stalingrad": {
+    "url": "https://sammlung.ru/?page_id=56930",
+    "title": "Историческое описание: Медаль «За оборону Сталинграда»",
+    "kind": "study",
+    "description": "Серп и молот над надписью «ЗА НАШУ СОВЕТСКУЮ РОДИНУ»."
+  },
+  "moscow": {
+    "url": "https://www.lib.tsu.ru/mminfo/2020/000462771/1944/1944_025.pdf#page=1",
+    "title": "Нормативное описание: Медаль «За оборону Москвы»",
+    "kind": "law",
+    "description": "Серп и молот над надписью «ЗА НАШУ СОВЕТСКУЮ РОДИНУ»."
+  },
+  "caucasus": {
+    "url": "https://www.lib.tsu.ru/mminfo/2020/000462771/1944/1944_025.pdf#page=1",
+    "title": "Нормативное описание: Медаль «За оборону Кавказа»",
+    "kind": "law",
+    "description": "Серп и молот над надписью «ЗА НАШУ СОВЕТСКУЮ РОДИНУ»."
+  },
+  "arctic": {
+    "url": "https://artillery-museum.ru/assets/files/buklet-ordena-varuant-.pdf#page=24",
+    "title": "Историческое описание: Медаль «За оборону Советского Заполярья»",
+    "kind": "museum",
+    "description": "Серп и молот над надписью «ЗА НАШУ СОВЕТСКУЮ РОДИНУ»."
+  },
+  "kiev": {
+    "url": "https://bort85185.spb.ru/upload/memory80/Ukaz_Kiev.pdf#page=2",
+    "title": "Нормативное описание: Медаль «За оборону Киева»",
+    "kind": "law",
+    "description": "Серп и молот над надписью «ЗА НАШУ СОВЕТСКУЮ РОДИНУ»."
+  },
+  "partisan": {
+    "url": "https://sun.tsu.ru/mminfo/2020/000462771/1943/1943_006.pdf#page=1",
+    "title": "Нормативное описание: Медаль «Партизану Отечественной войны»",
+    "kind": "law",
+    "description": "Серп и молот над надписью «ЗА НАШУ СОВЕТСКУЮ РОДИНУ»."
+  },
+  "berlin": {
+    "url": "https://rosguard.gov.ru/uploads/2017/06/052016.pdf#page=41",
+    "title": "Историческое описание: Медаль «За взятие Берлина»",
+    "kind": "study",
+    "description": "Дата «2 МАЯ 1945», под ней пятиконечная звезда."
+  },
+  "koenigsberg": {
+    "url": "https://exponat-online.ru/exhibit/7138982/",
+    "title": "Историческое описание: Медаль «За взятие Кёнигсберга»",
+    "kind": "museum",
+    "description": "Пятиконечная звезда над датой «10 АПРЕЛЯ 1945»."
+  },
+  "japan": {
+    "url": "https://veimmuseum.ru/news/detail.php?ELEMENT_ID=2167",
+    "title": "Историческое описание: Медаль «За победу над Японией»",
+    "kind": "museum",
+    "description": "Пятиконечная звезда над датой «3 СЕНТЯБРЯ 1945»."
+  },
+  "victory-medal": {
+    "url": "https://encyclopedia.pp1.victorymuseum.ru/awards/121",
+    "title": "Историческое описание: Медаль «За победу над Германией»",
+    "kind": "museum",
+    "description": "Надпись «ЗА ПОБЕДУ НАД ГЕРМАНИЕЙ», в центре — «В ВЕЛИКОЙ ОТЕЧЕСТВЕННОЙ ВОЙНЕ 1941–1945 ГГ.», внизу — звезда."
+  },
+  "home-front": {
+    "url": "https://ar.culture.ru/ru/subject/medal-za-doblestnyy-trud-v-vov-1",
+    "title": "Историческое описание: Медаль «За доблестный труд в Великой Отечественной войне»",
+    "kind": "museum",
+    "description": "Надпись «ЗА ДОБЛЕСТНЫЙ ТРУД», в центре — «В ВЕЛИКОЙ ОТЕЧЕСТВЕННОЙ ВОЙНЕ 1941–1945 ГГ.», вверху серп и молот, внизу звезда."
+  },
+  "labour-valor": {
+    "url": "https://m.bigenc.ru/vault/373565e19c215de5d2fe0430b197432b.pdf#page=5",
+    "title": "Историческое описание: Медаль «За трудовую доблесть»",
+    "kind": "study",
+    "description": "Надпись «ТРУД В СССР — ДЕЛО ЧЕСТИ»."
+  },
+  "labour-distinction": {
+    "url": "https://m.bigenc.ru/vault/373565e19c215de5d2fe0430b197432b.pdf#page=5",
+    "title": "Историческое описание: Медаль «За трудовое отличие»",
+    "kind": "study",
+    "description": "Надпись «ТРУД В СССР — ДЕЛО ЧЕСТИ»."
+  },
+  "veteran": {
+    "url": "https://azretsultan.kz/rus/medal-veteran-truda/",
+    "title": "Историческое описание: Медаль «Ветеран труда»",
+    "kind": "museum",
+    "description": "Надпись «ЗА ДОЛГОЛЕТНИЙ ДОБРОСОВЕСТНЫЙ ТРУД»."
+  },
+  "twenty": {
+    "url": "https://ru.wikisource.org/wiki/Указ_Президиума_ВС_СССР_от_07.05.1965_№_3545-VI",
+    "title": "Нормативное описание: Медаль «Двадцать лет Победы»",
+    "kind": "law",
+    "description": "По окружности юбилейная надпись; в центре XX, выше пятиконечная звезда с лучами."
+  },
+  "virgin": {
+    "url": "https://exponat-online.ru/exhibit/15189099/",
+    "title": "Историческое описание: Медаль «За освоение целинных земель»",
+    "kind": "museum",
+    "description": "Колосья пшеницы слева, початок кукурузы справа; звезда, лучи, серп и молот."
+  },
+  "drowning": {
+    "url": "https://www.gosnagrada.ru/historyutop.htm",
+    "title": "Историческое описание: Медаль «За спасение утопающих»",
+    "kind": "study",
+    "description": "Серп и молот, лавровая ветвь и надпись «СССР»."
+  },
+  "rf-courage": {
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/c02eeb9c10400756a309a79009eef666607db611/",
+    "title": "Нормативное описание: Орден Мужества",
+    "kind": "law",
+    "description": "Стилизованная надпись «МУЖЕСТВО» и бортик. Индивидуальный номер не смоделирован."
+  },
+  "rf-friendship": {
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/ea7c8ca0f312c9bda33466e60f8920f0d7419f0d/",
+    "title": "Нормативное описание: Орден Дружбы",
+    "kind": "law",
+    "description": "Рельефная надпись «МИР И ДРУЖБА»; позолоченный оборот. Индивидуальный номер не смоделирован."
+  },
+  "rf-nevsky": {
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/14e481e6ee1d6a058ef01b1a789d47eeecf0950a/",
+    "title": "Нормативное описание: Орден Александра Невского",
+    "kind": "law",
+    "description": "Рельефная надпись «ЗА ТРУДЫ И ОТЕЧЕСТВО» и позолоченный оборот. Индивидуальный номер не смоделирован."
+  },
+  "rf-pirogov": {
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_355370/a58f348141274170e0a1de363d77a258bdf23e8c/",
+    "title": "Нормативное описание: Орден Пирогова",
+    "kind": "law",
+    "description": "Надпись «МИЛОСЕРДИЕ, ДОЛГ, САМООТВЕРЖЕННОСТЬ». Индивидуальный номер не смоделирован."
+  },
+  "rf-hero": {
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_15523/cc6b54f55b09ac341b6c30458e97a7ff381f3068/",
+    "title": "Нормативное описание: Медаль «Золотая Звезда» Героя Российской Федерации",
+    "kind": "law",
+    "description": "Надпись «ГЕРОЙ РОССИИ» и тонкий бортик. Индивидуальный номер не смоделирован."
+  },
+  "rf-hero-labour": {
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_144201/8fa12fca769796e30b96f7f12385d8869d0cbbdc/",
+    "title": "Нормативное описание: Медаль «Герой Труда Российской Федерации»",
+    "kind": "law",
+    "description": "Надпись «ГЕРОЙ ТРУДА РОССИЙСКОЙ ФЕДЕРАЦИИ». Индивидуальный номер не смоделирован."
+  }
+};
+  for(const [id,r] of Object.entries(reverseReferences)){
+    const items=refs[id]||(refs[id]=[]);
+    const prior=items.find(x=>x.url===r.url);
+    const scope="Оборотная сторона: "+r.description+" Реконструкция, не атрибуция экземпляра.";
+    if(prior){prior.reverseReference=true;prior.scope+=" "+scope;}
+    else items.push({url:r.url,title:r.title,kind:r.kind,scope,reverseReference:true});
+  }
+  function hasSourcedReverse(id){return Object.prototype.hasOwnProperty.call(reverseReferences,id);}
+  function renderReverse(id){const r=reverseReferences[id];if(!r)return "";return '<p class="zoom-hint"><a href="'+escape(r.url)+'" target="_blank" rel="noopener noreferrer">Источник реконструкции оборота</a>: '+escape(r.description)+'</p>';}
   const labels={archive:"Архив и документы",law:"Нормативный документ",museum:"Музейный каталог",study:"Историческая справка",list:"Общая коллекция"};
   const category={archive:0,law:0,museum:1,study:3,list:3};
   const escape=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -2356,7 +2523,7 @@
     const link=r=>'<a href="'+escape(r.url)+'" target="_blank" rel="noopener">'+escape(r.title)+'</a>';
     return '<details class="zoom-hint"><summary>Официальный рисунок'+(items.length>1?' / степени и детали':'')+'</summary><p>Нормативный образец для сравнения с 3D-моделью:</p>'+items.map(r=>'<p>'+link(r)+'</p>').join('')+'</details>';
   }
-  const api={forAward,sourceEntries,render,renderVisual};
+  const api={forAward,sourceEntries,render,renderVisual,hasSourcedReverse,renderReverse};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   if(root)root.museumAwardSources=api;
 })(typeof window!=="undefined"?window:null);

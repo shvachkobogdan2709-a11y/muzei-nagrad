@@ -9,6 +9,9 @@ on:
       - '*.mp3'
       - 'assets/neuroguide-*.js'
       - 'tests/visual-history-inventory.cjs'
+      - 'tests/sourced-reverse-models.cjs'
+      - 'scripts/build-sourced-reverses.py'
+      - 'assets/museum-award-sources.js'
       - 'tests/visual-history-full-render.cjs'
       - 'tests/visual-history-audio-review.py'
       - 'tests/neuroguide-history-latency.cjs'
@@ -27,6 +30,7 @@ jobs:
         with:
           node-version: '22'
       - run: node tests/visual-history-inventory.cjs
+      - run: node tests/sourced-reverse-models.cjs
       - run: npm install --no-save playwright @google/model-viewer@4.1.0
       - run: npx playwright install --with-deps chromium
       - run: |
