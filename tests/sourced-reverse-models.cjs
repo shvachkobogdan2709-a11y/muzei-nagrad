@@ -33,6 +33,6 @@ for(const id of ids){
  assert(meta.notScan&&!meta.serialNumbersReconstructed);
  assert(refs.forAward(id).some(r=>r.reverseReference&&r.url===meta.source));
  assert(refs.renderReverse(id).includes('Источник реконструкции оборота'));
- for(const page of pages){const s=fs.readFileSync(page+'.html','utf8');assert(s.includes('"'+id+'": "'+path+'"'));assert(s.includes('data-suv-side="reverse"'));assert(s.includes('museum-award-sources.js?v=11'));}
+ for(const page of pages){const s=fs.readFileSync(page+'.html','utf8');assert(s.includes('"'+id+'": "'+path+'"'));assert(s.includes('data-suv-side="reverse"'));assert(s.includes('museum-award-sources.js?v=12'));}
 }
 console.log('PASS: 26 sourced reverse GLBs; original binary, textures, primitives, rear geometry, sources and all eight pages.');
