@@ -144,7 +144,7 @@ assert.equal(checked.hammer.officialName,"Золотая медаль «Серп
 assert.match(checked["gold-star"].statute,/грамота/);
 assert.match(checked.hammer.statute,/орден Ленина/);
 assert.match(checked.lenin.statute,/организации/);
-assert.match(checked.honour.est,/28 декабря 1988 — переименование/);
+assert.match(checked.honour.est,/22 августа 1988 — переименование; 28 декабря 1988 — новый статут и описание/);
 assert.match(checked.mother.statute,/одного года/);
 assert.match(checked["maternal-glory"].statute,/семь детей — III степень, восемь — II, девять — I/);
 assert.match(checked.khmelnitsky.statute,/партизанского движения/);
@@ -237,3 +237,18 @@ assert.match(checked["rf-nevsky"].look,/не отдельная степень/)
 assert.match(rf,/Разновидность с мечами, предусмотренная с 2024 года, в этой примерочной не моделируется/);
 assert(!html.includes('src:"service-all.jpg", caption:"Орден трёх степеней с колодками"'));
 console.log("PASS sourced degree distinctions, historical variants and comparison wording");
+
+// Catalogue-wide inventory of degree-bearing exhibits and variant distinctions.
+const degreeAudit=fs.readFileSync("docs/degree-variant-audit-2026-12-30.md","utf8");
+const degreeRows=[...degreeAudit.matchAll(/^\| `([^\x60]+)` \|[^|]*\| (\d+|—) \|/gm)];
+assert.equal(degreeRows.length,83);assert.deepEqual(degreeRows.map(m=>m[1]).sort(),Object.keys(checked).sort());
+const degreeMap={"imp-catherine": 2, "imp-malta": 3, "imp-vladimir": 4, "imp-anna": 4, "imp-stanislav": 3, "imp-george": 4, "imp-george-cross": 4, "imp-george-medal": 4, "maternal-glory": 3, "glory": 3, "patriotic": 2, "suvorov": 3, "kutuzov": 3, "khmelnitsky": 3, "ushakov": 2, "nakhimov": 2, "service": 3, "partisan": 2, "labour-glory": 3, "rf-merit": 4, "rf-george": 4, "rf-george-cross": 4, "rf-bravery": 2};
+assert.equal(degreeRows.filter(m=>m[2]!=="—").length,23);
+for(const m of degreeRows)assert.equal(m[2],degreeMap[m[1]]?String(degreeMap[m[1]]):"—",m[1]);
+assert.match(checked["imp-malta"].look,/не четвёртая степень/);
+assert.match(checked["red-banner"].look,/а не обозначением степени/);
+assert.match(checked["nakhimov"].look,/а не с рубинами/);
+assert.match(checked["rf-andrew"].look,/не дополнительная степень/);
+assert.match(checked["rf-fellowship"].material,/томпак/);
+for(const id of ["courage","merit","nevsky","suvorov","kutuzov","labour-valor","labour-distinction","labour-banner"])assert(sources.forAward(id).some(r=>r.url==="https://base.garant.ru/70822540/"),id);
+console.log("PASS 83-entry inventory and 23 degree-bearing exhibits, variant descriptions and reference attribution");
