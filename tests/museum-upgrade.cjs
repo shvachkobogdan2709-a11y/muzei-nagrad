@@ -128,3 +128,28 @@ assert.match(checked["imp-malta"].statute,/командорский и кава�
 assert.match(checked["imp-1812"].statute,/1816/);
 assert(sources.forAward("imp-george-cross").some(r=>r.url.includes("statut-georgievskogo-kresta")));
 console.log("PASS imperial historical names, eligibility, sources and all 83 catalogue records");
+
+ 
+// Soviet hall: statutory distinctions and recipient groups.
+assert.equal(checked.hammer.officialName,"Золотая медаль «Серп и Молот»");
+assert.match(checked["gold-star"].statute,/грамота/);
+assert.match(checked.hammer.statute,/орден Ленина/);
+assert.match(checked.lenin.statute,/организации/);
+assert.match(checked.honour.est,/28 декабря 1988 — переименование/);
+assert.match(checked.mother.statute,/одного года/);
+assert.match(checked["maternal-glory"].statute,/семь детей — III степень, восемь — II, девять — I/);
+assert.match(checked.khmelnitsky.statute,/партизанского движения/);
+assert.match(checked.service.statute,/с III степени/);
+assert.match(checked.merit.statute,/лица без советского гражданства/);
+assert.match(checked.partisan.statute,/организаторы/);
+assert.match(checked.border.statute,/другие граждане/);
+assert.match(checked.japan.statute,/вольнонаёмного состава/);
+for(const id of ["leningrad","moscow","arctic","caucasus","stalingrad","sevastopol","odessa"])assert.match(checked[id].statute,/гражданским лицам/);
+assert.match(checked["home-front"].statute,/науки и культуры/);
+assert(sources.forAward("hammer").some(r=>r.url==="https://base.garant.ru/71264136/"));
+assert(sources.forAward("partisan").some(r=>r.url.includes("1943_006.pdf")));
+assert(sources.forAward("honour").some(r=>r.url.includes("Zaria_Vostoka_1988")));
+const sovietIds=Object.keys(checked).filter(id=>!id.startsWith("imp-")&&!id.startsWith("rf-"));
+assert.equal(sovietIds.length,46);
+for(const id of sovietIds)assert(sources.forAward(id).some(r=>["archive","law","museum"].includes(r.kind)),id);
+console.log("PASS Soviet statutory summaries, 46 cards and source attribution");
