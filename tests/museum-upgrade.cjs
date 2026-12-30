@@ -53,6 +53,7 @@ for(const path of ["index.html","exhibition.html","guides.html","heroes.html","q
  for(const m of s.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g))if(m[1].trim())new vm.Script(m[1]);
 }
 const tour=fs.readFileSync("assets/neuroguide-tour.js","utf8");
+assert(tour.includes("включая предшествующий орден РСФСР"));
 const lessons=JSON.parse(tour.match(/const lessons=(\[[^\n]+\]);/)[1]);
 assert.equal(lessons.length,4);for(const l of lessons){assert.equal(l.items.length,l.questions.length);assert(l.items.every(id=>awardIds.includes(id)));assert(l.goal&&l.end);}
 vm.runInContext(tour,sandbox);
