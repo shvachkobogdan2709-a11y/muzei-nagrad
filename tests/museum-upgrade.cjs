@@ -210,3 +210,23 @@ for(const a of chronology.AWARDS){
  click("close");assert.equal(timers.size,0,a.id);
 }
 console.log("PASS all 83 timeline items, 332 text-mode responses, 83 complete virtual-tour stops, and thematic route membership");
+
+// Degree and variant descriptions: the catalogue, comparison and tour share the same historical distinctions.
+assert.match(checked["imp-catherine"].look,/восьмиконечной звездой/);
+assert.match(checked["imp-vladimir"].look,/I и II степени включали восьмиконечную звезду/);
+for(const id of ["imp-george-cross","imp-george-medal"]) assert.match(checked[id].look,/I и III степен/);
+assert.match(checked["imp-1812"].fact,/не формальные степени/);
+assert.match(checked["maternal-glory"].look,/три полосы/);
+assert.match(checked.glory.material,/позолотой центрального круга/);
+assert.match(checked.service.look,/без подвесной колодки/);
+assert.match(checked["labour-glory"].look,/одна, две или три красные полосы/);
+assert.match(checked.patriotic.material,/1985 года: серебро, позолота/);
+assert.match(checked.partisan.fact,/27 марта 1943 года/);
+assert.match(checked["rf-merit"].fact,/обычно награждают от IV к I/);
+assert.match(checked["rf-george"].fact,/только последовательно от IV к I/);
+assert.match(checked["rf-george-cross"].fact,/только последовательно от IV к I/);
+assert.match(checked["rf-bravery"].fact,/от II к I/);
+assert.match(checked["rf-nevsky"].look,/не отдельная степень/);
+assert.match(rf,/Разновидность с мечами, предусмотренная с 2024 года, в этой примерочной не моделируется/);
+assert(!html.includes('src:"service-all.jpg", caption:"Орден трёх степеней с колодками"'));
+console.log("PASS sourced degree distinctions, historical variants and comparison wording");
