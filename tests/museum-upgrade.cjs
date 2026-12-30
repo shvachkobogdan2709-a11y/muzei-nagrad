@@ -252,3 +252,23 @@ assert.match(checked["rf-andrew"].look,/не дополнительная сте
 assert.match(checked["rf-fellowship"].material,/томпак/);
 for(const id of ["courage","merit","nevsky","suvorov","kutuzov","labour-valor","labour-distinction","labour-banner"])assert(sources.forAward(id).some(r=>r.url==="https://base.garant.ru/70822540/"),id);
 console.log("PASS 83-entry inventory and 23 degree-bearing exhibits, variant descriptions and reference attribution");
+
+const archiveAudit=fs.readFileSync("docs/archival-inventory-audit-2026-12-30.md","utf8");
+const archiveIds=[...archiveAudit.matchAll(/^\| `([^`]+)` \|/gm)].map(m=>m[1]);
+assert.deepEqual(archiveIds.sort(),Array.from(awardIds).sort());
+const locators=Array.from(awardIds).flatMap(id=>sources.forAward(id).filter(r=>r.locator).map(r=>({id,...r})));
+assert.equal(locators.length,53);
+assert.equal(new Set(locators.map(r=>r.id)).size,35);
+for(const {id,url,locator:l} of locators){
+ assert(["archive","fund","inventory"].includes(l.type));assert(l.value&&l.institution&&l.detail&&l.basis);
+ assert(archiveAudit.includes(l.value)&&archiveAudit.includes(url),id);
+ assert(sources.render(id).includes("reference-locator")&&sources.render(id).includes(l.value),id);
+}
+assert(sources.forAward("victory").some(r=>r.locator?.value.includes("Д. 199")));
+assert(sources.forAward("imp-andrew").some(r=>r.locator?.value.includes("93375/518")));
+assert(sources.forAward("imp-malta").some(r=>r.locator?.type==="fund"));
+assert.match(sources.render("imp-andrew"),/номера школьных предметов не устанавливаются/);
+const exhibitionRecord=sources.sourceEntries().find(e=>e.locators?.some(x=>x.includes("Мед.А-3394")));
+assert(exhibitionRecord.locators.some(x=>x.includes("Мед.А-12666")));
+assert.equal(new Set(exhibitionRecord.locators).size,exhibitionRecord.locators.length);
+console.log("PASS 83-item archive register, 53 linked locators, 35 covered cards, museum analogues and bibliography aggregation");

@@ -32,3 +32,13 @@ const future=createMuseumBibliography([...entries,{id:"future",title:"Будущ
 assert.equal(future.total,bibliography.total+1);
 assert(future.categories.some(c=>c.entries.some(e=>e.id==="future")));
 console.log("PASS bibliography union, exact coverage, no duplicates, legacy links, all seven entry pages, and automatic future additions",bibliography.total);
+
+for(const e of allAwardEntries.filter(e=>e.locators?.length)){
+ const entry=actual.find(x=>x.url===e.url);
+ assert(entry);for(const l of e.locators)assert(entry.locators.includes(l));
+}
+const locatorExample=allAwardEntries.find(e=>e.locators?.length);
+const locatorMerged=createMuseumBibliography([locatorExample,{...locatorExample,locators:["Дополнительный реквизит"]}],[{url:locatorExample.url,title:"Существующая ссылка"}]).categories.flatMap(c=>c.entries)[0];
+assert.deepEqual(locatorMerged.locators,[...locatorExample.locators,"Дополнительный реквизит"]);
+assert.equal(locatorMerged.title,"Существующая ссылка");
+console.log("PASS archival locator preservation during library deduplication and legacy merge");

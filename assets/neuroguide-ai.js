@@ -874,13 +874,15 @@ function createMuseumBibliography(sourceEntries,legacyEntries=[]){
   const byUrl=new Map();
   for(const entry of sourceEntries){
     if(!entry||typeof entry.title!=="string"||!/^https:\/\//.test(entry.url))continue;
-    byUrl.set(entry.url,{...entry});
+    const old=byUrl.get(entry.url);
+    const locators=[...new Set([...(old?.locators||[]),...(entry.locators||[])])];
+    byUrl.set(entry.url,{...entry,...(locators.length?{locators}:{})});
   }
   for(const entry of legacyEntries){
     if(!entry||typeof entry.title!=="string"||!/^https:\/\//.test(entry.url))continue;
     // Keep the existing catalogue labels (including edition notes).
     const old=byUrl.get(entry.url);
-    byUrl.set(entry.url,{...entry,id:old?.id||"legacy"});
+    byUrl.set(entry.url,{...entry,id:old?.id||"legacy",...(old?.locators?.length?{locators:old.locators}:{})});
   }
   for(const entry of byUrl.values()){
     const category=categories.find(c=>c.ids.has(entry.id))||categories[entry.category]||categories[3];
@@ -924,7 +926,7 @@ function renderMuseumBibliography(section,sourceEntries){
   root.dataset.sourceTotal=String(bibliography.total);
   const toolbar=el("div","mb-toolbar"),label=el("label","mb-search-label","Поиск по библиотеке источников");
   label.htmlFor="museum-bibliography-search";
-  const search=el("input","mb-search");search.id=label.htmlFor;search.type="search";search.placeholder="Название, музей, страна или сайт";search.autocomplete="off";
+  const search=el("input","mb-search");search.id=label.htmlFor;search.type="search";search.placeholder="Название, музей, шифр или сайт";search.autocomplete="off";
   const status=el("p","mb-status");status.setAttribute("role","status");status.setAttribute("aria-live","polite");
   toolbar.append(label,search,status);root.append(toolbar);
   const views=bibliography.categories.map(({title,entries},index)=>{
@@ -934,8 +936,10 @@ function renderMuseumBibliography(section,sourceEntries){
     const items=entries.map(entry=>{
       const li=el("li",""),a=el("a","",entry.title);a.href=entry.url;a.target="_blank";a.rel="noopener noreferrer";
       let domain="";try{domain=new URL(entry.url).hostname.replace(/^www\./,"");}catch{}
-      li.append(a,el("span","mb-domain",domain));list.append(li);
-      return {li,hay:entry.title+" "+domain+" "+title+" "+entry.url};
+      li.append(a,el("span","mb-domain",domain));
+      for(const locator of entry.locators||[])li.append(el("span","mb-domain",locator));
+      list.append(li);
+      return {li,hay:entry.title+" "+domain+" "+title+" "+entry.url+" "+(entry.locators||[]).join(" ")};
     });
     details.append(summary,list);root.append(details);
     return {details,count,items,wasOpen:details.open};
