@@ -42,8 +42,8 @@ assert.match(checked["rf-nevsky"].statute,/организаций/);
 assert.match(checked["rf-pirogov"].statute,/добровольчестве/);
 assert.match(checked["rf-bravery"].statute,/лиц без гражданства/);
 assert.match(checked["rf-fellowship"].people,/гражданский персонал/);
-const reviewed=["gold-star","hammer","lenin","october","labour-banner","friendship","honour","mother","maternal-glory","personal-courage","red-banner","red-star","victory","glory","patriotic","suvorov","kutuzov","nevsky","khmelnitsky","ushakov","nakhimov","service","courage","merit","partisan","border","victory-medal","berlin","koenigsberg","japan","twenty","leningrad","moscow","arctic","caucasus","stalingrad","sevastopol","odessa","kiev","labour-glory","labour-valor","labour-distinction","home-front","virgin","drowning","veteran","rf-hero","rf-hero-labour","rf-mother","rf-andrew","rf-merit","rf-nevsky","rf-catherine","rf-honour","rf-friendship","rf-pirogov","rf-george","rf-george-cross","rf-courage","rf-otvaga","rf-suvorov-medal","rf-bravery","rf-pushkin","rf-luka","rf-rescue","rf-defender","rf-combat-dist","rf-fellowship"];
-assert.equal(reviewed.length,68);
+const reviewed=["imp-andrew","imp-catherine","imp-nevsky","imp-white-eagle","imp-malta","imp-vladimir","imp-anna","imp-stanislav","imp-george","imp-george-cross","imp-george-medal","imp-1812","imp-paris","imp-sevastopol","imp-rescue","gold-star","hammer","lenin","october","labour-banner","friendship","honour","mother","maternal-glory","personal-courage","red-banner","red-star","victory","glory","patriotic","suvorov","kutuzov","nevsky","khmelnitsky","ushakov","nakhimov","service","courage","merit","partisan","border","victory-medal","berlin","koenigsberg","japan","twenty","leningrad","moscow","arctic","caucasus","stalingrad","sevastopol","odessa","kiev","labour-glory","labour-valor","labour-distinction","home-front","virgin","drowning","veteran","rf-hero","rf-hero-labour","rf-mother","rf-andrew","rf-merit","rf-nevsky","rf-catherine","rf-honour","rf-friendship","rf-pirogov","rf-george","rf-george-cross","rf-courage","rf-otvaga","rf-suvorov-medal","rf-bravery","rf-pushkin","rf-luka","rf-rescue","rf-defender","rf-combat-dist","rf-fellowship"];
+assert.equal(reviewed.length,83);
 for(const id of reviewed){assert(checked[id],id);for(const key of ["name","officialName","est","statute","look","material","people","history","fact","count"])assert.equal(catalog[id][key],checked[id][key],id+" "+key);assert(sources.forAward(id).length,id);}
 assert.equal(checked["home-front"].material,"Медь");assert.match(checked["victory"].count,/19 действительных/);assert.match(checked["patriotic"].history,/юбилейном награждении/);assert.equal(checked["rf-courage"].material,"Серебро (без эмали).");assert.match(checked["rf-mother"].material,/бриллиант/);assert.match(checked["rf-bravery"].material,/Серебро/);assert.equal(checked["rf-pushkin"].material,"Серебро");assert.equal(checked["rf-luka"].material,"Серебро");
 for(const path of ["index.html","exhibition.html","guides.html","heroes.html","quiz.html","sources.html","timeline.html","tours.html"]){
@@ -115,3 +115,16 @@ assert.match(fs.readFileSync("imperial.html","utf8"),/1721–1917 \(истоки
 assert(sources.forAward("imp-andrew").some(r=>r.url==="https://www.prlib.ru/history/619684"));
 assert(sources.forAward("red-banner").some(r=>r.url==="https://www.prlib.ru/node/1417130"));
 console.log("PASS state periods, predecessor labels, date-event labels, three official names and corrected 1965 criteria");
+
+// Imperial award names and eligibility: historical museum summaries, not complete statutes.
+assert.equal(checked["imp-george-medal"].officialName,"Георгиевская медаль");
+assert.match(checked["imp-george-medal"].statute,/гражданские лица/);
+assert.match(checked["imp-george"].officialName,/Императорский военный орден/);
+assert.match(checked["imp-george-cross"].statute,/ратники ополчения/);
+assert.match(checked["imp-sevastopol"].statute,/женщинам/);
+assert.match(checked["imp-paris"].statute,/кампании 1814 года/);
+assert.match(checked["imp-anna"].statute,/прежняя III стала IV/);
+assert.match(checked["imp-malta"].statute,/командорский и кавалерский кресты/);
+assert.match(checked["imp-1812"].statute,/1816/);
+assert(sources.forAward("imp-george-cross").some(r=>r.url.includes("statut-georgievskogo-kresta")));
+console.log("PASS imperial historical names, eligibility, sources and all 83 catalogue records");
