@@ -32,6 +32,13 @@ assert.equal(awardIds.length,83);for(const id of awardIds){assert(sources.forAwa
 const referenceCount=sources.sourceEntries().length;assert(referenceCount>118);assert.equal(new Set(sources.sourceEntries().map(r=>r.url)).size,referenceCount);
 const checked=vm.runInContext("Object.fromEntries(AWARDS.map(a=>[a.id,a]))",sandbox);
 assert.equal(checked["imp-rescue"].year,1809);assert.match(checked["imp-andrew"].est,/проект статута — 1720/);assert.match(checked["imp-george"].statute,/выслугу/);assert.match(checked["imp-george-medal"].history,/1878/);assert.match(checked["imp-stanislav"].look,/двуглавыми/);assert.match(checked["kiev"].look,/Верховного Совета/);assert.match(checked["labour-glory"].material,/Серебро/);assert.equal(checked["rf-catherine"].est,"3 мая 2012");assert.equal(checked["rf-pirogov"].est,"19 июня 2020");assert.equal(checked["rf-luka"].est,"19 июня 2020");assert.equal(checked["rf-defender"].est,"2 июля 1992");assert(!checked["imp-andrew"].audio&&!checked["rf-andrew"].audio);
+// Additional degree/variant evidence, following the first concurrent audit.
+assert.match(checked["imp-stanislav"].look,/Ранее у II степени могла быть звезда/);
+assert.match(checked["imp-george"].look,/I класс включал.*II.*III.*IV/);
+assert.match(checked["lenin"].history,/не менее четырёх типов/);
+assert.match(checked["imp-george-medal"].look,/Временного правительства 1917 года/);
+assert.match(checked["rf-merit"].look,/82 и 72 мм/);
+assert.match(checked["rf-george"].look,/четырёхлучевую звезду размером 82 мм/);
 const catalog=JSON.parse(fs.readFileSync("supabase/functions/museum-neuroguide-own-test/catalog.json","utf8"));
 assert.equal(checked["rf-george-cross"].officialName,"Знак отличия ордена Святого Георгия — Георгиевский Крест");
 assert.match(checked["rf-andrew"].statute,/руководителей иностранных государств/);
