@@ -24,6 +24,24 @@ const actual=bibliography.categories.flatMap(c=>c.entries);
 assert.equal(bibliography.total,union.size);
 assert.equal(actual.length,union.size);
 assert.deepEqual(new Set(actual.map(e=>e.url)),union);
+// Static URL validation does not establish that a remote page is online.
+for(const e of actual){
+ const url=new URL(e.url);
+ assert.equal(url.protocol,"https:",e.url);
+ assert(!url.username&&!url.password&&url.hostname,e.url);
+ assert(e.title.trim(),e.url);
+}
+const awardSources=require("../assets/museum-award-sources.js");
+for(const [id,url] of [
+ ["personal-courage","https://rosguard.gov.ru/uploads/2023/01/19893.pdf#page=9"],
+ ["stalingrad","https://ar.culture.ru/ru/subject/medal-za-oboronu-stalingrada-4"]
+]){
+ assert(awardSources.forAward(id).some(e=>e.url===url),id);
+ assert(actual.some(e=>e.url===url),url);
+}
+assert(!actual.some(e=>e.url.includes("history.lexdev.ru/blog/post/istoriya-nagrady-orden-za-lichnoe-muzhestvo")||e.url.includes("medal-za-oboronu-stalingrada-p-p-moskalenka")));
+console.log("PASS bibliography URL syntax and two repaired reference links",actual.length);
+
 assert.equal(bibliography.categories.length,5);
 assert(bibliography.categories.every(c=>c.entries.length));
 for(const file of pages)assert.deepEqual(oldLinks(file),legacy);
