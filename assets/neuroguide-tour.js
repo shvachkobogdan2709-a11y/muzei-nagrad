@@ -94,11 +94,11 @@
   const current=()=>route.items[pos];
   const clean=x=>String(x||"").replace(/\s+/g," ").trim();
   const punct=x=>{x=clean(x);return x&&!/[.!?…»]$/.test(x)?x+".":x;};
-  const take=(x,n=2)=>clean(x).split(/(?<=[.!?…])\s+/).slice(0,n).join(" ");
+  // Preserve complete historical fields; sentence slicing can cut a date, an abbreviation or a qualification.
   const welcomeRoute={
-    overview:"Сегодня мы совершим небольшое путешествие по трём эпохам: Российской империи, Советскому Союзу и Российской Федерации.",
-    empire:"Сегодня мы познакомимся с наградами Российской империи и узнаем, как складывались её наградные традиции.",
-    ussr:"Сегодня мы познакомимся с наградами Советского Союза и историей их учреждения.",
+    overview:"Сегодня мы совершим небольшое путешествие по трём эпохам: Российской империи, Советскому Союзу и Российской Федерации. Начнём с истоков наградной системы в Русском царстве.",
+    empire:"Сегодня мы познакомимся с наградами Российской империи и их предысторией в Русском царстве.",
+    ussr:"Сегодня мы познакомимся с наградами Советского Союза, начиная с предшествующего ордена РСФСР.",
     rf:"Сегодня мы познакомимся с наградами Российской Федерации и их связью с историей предыдущих эпох.",
     all:"Сегодня мы познакомимся со всей коллекцией музея: наградами Российской империи, Советского Союза и Российской Федерации."
   };
@@ -108,10 +108,12 @@
     const enter=!last||eraOf(last)!==e;
     const p=[];
     if(pos===0&&!welcomeDone)p.push({label:"Вступительное слово",text:welcomeText(),welcome:true});
-    const intro=[enter?"Мы в зале «"+eraData.name+"».":"",a.name+".",a.est?"Дата и этапы: "+punct(a.est):"",take(a.history,2),a.statute?"Кому и за что вручали: "+punct(take(a.statute,2)):""].filter(Boolean).map(punct).join(" ");
+    const period=awardPeriodLabel(a);
+    const intro=[enter?"Мы в зале «"+eraData.name+"».":"",awardTitle(a)+".",period!==eraData.name?"Исторический период: "+period+".":"",a.est?"Дата и этапы: "+punct(a.est):"",a.history].filter(Boolean).map(punct).join(" ");
     p.push({label:"История награды",text:intro});
-    if(clean(a.look))p.push({label:"Рассмотрим экспонат",text:"Обратите внимание на внешний вид. "+punct(take(a.look,3)),view:"model"});
-    if(clean(a.fact))p.push({label:"Интересный факт",text:punct(take(a.fact,2))});
+    if(clean(a.statute))p.push({label:"Кому и за что вручали",text:punct(a.statute)});
+    if(clean(a.look))p.push({label:"Рассмотрим экспонат",text:"Обратите внимание на внешний вид. "+punct(a.look),view:"model"});
+    if(clean(a.fact))p.push({label:"Интересный факт",text:punct(a.fact)});
     if(route.goal){p.push({label:"Вопрос для обсуждения",text:route.questions[pos],question:true});if(pos===route.items.length-1)p.push({label:"Итоги урока",text:route.end,question:true});}
     return p;
   }
@@ -226,9 +228,9 @@
   function renderPhase(){
     const p=phases[phase];
     const a=current(),e=eraOf(a),eraData=ERAS.find(x=>x.id===e);
-    $("ngtEra").textContent=p.welcome?route.name:eraData.name;
-    $("ngtAward").textContent=p.welcome?"Добро пожаловать!":a.name;
-    $("ngtYear").textContent=p.welcome?"Ваш виртуальный экскурсовод":(a.est||String(a.year));
+    $("ngtEra").textContent=p.welcome?route.name:awardPeriodLabel(a);
+    $("ngtAward").textContent=p.welcome?"Добро пожаловать!":awardTitle(a);
+    $("ngtYear").textContent=p.welcome?"Ваш виртуальный экскурсовод":(a.est||awardYearLabel(a));
     $("ngtPhase").textContent=p.label;
     $("ngtNarration").textContent=p.text;
     $("ngtLesson").hidden=!route.goal;$("ngtLesson").textContent=route.goal||"";
@@ -244,10 +246,10 @@
     $("ngtPortrait").dataset.costume=e;
     $("ngtPortrait").setAttribute("aria-label","Нейрогид: "+eraClothes[e]);
     $("ngtCostume").textContent=eraClothes[e];
-    $("ngtEra").textContent=eraData.name;
+    $("ngtEra").textContent=awardPeriodLabel(a);
     $("ngtHall").textContent=HALLS.find(h=>h.id===a.hall).name;
-    $("ngtAward").textContent=a.name;
-    $("ngtYear").textContent=a.est||String(a.year);
+    $("ngtAward").textContent=awardTitle(a);
+    $("ngtYear").textContent=a.est||awardYearLabel(a);
     $("ngtVisual").replaceChildren();
     renderPhoto(a);
     button("model").hidden=!awardModelSources[a.id];
@@ -341,7 +343,7 @@
   function addAuditNotes(){
     const body=cardBody?.querySelector(".d-body"),title=body?.querySelector("#dTitle");
     if(!body||!title)return;
-    const a=AWARDS.find(item=>item.name===title.textContent);
+    const a=byId[body.querySelector("[data-qr]")?.dataset.qr];
     if(!a)return;
     if(retiredAudio.has(a.id)&&!a.audio&&!body.querySelector("[data-tour-award]")){
       const action=document.createElement("button");action.type="button";action.className="btn ghost";
@@ -385,7 +387,7 @@
     }
   });
   select.addEventListener("change",choose);
-  dialog.addEventListener("close",()=>{if(!finished)pause(started?"Пауза":"Готов к экскурсии");else stopPlayback();if(opener?.isConnected&&!opener.closest("#guide[hidden]"))opener.focus({preventScroll:true});opener=null;});
+  dialog.addEventListener("close",()=>{if(modelTimer)view("photo");if(!finished)pause(started?"Пауза":"Готов к экскурсии");else stopPlayback();if(opener?.isConnected&&!opener.closest("#guide[hidden]"))opener.focus({preventScroll:true});opener=null;});
   document.addEventListener("visibilitychange",()=>{if(document.hidden&&dialog.open&&running)pause("Пауза");});
   window.addEventListener("museum-guide-voice",e=>{
     if(!dialog.open||!running||e.detail?.source!=="speech")return;

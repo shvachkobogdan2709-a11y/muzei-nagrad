@@ -580,7 +580,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
 @media(prefers-reduced-motion:reduce){#hallList .card,#hallList .card .stand img,#hallList .card .stand svg{transition:none;transform:none}}
 </style>
 <script defer src="assets/museum-polish.js?v=1"></script>
-<script src="assets/museum-award-sources.js?v=12-statutes-4"></script>
+<script src="assets/museum-award-sources.js?v=12-chronology-5"></script>
 <style>main > .mp-hidden{display:none!important}</style>
 <link rel="stylesheet" href="hall-design.css?v=5">
 <script defer src="assets/atlas-uniform-v1.js?v=imperial2"></script>
@@ -781,16 +781,16 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
       <h3 id="overviewToursTitle">Обзорные экскурсии</h3>
       <p class="tour-group-lead">Для самостоятельного знакомства с коллекцией и отдельными эпохами.</p>
       <div class="tour-feature-grid"><button type="button" class="tour-card tour-card--feature" data-neurotour data-tour-route="overview">
-      <img class="tour-card-image" src="neurogid.jpg" alt="" loading="lazy" decoding="async" width="104" height="104"><span class="tour-card-copy"><b>Обзор трёх эпох</b><small>Первое знакомство с наградной коллекцией: от Российской империи до современной России.</small><span class="tour-card-meta"><span>9 экспонатов</span><strong>Начать <span aria-hidden="true">→</span></strong></span></span>
+      <img class="tour-card-image" src="neurogid.jpg" alt="" loading="lazy" decoding="async" width="104" height="104"><span class="tour-card-copy"><b>Обзор трёх эпох</b><small>Первое знакомство с наградной коллекцией: от Русского царства до современной России.</small><span class="tour-card-meta"><span>9 экспонатов</span><strong>Начать <span aria-hidden="true">→</span></strong></span></span>
     </button><button type="button" class="tour-card tour-card--feature" data-neurotour data-tour-route="all">
-      <img class="tour-card-image" src="tile-1.jpg" alt="" loading="lazy" decoding="async" width="104" height="104"><span class="tour-card-copy"><b>Вся коллекция</b><small>Последовательный просмотр всех экспонатов трёх исторических залов.</small><span class="tour-card-meta"><span>83 экспонатов</span><strong>Начать <span aria-hidden="true">→</span></strong></span></span>
+      <img class="tour-card-image" src="tile-1.jpg" alt="" loading="lazy" decoding="async" width="104" height="104"><span class="tour-card-copy"><b>Вся коллекция</b><small>Последовательный просмотр всех экспонатов трёх исторических залов.</small><span class="tour-card-meta"><span>83 экспоната</span><strong>Начать <span aria-hidden="true">→</span></strong></span></span>
     </button></div>
       <div class="tour-era-grid"><button type="button" class="tour-card tour-card--era" data-neurotour data-tour-route="empire">
-      <img class="tour-card-image" src="assets/neuroguide-empire.webp" alt="" loading="lazy" decoding="async" width="104" height="104"><span class="tour-card-copy"><b>Российская империя</b><small>История императорской наградной системы.</small><span class="tour-card-meta"><span>15 экспонатов</span><strong>Начать <span aria-hidden="true">→</span></strong></span></span>
+      <img class="tour-card-image" src="assets/neuroguide-empire.webp" alt="" loading="lazy" decoding="async" width="104" height="104"><span class="tour-card-copy"><b>Российская империя</b><small>История императорской наградной системы и её истоки в Русском царстве.</small><span class="tour-card-meta"><span>15 экспонатов</span><strong>Начать <span aria-hidden="true">→</span></strong></span></span>
     </button><button type="button" class="tour-card tour-card--era" data-neurotour data-tour-route="ussr">
-      <img class="tour-card-image" src="assets/neuroguide-ussr.webp" alt="" loading="lazy" decoding="async" width="104" height="104"><span class="tour-card-copy"><b>СССР</b><small>Советские ордена и медали: история и назначение.</small><span class="tour-card-meta"><span>46 экспонатов</span><strong>Начать <span aria-hidden="true">→</span></strong></span></span>
+      <img class="tour-card-image" src="assets/neuroguide-ussr.webp" alt="" loading="lazy" decoding="async" width="104" height="104"><span class="tour-card-copy"><b>СССР</b><small>Награды СССР и предшествующая награда РСФСР: история и назначение.</small><span class="tour-card-meta"><span>46 экспонатов</span><strong>Начать <span aria-hidden="true">→</span></strong></span></span>
     </button><button type="button" class="tour-card tour-card--era" data-neurotour data-tour-route="rf">
-      <img class="tour-card-image" src="assets/neuroguide-rf.webp" alt="" loading="lazy" decoding="async" width="104" height="104"><span class="tour-card-copy"><b>Российская Федерация</b><small>Современные государственные награды и историческая преемственность.</small><span class="tour-card-meta"><span>22 экспонатов</span><strong>Начать <span aria-hidden="true">→</span></strong></span></span>
+      <img class="tour-card-image" src="assets/neuroguide-rf.webp" alt="" loading="lazy" decoding="async" width="104" height="104"><span class="tour-card-copy"><b>Российская Федерация</b><small>Современные государственные и ведомственные награды, историческая преемственность.</small><span class="tour-card-meta"><span>22 экспоната</span><strong>Начать <span aria-hidden="true">→</span></strong></span></span>
     </button></div>
     </section>
     <section class="tour-group museum-lessons" aria-labelledby="museumLessonTitle">
@@ -921,8 +921,8 @@ const HALLS = [
   { id:"heroes", era:"ussr", name:"Звёзды Героев",        note:"Высшие степени отличия: звания Героя и знаки к ним." },
   { id:"state",  era:"ussr", name:"Ордена государства",   note:"Награды за заслуги перед страной в труде, науке, культуре и семье." },
   { id:"war",    era:"ussr", name:"Боевые ордена",        note:"От первого советского ордена до полководческих наград Великой Отечественной." },
-  { id:"medals", era:"ussr", name:"Боевые медали",        note:"Солдатские награды за личную храбрость и участие в войне." },
-  { id:"defense",era:"ussr", name:"Города-герои",         note:"Медали за оборону городов, выстоявших в 1941–1944 годах." },
+  { id:"medals", era:"ussr", name:"Боевые медали",        note:"Медали за военные заслуги, участие в войне, партизанском движении и охране границы." },
+  { id:"defense",era:"ussr", name:"Оборона городов и регионов", note:"Медали, посвящённые обороне городов, Кавказа и Советского Заполярья; награждались военные и гражданские участники." },
   { id:"labour", era:"ussr", name:"Труд и гражданские заслуги", note:"Награды за труд в тылу и в мирное время, за целину и за спасение людей." },
   { id:"rf-heroes", era:"rf", name:"Высшие звания",          note:"Звания Героя России, Героя Труда и «Мать-героиня»." },
   { id:"rf-orders", era:"rf", name:"Государственные ордена", note:"От возрождённого ордена Андрея Первозванного до ордена Пирогова." },
@@ -1175,7 +1175,7 @@ const AWARDS = [
     look:"Красная звезда с расходящимися серебристыми лучами, золочёным гербом СССР, зелёными лавровыми ветвями и ободком из рукопожатий.",
     people:"Республики, города, предприятия и деятели культуры разных народов страны.",
     history:"Учреждён к 50-летию образования СССР, которое отмечали 30 декабря 1972 года.",
-    fact:"Оформление знаком отличается от одноимённой российской награды 1994 года.",
+    fact:"Советский орден Дружбы народов отличается названием, статутом и внешним видом от ордена Дружбы Российской Федерации, учреждённого в 1994 году.",
     q:"Появилась к полувековому юбилею образования СССР",
     shape:"rays", metal:"gold", enamel:"#c8202a", rays:10, photo:"friendship.jpg", photoBg:"#f8f9fb", media:[] },
   { id:"honour", hall:"state", name:"Орден «Знак Почёта»", sub:"Орден за трудовые и общественные заслуги",
@@ -1403,7 +1403,7 @@ const AWARDS = [
     statute:"Военнослужащим и вольнонаёмному составу, участвовавшим в войне в рядах Вооружённых Сил СССР; партизанам; всему личному составу Вооружённых Сил СССР, а также другим лицам, награждённым медалью «За победу над Германией в Великой Отечественной войне 1941–1945 гг.», согласно положению 1965 года.", count:"—",
     look:"На лицевой стороне — скульптура воина-освободителя из Трептов-парка и даты 1945–1965. На обороте — по окружности юбилейная надпись; в центре XX, выше пятиконечная звезда с лучами.",
     people:"Участники Великой Отечественной войны и лица, подпадавшие под условия положения 1965 года.",
-    history:"Появилась в 1965 году, когда 9 Мая снова стал нерабочим днём. Позже вышли медали к 30-, 40- и 50-летию Победы.",
+    history:"Юбилейная медаль появилась в 1965 году, когда 9 Мая вновь объявили нерабочим днём. В СССР учредили медали к 30- и 40-летию Победы; медаль к 50-летию учреждена уже Российской Федерацией в 1993 году.",
     fact:"Первая советская юбилейная медаль в честь годовщины Победы, учреждённая в 1965 году.",
     q:"Первая юбилейная медаль к годовщине Победы",
     shape:"disc", metal:"brass", mark:"XX", ribbon:R.george, photo:"twenty.jpg", photoBg:"#f8f9fb", media:[] },
@@ -1582,7 +1582,7 @@ const AWARDS = [
     statute:"За исключительный вклад в развитие России, её безопасность и суверенитет: государственным и общественным деятелям, военачальникам, представителям науки, искусства, культуры и экономики. Статут допускает награждение руководителей иностранных государств за выдающиеся заслуги перед Россией.", count:"—",
     look:"Синий косой крест с фигурой апостола Андрея и буквами SAPR на фоне позолоченного двуглавого орла. Комплект включает звезду, ленту и цепь из 17 звеньев. На обороте знака — белая эмалевая лента с девизом «За веру и верность» и номер; на обороте звезды — её номер.",
     people:"Академик Дмитрий Лихачёв (первый кавалер), конструктор Михаил Калашников.",
-    history:"Восстановлен в 1998 году, через 81 год после упразднения императорских орденов.",
+    history:"Орден восстановлен указом от 1 июля 1998 года, после прекращения действия императорской наградной системы в 1917–1918 годах. В России утверждён собственный статут восстановленного ордена.",
     fact:"Писатель Александр Солженицын в 1998 году отказался от этого ордена.",
     q:"Высший орден России, от которого отказался Солженицын",
     shape:"saltire", metal:"gold", enamel:"#2f6fb5", photo:"rf-andrew.jpg", photoBg:"#dbe1e5", media:[] },
@@ -1899,7 +1899,8 @@ const hallById=Object.fromEntries(HALLS.map(h=>[h.id,h]));
 const eraOf=a=>hallById[a.hall].era;
 // The exhibition grouping is not a claim that the state existed on the earliest award date.
 const awardPeriodLabel=(a,compact=false)=>eraOf(a)==="empire"&&a.year<1721?"Русское царство":a.id==="red-banner"?"РСФСР / СССР":eraOf(a)==="rf"&&compact?"Россия":ERAS.find(e=>e.id===eraOf(a)).name;
-const chronologyNotes=Object.freeze({"imp-andrew":"традиционная дата","imp-catherine":"первое награждение","imp-nevsky":"первые награждения","imp-white-eagle":"в российской системе","imp-malta":"в российской системе","imp-anna":"в российской системе","imp-stanislav":"в российской системе","imp-george-cross":"первоначальный знак отличия","imp-george-medal":"медаль «За храбрость»","imp-rescue":"раннее награждение","gold-star":"установление звания","hammer":"установление звания","red-banner":"орден РСФСР","rf-george":"утверждение статута","rf-george-cross":"утверждение положения","rf-nevsky":"современный статут"});
+const awardTitle=a=>a.officialName||a.name;
+const chronologyNotes=Object.freeze({"imp-andrew":"традиционная дата","imp-catherine":"первое награждение","imp-nevsky":"первые награждения","imp-white-eagle":"в российской системе","imp-malta":"в российской системе","imp-anna":"в российской системе","imp-stanislav":"в российской системе","imp-george-cross":"первоначальный знак отличия","imp-george-medal":"медаль «За храбрость»","imp-rescue":"раннее награждение","imp-1812":"серебряная медаль","mother":"учреждение звания и ордена","gold-star":"установление звания","hammer":"установление звания","red-banner":"орден РСФСР","rf-george":"утверждение статута","rf-george-cross":"утверждение положения","rf-nevsky":"современный статут","rf-hero":"учреждение звания и медали","rf-hero-labour":"установление звания и медали","rf-mother":"установление звания","rf-otvaga":"учреждение в РФ"});
 const chronologyNote=a=>chronologyNotes[a.id]||"";
 const awardYearLabel=a=>String(a.year)+(chronologyNote(a)?" · "+chronologyNote(a):"");
 let era="ussr", hallFilter="all", query="";
@@ -2282,7 +2283,7 @@ function renderTimeline(){
   document.getElementById("tlTitle").textContent="Ключевые даты наград: "+E.name;
   document.getElementById("tlLead").textContent=E.lead+" Год на шкале обозначает ключевое событие, выбранное для этой экспозиции; точные даты и этапы приведены в карточках. Для имперских российских дат по возможности указан старый и новый стиль.";
   const years={}; AWARDS.filter(a=>eraOf(a)===era).forEach(a=>(years[a.year]=years[a.year]||[]).push(a));
-  document.getElementById("tl").innerHTML=Object.keys(years).sort().map(y=>`<li><span class="y">${y}</span><div class="items">${years[y].map(a=>`<button type="button" data-open="${a.id}">${a.name}${chronologyNote(a)?" ("+chronologyNote(a)+")":""}</button>`).join("")}</div></li>`).join("");
+  document.getElementById("tl").innerHTML=Object.keys(years).sort().map(y=>`<li><span class="y">${y}</span><div class="items">${years[y].map(a=>`<button type="button" data-open="${a.id}" title="${esc0(a.est)}">${awardTitle(a)}${chronologyNote(a)?" ("+chronologyNote(a)+")":""}</button>`).join("")}</div></li>`).join("");
 }
 
 document.getElementById("tlEras").addEventListener("click",e=>{const b=e.target.closest("[data-tl-era]");if(b){setEra(b.dataset.tlEra);document.querySelector(`#tlEras [data-tl-era="${era}"]`)?.focus({preventScroll:true});}});
@@ -2404,7 +2405,7 @@ function openAward(id){
       ${Object.hasOwn(awardModelSources,a.id)?suvorovDemoHTML(a):`<div><div class="d-emb${a.photo?" ph":""}"${a.photoBg?` style="--pbg:${a.photoBg}"`:""}>${a.photo?`<img src="${a.photo}" alt="${a.name}">`:emblem(a)}</div>${a.photo?`<span class="zoom-hint">Нажмите на фото, чтобы увеличить</span>`:""}</div>`}
       <div class="d-body">
         <span class="eyebrow">${awardPeriodLabel(a)} · ${hall.name}</span>
-        <h2 id="dTitle">${a.officialName||a.name}</h2>
+        <h2 id="dTitle">${awardTitle(a)}</h2>
         <button type="button" class="share-qr" data-qr="${a.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 3.5h6v6h-6zM14.5 3.5h6v6h-6zM3.5 14.5h6v6h-6z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 6h1v1H6zM17 6h1v1h-1zM6 17h1v1H6zM14 14h2.5v2.5H14zM18 14h2.5v2.5H18zM14 18h2.5v2.5H14zM18 18h2.5v2.5H18z" fill="currentColor"/></svg><span>QR-код этой карточки</span></button>
         <p class="sub">${a.sub}</p>
         ${eraOf(a)==="ussr"?`<a class="btn ghost" href="soviet.html?v=2&amp;award=${encodeURIComponent(a.id)}" target="_blank" rel="noopener">Примерить и сравнить на кителе ↗</a>`:""}
@@ -3953,34 +3954,32 @@ function eraNote(e){ return e?` (${ERA_NAME[e]})`:""; }
 /* ===== Режимы: тексты собираются только из полей карточки экспоната, без новых сведений ===== */
 const MODES={short:"Короткая экскурсия",full:"Подробная экскурсия",kid:"Объясни школьнику",ref:"Историческая справка",ask:"Задай вопрос"};
 let MODE="ask"; try{ const m=localStorage.getItem("guide-mode"); if(MODES[m]) MODE=m; }catch(e){}
-const ERA_GEN={empire:"Российской империи",ussr:"Советского Союза",rf:"современной России"};
 const lc=t=>String(t||"").charAt(0).toLowerCase()+String(t||"").slice(1);
-const first=t=>{ const p=String(t||"").split(/(?<=[.!?])\s+/); return p[0]||""; };
 const dot=t=>/[.!?»)]$/.test(String(t).trim())?String(t).trim():String(t).trim()+".";
-function srcLine(a){ return `<div class="g-src">Материалы экспозиции — карточка «${esc(a.name)}»<details><summary>Источники и документы</summary>${awardSourceHTML(a)}</details></div>`; }
+function srcLine(a){ return `<div class="g-src">Материалы экспозиции — карточка «${esc(awardTitle(a))}»<details><summary>Источники и документы</summary>${awardSourceHTML(a)}</details></div>`; }
 function modeText(a,mode){
-  const era=eraOf(a), hall=HALLS.find(h=>h.id===a.hall);
+  const period=awardPeriodLabel(a), title=awardTitle(a), hall=HALLS.find(h=>h.id===a.hall);
   if(mode==="full"){
     const sec=(k,v)=>v&&v!=="—"?`<div class="g-sec"><b class="k">${k}</b>${esc(dot(v))}</div>`:"";
-    return `<b>${esc(a.name)}</b> — ${esc(lc(a.sub))}. ${ERA_NAME[era]}, зал «${esc(hall.name)}».`+
+    return `<b>${esc(title)}</b> — ${esc(lc(a.sub))}. ${esc(period)}, зал «${esc(hall.name)}».`+
       sec("Дата и этапы",a.est)+sec("За что вручали",a.statute)+sec("Как выглядит",a.look)+sec("Материал",a.material)+
       sec("Награждений",a.count)+sec("Известные кавалеры",a.people)+sec("История",a.history)+sec("Интересный факт",a.fact);
   }
   if(mode==="kid"){
-    let t=`Это <b>${esc(a.name)}</b> — награда ${ERA_GEN[era]}.<div class="g-sec"><b class="k">Когда появилась и менялась</b>${esc(dot(a.est))}</div>`;
+    let t=`Это <b>${esc(title)}</b> · ${esc(period)}.<div class="g-sec"><b class="k">Когда появилась и менялась</b>${esc(dot(a.est))}</div>`;
     t+=`<div class="g-sec"><b class="k">Кому её давали</b>${esc(dot(a.statute))}</div>`;
-    if(a.look) t+=`<div class="g-sec"><b class="k">Как её узнать</b>${esc(dot(first(a.look)))}</div>`;
-    if(a.fact) t+=`<div class="g-sec"><b class="k">Запомни</b>${esc(dot(first(a.fact)))}</div>`;
+    if(a.look) t+=`<div class="g-sec"><b class="k">Как её узнать</b>${esc(dot(a.look))}</div>`;
+    if(a.fact) t+=`<div class="g-sec"><b class="k">Запомни</b>${esc(dot(a.fact))}</div>`;
     if(a.inMuseum) t+=`<div class="g-sec"><b class="k">Посмотри сам</b>Модель этой награды есть в нашем школьном музее.</div>`;
     return t;
   }
   if(mode==="ref"){
     const row=(k,v)=>v&&v!=="—"?`<tr><th>${k}</th><td>${esc(v)}</td></tr>`:"";
-    return `<b>${esc(a.name)}</b><table class="g-ref">`+row("Эпоха",ERA_NAME[era])+row("Зал",hall.name)+row("Дата и этапы",a.est)+row("Статут",a.statute)+
+    return `<b>${esc(title)}</b><table class="g-ref">`+row("Исторический период",period)+row("Зал",hall.name)+row("Дата и этапы",a.est)+row("Статут",a.statute)+
       row("Материал",a.material)+row("Награждений",a.count)+row("Кавалеры",a.people)+row("История",a.history)+`</table>`;
   }
   /* short и ask: около минуты чтения */
-  return `<b>${esc(a.name)}</b> — ${esc(lc(a.sub))}, ${ERA_NAME[era]}. ${esc(dot(a.est))}<br>${esc(dot(a.statute))}<br><span class="g-fact">${esc(a.fact)}</span>`;
+  return `<b>${esc(title)}</b> — ${esc(lc(a.sub))}, ${esc(period)}. ${esc(dot(a.est))}<br>${esc(dot(a.statute))}<br><span class="g-fact">${esc(a.fact)}</span>`;
 }
 function answerAward(q,a,others){
   const pick=[
@@ -4563,9 +4562,9 @@ G.panel.addEventListener("keydown",e=>{ if(e.key==="Escape") close(); });
 const thematicTours=[
  {id:"empire",title:"От Петра I до Николая II",desc:"Императорские ордена, традиции награждения и памятные медали.",filter:a=>eraOf(a)==="empire"},
  {id:"ussr",title:"Награды страны Советов",desc:"Развитие советской наградной системы.",filter:a=>eraOf(a)==="ussr"},
- {id:"ww2",title:"Награды Великой Отечественной войны",desc:"Награды военного времени, учреждённые в 1941–1945 годах.",filter:a=>eraOf(a)==="ussr"&&a.year>=1941&&a.year<=1945&&["war","medals","defense","labour","heroes"].includes(a.hall)},
+ {id:"ww2",title:"Награды военных лет (1941–1945)",desc:"Военные, трудовые и семейные награды, учреждённые в этот период, включая медаль за победу над Японией.",filter:a=>eraOf(a)==="ussr"&&a.year>=1941&&a.year<=1945},
  {id:"rf",title:"Награды современной России",desc:"Государственные и ведомственные награды Российской Федерации.",filter:a=>eraOf(a)==="rf"},
- {id:"civil",title:"Не только воинская слава",desc:"Трудовые, семейные и гражданские награды.",filter:a=>["state","labour","rf-medals"].includes(a.hall)||/мать.героин|герой труда/i.test(a.name)}
+ {id:"civil",title:"Не только воинская слава",desc:"Награды за труд, семью, культуру, общественные заслуги и спасение людей.",filter:a=>["state","labour","rf-medals"].includes(a.hall)||["hammer","imp-rescue","rf-hero-labour","rf-mother","rf-pirogov","rf-honour","rf-friendship"].includes(a.id)}
 ].map(t=>({...t,items:AWARDS.filter(t.filter).sort((a,b)=>a.year-b.year)}));
 let activeTheme=null,themePos=0;
 const showcase=[
@@ -4835,6 +4834,6 @@ renderGrads(); renderSvoArchive(); syncSvoTabs(); if(location.hash.startsWith("#
 <script defer src="assets/neuroguide-v2.js?v=4"></script>
 <script defer src="assets/neuroguide-ai.js?v=bibliography-2-intent-9"></script>
 <script defer src="assets/neuroguide-museum.js?v=1"></script>
-<script defer src="assets/neuroguide-tour.js?v=10"></script>
+<script defer src="assets/neuroguide-tour.js?v=10-chronology-1"></script>
 </body>
 </html>

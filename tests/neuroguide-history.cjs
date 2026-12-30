@@ -207,6 +207,7 @@ const routeGuide=createMuseumHistoryGuide();
 const routeContext={
   AWARDS:awards,eraOf:eraFor,HALLS:[],ERAS:[],GRADS:[],byId:Object.fromEntries(awards.map(a=>[a.id,a])),
   awardYearLabel:a=>String(a.year??""), // Full date-label implementation is tested in museum-upgrade.cjs.
+  awardTitle:a=>a.officialName||a.name, awardPeriodLabel:a=>({empire:"Российская империя",ussr:"СССР",rf:"Российская Федерация"})[eraFor(a)], // Real title/period helpers are exercised across the full catalogue in museum-upgrade.cjs.
   window:{museumAwardIntent,museumCatalogPassages,museumHistory:{answer:(q,o)=>routeGuide.answer(q,o),render:r=>r.text}},
   awardSourceHTML:a=>'<a href="https://example.test/'+a.id+'">source</a>',
   localStorage:{getItem:()=>null}

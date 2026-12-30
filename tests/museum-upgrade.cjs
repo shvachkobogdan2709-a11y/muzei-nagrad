@@ -25,7 +25,8 @@ const document=new El("document");document.body=new El("body");document.createEl
 const window=new El("window");window.museumTourVoice=(t,finish)=>{reports.push(t);finish(true);return Promise.resolve()};window.museumStopSpeak=()=>{};window.museumStopRec=()=>{};
 window.loadMuseumModelViewer=()=>Promise.resolve();
 const sandbox={document,window,Image:class {},matchMedia:()=>({matches:false}),localStorage:{getItem:()=>null},setTimeout:(fn,delay)=>{timers.set(++seq,{fn,at:now+delay});return seq;},clearTimeout:id=>timers.delete(id),console,markSeen:id=>marked.push(id),emblem:()=>"<svg></svg>",openAward:id=>{sandbox.opened=id}};
-vm.createContext(sandbox);vm.runInContext(data+models+";const byId=Object.fromEntries(AWARDS.map(a=>[a.id,a]));const eraOf=a=>HALLS.find(h=>h.id===a.hall).era;const routeOrder=()=>HALLS.flatMap(h=>AWARDS.filter(a=>a.hall===h.id));",sandbox);
+const sharedDateRules=html.slice(html.indexOf("const hallById="),html.indexOf("let era=",html.indexOf("const hallById=")));
+vm.createContext(sandbox);vm.runInContext(data+models+";"+sharedDateRules+";const byId=Object.fromEntries(AWARDS.map(a=>[a.id,a]));const routeOrder=()=>HALLS.flatMap(h=>AWARDS.filter(a=>a.hall===h.id));",sandbox);
 const awardIds=vm.runInContext("AWARDS.map(a=>a.id)",sandbox);
 assert.equal(awardIds.length,83);for(const id of awardIds){assert(sources.forAward(id).length,id);assert(sources.forAward(id).every(r=>r.url.startsWith("https://")&&r.scope),id);assert(sources.render(id).includes("award-reference"));}
 const referenceCount=sources.sourceEntries().length;assert(referenceCount>118);assert.equal(new Set(sources.sourceEntries().map(r=>r.url)).size,referenceCount);
@@ -153,3 +154,58 @@ const sovietIds=Object.keys(checked).filter(id=>!id.startsWith("imp-")&&!id.star
 assert.equal(sovietIds.length,46);
 for(const id of sovietIds)assert(sources.forAward(id).some(r=>["archive","law","museum"].includes(r.kind)),id);
 console.log("PASS Soviet statutory summaries, 46 cards and source attribution");
+
+// Cross-surface consistency: render actual timeline, all four text modes and all 83 virtual-tour stops.
+const chronologyUI={tlEras:{},tlTitle:{},tlLead:{},tl:{}};
+dateCtx.document={getElementById:id=>chronologyUI[id]};
+dateCtx.esc0=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+vm.runInContext("let era;"+html.slice(html.indexOf("function renderTimeline()"),html.indexOf('document.getElementById("tlEras").addEventListener')),dateCtx);
+const titleOf=a=>a.officialName||a.name;
+const normalize=s=>String(s).replace(/\s+/g," ").trim();
+for(const e of chronology.ERAS){
+ vm.runInContext("era="+JSON.stringify(e.id)+";renderTimeline()",dateCtx);
+ const groups=[...chronologyUI.tl.innerHTML.matchAll(/<li><span class="y">(\d+)<\/span><div class="items">([\s\S]*?)<\/div><\/li>/g)];
+ const expected=chronology.AWARDS.filter(a=>chronology.ERAS.find(x=>x.id===vm.runInContext("eraOf(AWARDS.find(a=>a.id==="+JSON.stringify(a.id)+"))",dateCtx)).id===e.id);
+ assert.deepEqual(groups.map(g=>Number(g[1])),[...new Set(expected.map(a=>a.year))].sort((a,b)=>a-b));
+ for(const a of expected){
+  assert(new RegExp("\\b"+a.year+"\\b").test(a.est),a.id+" timeline-key year absent in date field");
+  const group=groups.find(g=>Number(g[1])===a.year);
+  assert(group[2].includes('data-open="'+a.id+'" title="'+dateCtx.esc0(a.est)+'">'+titleOf(a)),a.id+" timeline title/date mismatch");
+ }
+ assert.equal((chronologyUI.tl.innerHTML.match(/data-open=/g)||[]).length,expected.length);
+}
+assert.equal(chronology.awardPeriodLabel(ca["imp-catherine"]),"Русское царство");
+assert.match(chronology.awardYearLabel(ca["imp-1812"]),/серебряная медаль/);
+assert.match(chronology.awardYearLabel(ca["rf-otvaga"]),/учреждение в РФ/);
+dateCtx.esc=dateCtx.esc0;
+const modeSource=html.slice(html.indexOf("function modeText("),html.indexOf("function answerAward("));
+const modeHelpers=html.slice(html.indexOf("const lc="),html.indexOf("function srcLine("));
+vm.runInContext(modeHelpers+modeSource,dateCtx);
+for(const a of chronology.AWARDS){
+ for(const mode of ["short","full","kid","ref"]){
+  const rendered=vm.runInContext("modeText(AWARDS.find(a=>a.id==="+JSON.stringify(a.id)+"),"+JSON.stringify(mode)+")",dateCtx);
+  for(const s of [titleOf(a),a.est,a.statute])assert(rendered.includes(dateCtx.esc0(s)),a.id+" "+mode+" lost "+s);
+ }
+}
+vm.runInContext(html.slice(html.indexOf("const thematicTours=["),html.indexOf("let activeTheme")),dateCtx);
+const themes=JSON.parse(vm.runInContext("JSON.stringify(thematicTours.map(t=>({id:t.id,items:t.items.map(a=>a.id)})))",dateCtx));
+const war=themes.find(t=>t.id==="ww2").items,civil=themes.find(t=>t.id==="civil").items;
+for(const id of ["mother","maternal-glory","japan","home-front"])assert(war.includes(id),id);
+assert(!war.includes("kiev"));assert(!war.includes("twenty"));
+for(const id of ["hammer","imp-rescue","rf-pirogov","rf-hero-labour","rf-mother"])assert(civil.includes(id),id);
+assert.equal(new Set(war).size,war.length);
+assert.match(ca.twenty.history,/Российской Федерацией в 1993 году/);
+assert.match(ca.friendship.fact,/от ордена Дружбы Российской Федерации/);
+const openExhibitTour=id=>{const b=new El("button");b.dataset.tourAward=id;document.emit("click",{target:{closest:()=>b},preventDefault(){}})};
+for(const a of chronology.AWARDS){
+ openExhibitTour(a.id);
+ assert.equal(ids.ngtAward.textContent,titleOf(a),a.id);
+ assert.equal(ids.ngtYear.textContent,a.est,a.id);
+ assert.equal(ids.ngtEra.textContent,chronology.awardPeriodLabel(a),a.id);
+ const start=reports.length;click("play");
+ let tries=0;while(!buttons.play.textContent.includes("Следующий")&&!buttons.play.textContent.includes("Сначала")&&tries++<12)tick();
+ const spoken=normalize(reports.slice(start).join(" "));
+ for(const s of [titleOf(a),a.est,a.history,a.statute,a.look,a.fact])if(s)assert(spoken.includes(normalize(s)),a.id+" lost narration field "+s);
+ click("close");assert.equal(timers.size,0,a.id);
+}
+console.log("PASS all 83 timeline items, 332 text-mode responses, 83 complete virtual-tour stops, and thematic route membership");
