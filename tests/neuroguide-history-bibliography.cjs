@@ -60,3 +60,11 @@ const locatorMerged=createMuseumBibliography([locatorExample,{...locatorExample,
 assert.deepEqual(locatorMerged.locators,[...locatorExample.locators,"Дополнительный реквизит"]);
 assert.equal(locatorMerged.title,"Существующая ссылка");
 console.log("PASS archival locator preservation during library deduplication and legacy merge");
+
+// The St Stanislaus source is a historic postcard, not a physical decoration.
+const stanislaus=awardSources.forAward("imp-stanislav").find(e=>e.url==="https://www.prlib.ru/item/355260");
+assert(stanislaus && stanislaus.kind==="archive" && stanislaus.scope.includes("не музейный экземпляр"));
+assert(actual.some(e=>e.url===stanislaus.url));
+assert(!actual.some(e=>e.url==="https://www.prlib.ru/node/355260"));
+assert(awardSources.render("imp-stanislav").includes("Историческая открытка"));
+console.log("PASS St Stanislaus postcard source classification");
