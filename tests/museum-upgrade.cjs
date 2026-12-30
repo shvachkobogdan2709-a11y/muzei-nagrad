@@ -257,10 +257,10 @@ const archiveAudit=fs.readFileSync("docs/archival-inventory-audit-2026-12-30.md"
 const archiveIds=[...archiveAudit.matchAll(/^\| `([^`]+)` \|/gm)].map(m=>m[1]);
 assert.deepEqual(archiveIds.sort(),Array.from(awardIds).sort());
 const locators=Array.from(awardIds).flatMap(id=>sources.forAward(id).filter(r=>r.locator).map(r=>({id,...r})));
-assert.equal(locators.length,53);
-assert.equal(new Set(locators.map(r=>r.id)).size,35);
+assert.equal(locators.length,79);
+assert.equal(new Set(locators.map(r=>r.id)).size,56);
 for(const {id,url,locator:l} of locators){
- assert(["archive","fund","inventory"].includes(l.type));assert(l.value&&l.institution&&l.detail&&l.basis);
+ assert(["archive","fund","inventory","accession","account"].includes(l.type));assert(l.value&&l.institution&&l.detail&&l.basis);
  assert(archiveAudit.includes(l.value)&&archiveAudit.includes(url),id);
  assert(sources.render(id).includes("reference-locator")&&sources.render(id).includes(l.value),id);
 }
@@ -271,4 +271,10 @@ assert.match(sources.render("imp-andrew"),/номера школьных пре�
 const exhibitionRecord=sources.sourceEntries().find(e=>e.locators?.some(x=>x.includes("Мед.А-3394")));
 assert(exhibitionRecord.locators.some(x=>x.includes("Мед.А-12666")));
 assert.equal(new Set(exhibitionRecord.locators).size,exhibitionRecord.locators.length);
-console.log("PASS 83-item archive register, 53 linked locators, 35 covered cards, museum analogues and bibliography aggregation");
+assert(sources.forAward("rf-hero").some(r=>r.locator?.value==="ОМ-4311"));
+assert(sources.forAward("imp-paris").some(r=>/Фрачная миниатюрная копия/.test(r.locator?.detail||"")));
+assert(sources.forAward("kiev").some(r=>r.locator?.type==="accession"&&r.locator.value==="Тв.М КП 28161/6"));
+assert(sources.forAward("twenty").some(r=>r.locator?.type==="account"&&r.locator.value==="КП-106/4; Н-16/3"));
+assert.match(sources.render("kiev"),/Номер книги поступлений/);
+assert.match(sources.render("twenty"),/Учётные номера музейного аналога/);
+console.log("PASS 83-item archive register, 79 linked locators, 56 covered cards, museum analogues and bibliography aggregation");
