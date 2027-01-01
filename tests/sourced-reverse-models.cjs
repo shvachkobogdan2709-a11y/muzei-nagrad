@@ -3,7 +3,7 @@ const refs=require('../assets/museum-award-sources.js');
 const pages=['index','exhibition','guides','heroes','quiz','sources','timeline','tours'];
 const modelMap=Object.fromEntries([...fs.readFileSync('index.html','utf8').matchAll(/"([^"]+)": "(models\/[^"]+\.glb)"/g)].map(m=>[m[1],m[2]]));
 const ids=Object.keys(modelMap).filter(id=>refs.hasSourcedReverse(id));
-assert.equal(ids.length,26);
+assert.equal(ids.length,28);
 function parse(path){
  const b=fs.readFileSync(path);assert.equal(b.toString('ascii',0,4),'glTF');assert.equal(b.readUInt32LE(4),2);assert.equal(b.readUInt32LE(8),b.length);
  const size=b.readUInt32LE(12);const j=JSON.parse(b.toString('utf8',20,20+size));assert.equal(b.toString('ascii',size+24,size+28),'BIN\0');return {j,bin:b.subarray(size+28)};
@@ -35,4 +35,4 @@ for(const id of ids){
  assert(refs.renderReverse(id).includes('Источник реконструкции оборота'));
  for(const page of pages){const s=fs.readFileSync(page+'.html','utf8');assert(s.includes('"'+id+'": "'+path+'"'));assert(s.includes('data-suv-side="reverse"'));assert(s.includes('museum-award-sources.js?v=12'));}
 }
-console.log('PASS: 26 sourced reverse GLBs; original binary, textures, primitives, rear geometry, sources and all eight pages.');
+console.log('PASS: 28 sourced reverse GLBs; original binary, textures, primitives, rear geometry, sources and all eight pages.');

@@ -22,6 +22,9 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - 'models/**'
+      - 'tests/sourced-reverse-models.cjs'
+      - 'assets/museum-award-sources.js'
       - 'tests/visual-history-full-render.cjs'
       - 'tests/visual-history-render-results.test.cjs'
       - 'tests/visual-history-render-negative.cjs'
