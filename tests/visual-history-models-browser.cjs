@@ -11,7 +11,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    ['rf-catherine','models/rf/rf-catherine-detail-v3.glb',350,356],
    ['rf-bravery','models/rf/rf-bravery-detail-v2.glb',228,409],
    ['rf-fellowship','models/rf/rf-fellowship-detail-v2.glb',400,700],
-   ['border','models/ussr/border-relief-v1.glb',486,857]
+   ['border','models/ussr/border-detail-v4.glb',486,857]
   ]){
    const dims=await page.evaluate(async path=>{const b=await (await fetch(path)).arrayBuffer(),d=new DataView(b),n=d.getUint32(12,true),j=JSON.parse(new TextDecoder().decode(b.slice(20,20+n))),i=j.images[0],v=j.bufferViews[i.bufferView],start=n+28+(v.byteOffset||0),bitmap=await createImageBitmap(new Blob([b.slice(start,start+v.byteLength)],{type:i.mimeType}));const out=[bitmap.width,bitmap.height];bitmap.close();return out;},path);
    assert.deepEqual(dims,[w,h]);
@@ -30,7 +30,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    console.log('PASS browser model load',id);
    await page.evaluate(()=>closeDlg());
   }
-  const refined=['refinement-3d-2027-01-01.json','refinement-3d-2027-01-01-batch2.json'].flatMap(f=>require('../docs/'+f).rows.filter(r=>r.status==='partially-refined'));
+  const refined=['refinement-3d-2027-01-01.json','refinement-3d-2027-01-01-batch2.json','refinement-3d-2027-01-01-final.json'].flatMap(f=>require('../docs/'+f).rows.filter(r=>r.status==='partially-refined'));
   for(const r of refined){
    await page.evaluate(id=>openAward(id),r.id);
    assert.equal(await page.locator('#dContent [data-suv-demo]').getAttribute('data-model-src'),r.model);
