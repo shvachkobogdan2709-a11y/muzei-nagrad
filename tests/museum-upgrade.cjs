@@ -257,8 +257,23 @@ const archiveAudit=fs.readFileSync("docs/archival-inventory-audit-2026-12-30.md"
 const archiveIds=[...archiveAudit.matchAll(/^\| `([^`]+)` \|/gm)].map(m=>m[1]);
 assert.deepEqual(archiveIds.sort(),Array.from(awardIds).sort());
 const locators=Array.from(awardIds).flatMap(id=>sources.forAward(id).filter(r=>r.locator).map(r=>({id,...r})));
-assert.equal(locators.length,79);
-assert.equal(new Set(locators.map(r=>r.id)).size,56);
+const registerCounts=archiveAudit.match(/Промежуточный реестр по (\d+) карточкам\. (\d+) карточ(?:ек|ки|ка) имеют хотя бы один опубликованный реквизит внешнего источника; (\d+) пока не имеют[\s\S]*?Всего (\d+) связ(?:ей|ь|и)/);
+assert(registerCounts,"missing register summary");
+const coveredCount=new Set(locators.map(r=>r.id)).size;
+assert.equal(Number(registerCounts[1]),archiveIds.length);
+assert.equal(Number(registerCounts[2]),coveredCount);
+assert.equal(Number(registerCounts[3]),archiveIds.length-coveredCount);
+assert.equal(Number(registerCounts[4]),locators.length);
+const uniqueCount=archiveAudit.match(/\((\d+) различн\S+ запис\S+ с реквизитом:/);
+assert(uniqueCount,"missing unique locator count");
+assert.equal(Number(uniqueCount[1]),new Set(locators.map(r=>r.url+"|"+r.locator.value)).size);
+const locatorRows=archiveAudit.split("\n").filter(l=>/^\| `[^`]+` \|/.test(l));
+for(const id of awardIds){
+ const row=locatorRows.find(l=>l.startsWith("| `"+id+"` |"));
+ assert(row,id);const records=locators.filter(r=>r.id===id);
+ assert.equal(!row.includes("Проверенный архивный шифр или инвентарный номер пока не установлен"),records.length>0,id);
+ for(const r of records){assert(row.includes(r.locator.value)&&row.includes(r.url),id);}
+}
 for(const {id,url,locator:l} of locators){
  assert(["archive","fund","inventory","accession","account"].includes(l.type));assert(l.value&&l.institution&&l.detail&&l.basis);
  assert(archiveAudit.includes(l.value)&&archiveAudit.includes(url),id);
@@ -277,4 +292,4 @@ assert(sources.forAward("kiev").some(r=>r.locator?.type==="accession"&&r.locator
 assert(sources.forAward("twenty").some(r=>r.locator?.type==="account"&&r.locator.value==="КП-106/4; Н-16/3"));
 assert.match(sources.render("kiev"),/Номер книги поступлений/);
 assert.match(sources.render("twenty"),/Учётные номера музейного аналога/);
-console.log("PASS 83-item archive register, 79 linked locators, 56 covered cards, museum analogues and bibliography aggregation");
+console.log("PASS archival register, linked locators, covered cards, museum analogues and bibliography aggregation",archiveIds.length,locators.length,coveredCount);

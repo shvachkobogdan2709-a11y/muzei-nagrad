@@ -77,3 +77,15 @@ for (const [id,type,value] of [["hammer","archive","ГА РФ. Ф. Р-7523, оп
  assert(actual.find(e=>e.url===source.url)?.locators.some(l=>l.includes(value)),id);
 }
 console.log("PASS two new archival and museum-account locators");
+
+
+// Confirm the catalog-backed locators reach the exhibit and aggregate library.
+for (const [id,type,value] of [["friendship","archive","ГА РФ. Ф. Р-7523. Оп. 116. Д. 116. Л. 101"],["labour-glory","archive","Ф. Р-3525. Оп. 2. Д. 148"],["virgin","archive","Ф. 4012. Оп. 20. Д. 8. Л. 1, 1об."],["drowning","archive","Ф. Р-301. Оп. 4. Д. 1. Л. 6"],["service","accession","КП 22121/1"],["border","account","АОМ 7675/4"],["rf-andrew","archive","Ф. 8. Оп. 1. Д. 8"],["rf-honour","archive","Ф. 8. Оп. 1. Д. 7"],["rf-friendship","archive","Ф. 8. Оп. 1. Д. 7"],["rf-pushkin","archive","Ф. 8. Оп. 1. Д. 9"],["rf-rescue","archive","Ф. 8. Оп. 1. Д. 7"],["rf-otvaga","archive","Ф. 8. Оп. 1. Д. 5"],["rf-defender","archive","Ф. 8. Оп. 1. Д. 3"],["rf-suvorov-medal","archive","Ф. 8. Оп. 1. Д. 4"]]) {
+ const source=awardSources.forAward(id).find(e=>e.locator?.value===value);
+ assert(source && source.locator.type===type,id);
+ assert(awardSources.render(id).includes(value),id);
+ assert(actual.find(e=>e.url===source.url)?.locators.some(l=>l.includes(value)),id);
+}
+const transition=awardSources.forAward("personal-courage").find(e=>e.url==="https://yeltsin.ru/archive/act/36516/");
+assert(transition && !transition.locator && transition.scope.includes("не к награждению в СССР"));
+console.log("PASS fourteen formal locators and transitional-period qualification");
