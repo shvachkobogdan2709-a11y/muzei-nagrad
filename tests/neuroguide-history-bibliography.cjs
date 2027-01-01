@@ -112,3 +112,83 @@ assert(actual.some(e=>e.url===decree442));
 assert(historyEntries.find(e=>e.url==="https://www.metmuseum.org/art/collection/search/256217")?.title.includes("кольцо"));
 assert(awardSources.forAward("rf-combat-dist").some(e=>e.title.includes("28.11.2026")));
 console.log("PASS fourth link audit canonical objects, historical act and label corrections");
+
+
+// Every unique address gets a consistent citation built only from supplied metadata.
+for(const e of actual){
+ const d=e.description;
+ assert(d && d.title && d.type && d.site && d.metadata && d.citation,e.url);
+ assert.equal(d.url,e.url);
+ assert.equal(d.site,new URL(e.url).hostname.replace(/^www\./,""));
+ assert(d.citation.includes("URL: "+e.url)&&d.citation.includes("[Электронный ресурс]"));
+ const page=new URL(e.url).hash.match(/^#page=(\d+)$/)?.[1]||"";
+ assert.equal(d.page,page,e.url);
+ if(page)assert(d.citation.includes("Указатель страницы в ссылке: "+page));
+ else assert(!d.citation.includes("Указатель страницы в ссылке: "));
+ for(const locator of e.locators||[])assert(d.locators.includes(locator)&&d.citation.includes(locator));
+ for(const label of e.titles||[])assert(d.titles.includes(label.replace(/\s+/g," ").trim()));
+}
+// A URL shared by multiple awards or guide topics retains the labels from every source.
+const byUrl=new Map(actual.map(e=>[e.url,e]));
+for(const e of allAwardEntries){
+ for(const reference of e.references){
+  const merged=byUrl.get(e.url);
+  assert(merged.references.some(r=>r.awardId===reference.awardId&&r.title===reference.title));
+  assert(merged.titles.includes(reference.title));
+  assert(merged.kinds.includes(reference.kind));
+ }
+}
+for(const e of historyEntries)assert(byUrl.get(e.url).titles.includes(e.title));
+for(const e of legacy)assert(byUrl.get(e.url).titles.includes(e.title));
+const shared=createMuseumBibliography([
+ {id:"award-a-0",url:"https://example.org/shared#page=3",title:"Первое описание",category:0,kind:"law",locators:["Ф. 1"]},
+ {id:"award-b-0",url:"https://example.org/shared#page=3",title:"Второе описание",category:1,kind:"museum",locators:["КП 2"]}
+],[{url:"https://example.org/shared#page=3",title:"Существующая ссылка"}]).categories.flatMap(c=>c.entries)[0];
+assert.deepEqual(shared.description.titles,["Существующая ссылка","Первое описание","Второе описание"]);
+assert.deepEqual(shared.description.locators,["Ф. 1","КП 2"]);
+assert(shared.description.type.includes("Нормативный")&&shared.description.type.includes("Музейная"));
+for(const file of pages){
+ const html=fs.readFileSync(file,"utf8");
+ assert.match(html,/museum-award-sources\.js\?v=12-bibliography-20270101/);
+ assert.match(html,/neuroguide-ai\.js\?v=bibliography-2-unified-20270101/);
+}
+assert(awardSources.render("imp-anna").includes("reference-bibliography"));
+console.log("PASS uniform descriptions for every source, original aliases, types, URL fragments and archival locators",actual.length);
+
+
+// Exercise real render/filter logic against a lightweight DOM contract, no network.
+class TestNode{
+ constructor(tag,text=""){this.tagName=tag;this.textContent=text;this.value="";this.children=[];this.dataset={};this.events={};this.attributes={};}
+ append(...nodes){for(const node of nodes){node.parentElement=this;this.children.push(node);}}
+ setAttribute(name,value){this.attributes[name]=value;}
+ getAttribute(name){return this.attributes[name]??null;}
+ addEventListener(name,fn){this.events[name]=fn;}
+ cloneNode(){return new TestNode(this.tagName,this.textContent);}
+ replaceWith(...nodes){const p=this.parentElement,i=p.children.indexOf(this);p.children.splice(i,1,...nodes);for(const n of nodes)n.parentElement=p;}
+ querySelectorAll(selector){
+  const matches=n=>selector==="a[href]"?n.tagName==="a"&&(n.href||n.attributes.href):selector==="[data-museum-bibliography]"?Object.hasOwn(n.dataset,"museumBibliography"):selector.startsWith(".")?(n.className||"").split(" ").includes(selector.slice(1)):n.tagName===selector;
+  const walk=n=>n.children.flatMap(c=>[...(matches(c)?[c]:[]),...walk(c)]);
+  return walk(this);
+ }
+ querySelector(selector){return this.querySelectorAll(selector)[0]||null;}
+}
+const section=new TestNode("section"),panel=new TestNode("div"),lead=new TestNode("p");
+lead.className="lead";section.append(lead,panel);panel.append(new TestNode("h3"));
+for(const e of legacy){const link=new TestNode("a",e.title);link.setAttribute("href",e.url);panel.append(link);}
+section.ownerDocument={createElement:tag=>new TestNode(tag)};
+require("../assets/neuroguide-ai.js").renderMuseumBibliography(section,entries);
+const root=section.querySelector("[data-museum-bibliography]");
+assert.equal(root.dataset.sourceTotal,"454");
+assert.equal(root.querySelectorAll("li").length,454);
+assert.equal(root.querySelectorAll(".mb-citation").length,454);
+for(const citation of root.querySelectorAll(".mb-citation"))assert(citation.querySelector("p").textContent.includes("URL: https://"));
+const search=root.querySelector(".mb-search"),status=root.querySelector(".mb-status");
+for(const phrase of ["неопределённость даты учреждения ордена","ФН-507"]){
+ search.value=phrase;search.events.input();assert.match(status.textContent,/Найдено [1-9]/,phrase);
+}
+search.value="несуществующееслово123";search.events.input();assert.match(status.textContent,/Ничего не найдено/);
+search.value="";search.events.input();assert.match(status.textContent,/454/);
+assert(root.querySelectorAll("li").every(li=>!li.hidden));
+require("../assets/neuroguide-ai.js").renderMuseumBibliography(section,entries);
+assert.equal(section.querySelectorAll("[data-museum-bibliography]").length,1);
+console.log("PASS bibliography DOM contract, all citations, alias/locator search, empty search and idempotent render");

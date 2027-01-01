@@ -4139,26 +4139,48 @@
   }
   function hasSourcedReverse(id){return Object.prototype.hasOwnProperty.call(reverseReferences,id);}
   function renderReverse(id){const r=reverseReferences[id];if(!r)return "";return '<p class="zoom-hint"><a href="'+escape(r.url)+'" target="_blank" rel="noopener noreferrer">Источник реконструкции оборота</a>: '+escape(r.description)+'</p>';}
-  const labels={archive:"Архив и документы",law:"Нормативный документ",museum:"Музейный каталог",study:"Историческая справка",list:"Общая коллекция"};
   const category={archive:0,law:0,museum:1,study:3,list:3};
   const escape=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const locatorLabels={archive:"Архивный шифр",fund:"Шифр фонда и описи",inventory:"Инвентарный номер музейного аналога",accession:"Номер книги поступлений (КП) музейного аналога",account:"Учётные номера музейного аналога"};
   function locatorText(l){return locatorLabels[l.type]+": "+l.value+" — "+l.institution+". "+l.detail+".";}
   function forAward(id){return (refs[id]||[]).map(r=>({...r,...(r.locator?{locator:{...r.locator}}:{})}));}
+  // Bibliographic formatting uses only the existing record and exact URL.
+  // Titles are descriptive source labels, not necessarily verbatim publication titles.
+  const sourceTypes={archive:"Архивный документ или публикация",law:"Нормативный документ",museum:"Музейная публикация или каталожная запись",study:"Историческая публикация",list:"Коллекция или справочник"};
+  const groupTypes=["Архивные и нормативные материалы","Музейный материал","Музейный материал зарубежной коллекции","Исторические и научные материалы","Справка о наградной системе"];
+  const cleanBibliographicText=value=>String(value??"").replace(/\s+/g," ").trim();
+  function describeReference(entry){
+    const title=cleanBibliographicText(entry.title),url=String(entry.url);
+    const parsed=new URL(url);
+    const site=parsed.hostname.replace(/^www\./,"");
+    const page=parsed.hash.match(/^#page=(\d+)$/)?.[1]||"";
+    const kinds=[...new Set([...(entry.kinds||[]),entry.kind].filter(k=>sourceTypes[k]))];
+    const type=kinds.map(k=>sourceTypes[k]).join("; ")||groupTypes[entry.category]||"Материал сайта";
+    const titles=[...new Set([title,...(entry.titles||[]).map(cleanBibliographicText)].filter(Boolean))];
+    const locators=[...new Set((entry.locators||[]).map(cleanBibliographicText).filter(Boolean))];
+    const location=["Сайт: "+site,...(page?["Указатель страницы в ссылке: "+page]:[])];
+    const fields=["Вид: "+type,...location];
+    const citation=[title+" [Электронный ресурс]",...fields,...(locators.length?["Указанные реквизиты: "+locators.join("; ")]:[]),"URL: "+url].reduce((text,part)=>text+(text.endsWith(".")?" — ":". — ")+part);
+    return {title,url,site,page,type,titles,locators,metadata:fields.join(" · "),location:location.join(" · "),citation};
+  }
   function sourceEntries(){
-    const seen=new Set();
-    const entries=Object.entries(refs).flatMap(([id,items])=>items.filter(r=>!seen.has(r.url)&&seen.add(r.url)).map((r,i)=>({id:"award-"+id+"-"+i,title:r.title,url:r.url,category:category[r.kind]})));
-    const byUrl=new Map(entries.map(e=>[e.url,e]));
-    for(const items of Object.values(refs))for(const r of items){
-      if(!r.locator)continue;
-      const e=byUrl.get(r.url),t=locatorText(r.locator);
-      if(!(e.locators??=[]).includes(t))e.locators.push(t);
+    const byUrl=new Map();
+    for(const [id,items] of Object.entries(refs)){
+      let i=0;
+      for(const r of items){
+      if(!byUrl.has(r.url))byUrl.set(r.url,{id:"award-"+id+"-"+i++,title:r.title,url:r.url,category:category[r.kind],kind:r.kind,titles:[],kinds:[],references:[]});
+      const e=byUrl.get(r.url);
+      if(!e.titles.includes(r.title))e.titles.push(r.title);
+      if(!e.kinds.includes(r.kind))e.kinds.push(r.kind);
+      e.references.push({awardId:id,title:r.title,kind:r.kind});
+      if(r.locator){const text=locatorText(r.locator);if(!(e.locators??=[]).includes(text))e.locators.push(text);}
+      }
     }
-    return entries;
+    return [...byUrl.values()];
   }
   function render(id){
     const items=forAward(id);
-    return '<div class="award-references"><p>Документы и справочные материалы по награде:</p>'+items.map(r=>'<div class="award-reference"><span class="reference-kind">'+escape(labels[r.kind])+'</span><a href="'+escape(r.url)+'" target="_blank" rel="noopener noreferrer">'+escape(r.title)+'</a><small>'+escape(r.scope)+'</small>'+(r.locator?'<small class="reference-locator">'+escape(locatorText(r.locator))+' — '+escape(r.locator.basis)+'</small>':"")+'</div>').join("")+'<p class="reference-note">Ссылки относятся к истории награды и не удостоверяют подлинность конкретного предмета или все сведения карточки. Шифры и инвентарные номера относятся только к указанному внешнему документу или музейному аналогу; номера школьных предметов не устанавливаются по этим источникам. Цифровые реконструкции не являются музейными сканами. Если итоговое число награждений не подтверждено доступным источником, оно не приводится. Государственные и ведомственные награды различаются; для современных наград проверяйте действующую редакцию документа.</p><a href="#sources">Общая библиография музея</a></div>';
+    return '<div class="award-references"><p>Документы и справочные материалы по награде:</p>'+items.map(r=>'<div class="award-reference"><span class="reference-kind">'+escape(describeReference(r).type)+'</span><a href="'+escape(r.url)+'" target="_blank" rel="noopener noreferrer">'+escape(r.title)+'</a><small class="reference-bibliography">'+escape(describeReference(r).location)+'</small><small>'+escape(r.scope)+'</small>'+(r.locator?'<small class="reference-locator">'+escape(locatorText(r.locator))+' — '+escape(r.locator.basis)+'</small>':"")+'</div>').join("")+'<p class="reference-note">Ссылки относятся к истории награды и не удостоверяют подлинность конкретного предмета или все сведения карточки. Шифры и инвентарные номера относятся только к указанному внешнему документу или музейному аналогу; номера школьных предметов не устанавливаются по этим источникам. Цифровые реконструкции не являются музейными сканами. Если итоговое число награждений не подтверждено доступным источником, оно не приводится. Государственные и ведомственные награды различаются; для современных наград проверяйте действующую редакцию документа.</p><a href="#sources">Общая библиография музея</a></div>';
   }
   function renderVisual(id){
     const items=forAward(id).filter(r=>r.visualReference);
@@ -4166,7 +4188,7 @@
     const link=r=>'<a href="'+escape(r.url)+'" target="_blank" rel="noopener">'+escape(r.title)+'</a>';
     return '<details class="zoom-hint"><summary>Официальный рисунок'+(items.length>1?' / степени и детали':'')+'</summary><p>Нормативный образец для сравнения с 3D-моделью:</p>'+items.map(r=>'<p>'+link(r)+'</p>').join('')+'</details>';
   }
-  const api={forAward,sourceEntries,render,renderVisual,hasSourcedReverse,renderReverse};
+  const api={forAward,sourceEntries,describeReference,render,renderVisual,hasSourcedReverse,renderReverse};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   if(root)root.museumAwardSources=api;
 })(typeof window!=="undefined"?window:null);

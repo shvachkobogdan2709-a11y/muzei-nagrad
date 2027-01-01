@@ -869,24 +869,35 @@ const MUSEUM_BIBLIOGRAPHY_GROUPS=[
     "ids": "finland france franceSystem britain britainNom poland japan japanDesign canada canadaDesign canadaMerit canadaTypes canadaWear canadaPrecedence gbGallantry gbForfeiture gbForeign franceMerit italyPresident germanyCanada virtutiCity usCongress usHonor indiaPadma australiaOrder australiaSystem"
   }
 ];
+// The same formatter is used by award cards and the consolidated bibliography.
+const museumReferenceFormatter=typeof module!=="undefined"&&module.exports
+  ?require("./museum-award-sources.js").describeReference
+  :typeof window!=="undefined"?window.museumAwardSources?.describeReference:null;
+function bibliographyCategory(entry,categories=MUSEUM_BIBLIOGRAPHY_GROUPS){
+  const found=categories.findIndex(c=>c.ids instanceof Set?c.ids.has(entry.id):c.ids.split(" ").includes(entry.id));
+  return found>=0?found:categories[entry.category]?entry.category:3;
+}
 function createMuseumBibliography(sourceEntries,legacyEntries=[]){
   const categories=MUSEUM_BIBLIOGRAPHY_GROUPS.map(({title,ids})=>({title,ids:new Set(ids.split(" ")),entries:[]}));
   const byUrl=new Map();
-  for(const entry of sourceEntries){
-    if(!entry||typeof entry.title!=="string"||!/^https:\/\//.test(entry.url))continue;
+  const merge=(entry,legacy=false)=>{
+    if(!entry||typeof entry.title!=="string"||!/^https:\/\//.test(entry.url))return;
     const old=byUrl.get(entry.url);
-    const locators=[...new Set([...(old?.locators||[]),...(entry.locators||[])])];
-    byUrl.set(entry.url,{...entry,...(locators.length?{locators}:{})});
-  }
-  for(const entry of legacyEntries){
-    if(!entry||typeof entry.title!=="string"||!/^https:\/\//.test(entry.url))continue;
-    // Keep the existing catalogue labels (including edition notes).
-    const old=byUrl.get(entry.url);
-    byUrl.set(entry.url,{...entry,id:old?.id||"legacy",...(old?.locators?.length?{locators:old.locators}:{})});
-  }
+    const uniq=values=>[...new Set(values.filter(Boolean))];
+    const locators=uniq([...(old?.locators||[]),...(entry.locators||[])]);
+    const titles=uniq([...(old?.titles||[]),old?.title,...(entry.titles||[]),entry.title]);
+    const kinds=uniq([...(old?.kinds||[]),old?.kind,...(entry.kinds||[]),entry.kind]);
+    const references=[...(old?.references||[]),...(entry.references||[])];
+    // Preserve legacy labels, including known edition notes, and all alternative labels.
+    const preferred=legacy?{...old,...entry,id:old?.id||"legacy"}:{...entry};
+    byUrl.set(entry.url,{...preferred,titles,kinds,references,...(locators.length?{locators}:{})});
+  };
+  sourceEntries.forEach(e=>merge(e));
+  legacyEntries.forEach(e=>merge(e,true));
   for(const entry of byUrl.values()){
-    const category=categories.find(c=>c.ids.has(entry.id))||categories[entry.category]||categories[3];
-    category.entries.push(entry);
+    const category=bibliographyCategory(entry,categories);
+    const description=museumReferenceFormatter?.({...entry,category});
+    categories[category].entries.push({...entry,category,description});
   }
   for(const category of categories)category.entries.sort((a,b)=>a.title.localeCompare(b.title,"ru"));
   return {total:byUrl.size,categories:categories.map(({title,entries})=>({title,entries}))};
@@ -919,6 +930,9 @@ function renderMuseumBibliography(section,sourceEntries){
     #sources .mb-group a{color:var(--ink,#efe6d6);text-decoration:underline;text-decoration-color:var(--gold-dim,#7e6846);text-underline-offset:3px}
     #sources .mb-group a:hover{color:var(--gold,#c9a46a)}
     #sources .mb-domain{display:block;color:var(--muted,#a49c90);font-size:.82em;line-height:1.4;margin-top:3px}
+    #sources .mb-citation{margin-top:6px;color:var(--muted,#a49c90);font-size:.86em}
+    #sources .mb-citation summary{padding:3px 0;font-weight:400;font-size:inherit;color:var(--gold,#c9a46a)}
+    #sources .mb-citation p{margin:5px 0;overflow-wrap:anywhere;user-select:text}
     #sources .mb-note{margin-top:5px;line-height:1.6}
     @media(max-width:600px){#sources .mb-group summary{padding:12px}#sources .mb-group ol{padding-left:34px;padding-right:12px}}
   `;
@@ -935,11 +949,19 @@ function renderMuseumBibliography(section,sourceEntries){
     const list=el("ol","");
     const items=entries.map(entry=>{
       const li=el("li",""),a=el("a","",entry.title);a.href=entry.url;a.target="_blank";a.rel="noopener noreferrer";
-      let domain="";try{domain=new URL(entry.url).hostname.replace(/^www\./,"");}catch{}
-      li.append(a,el("span","mb-domain",domain));
+      const description=entry.description;
+      const domain=description?.site||new URL(entry.url).hostname.replace(/^www\./,"");
+      li.append(a,el("span","mb-domain",description?.metadata||domain));
       for(const locator of entry.locators||[])li.append(el("span","mb-domain",locator));
+      if(description){
+        const citation=el("details","mb-citation"),summary=el("summary","","Библиографическое описание");
+        citation.append(summary,el("p","",description.citation));
+        const alternatives=description.titles.filter(t=>t!==description.title);
+        if(alternatives.length)citation.append(el("p","","Другие названия в материалах музея: "+alternatives.join("; ")));
+        li.append(citation);
+      }
       list.append(li);
-      return {li,hay:entry.title+" "+domain+" "+title+" "+entry.url+" "+(entry.locators||[]).join(" ")};
+      return {li,hay:[entry.title,domain,title,entry.url,description?.type,...(entry.titles||[]),...(entry.locators||[])].join(" ")};
     });
     details.append(summary,list);root.append(details);
     return {details,count,items,wasOpen:details.open};
@@ -966,7 +988,7 @@ function renderMuseumBibliography(section,sourceEntries){
   }
   search.addEventListener("input",filter);filter();
   if(note){note.className="mb-note";root.append(note);}
-  section.querySelector(".lead").textContent="Единая библиотека исторических источников экспозиции и справок Нейрогида. Ссылки помогают проверить сведения; наличие источника не означает проверку всех данных карточки.";
+  section.querySelector(".lead").textContent="Единая библиотека исторических источников экспозиции и справок Нейрогида. Записи оформлены единообразно: название, вид материала, сайт, указанный фрагмент и реквизиты при наличии. Полное описание можно раскрыть и скопировать. Наличие ссылки не означает проверку всех данных карточки.";
   panel.replaceWith(style,root);
 }
 
@@ -1384,7 +1406,7 @@ function createMuseumLanguageGuide(){
   return {interpret,clarificationEra};
 }
 
-if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumHistoryGuide,museumCatalogPassages,createMuseumBibliography,museumAwardIntent,createMuseumLanguageGuide,museumTimeline,museumDateFact,museumAwardEvidence,museumEvidenceRequest,museumAwardProfile};
+if(typeof module!=="undefined"&&module.exports)module.exports={createMuseumHistoryGuide,museumCatalogPassages,createMuseumBibliography,renderMuseumBibliography,museumAwardIntent,createMuseumLanguageGuide,museumTimeline,museumDateFact,museumAwardEvidence,museumEvidenceRequest,museumAwardProfile};
 if(typeof window!=="undefined"){
   const historyGuide=createMuseumHistoryGuide();
   window.museumCatalogPassages=museumCatalogPassages;
@@ -1393,13 +1415,18 @@ if(typeof window!=="undefined"){
   window.museumTimeline=museumTimeline;
   window.museumAwardEvidence=museumAwardEvidence;
   if(typeof document!=="undefined")renderMuseumBibliography(document.getElementById("sources"),[...(window.museumAwardSources?.sourceEntries()||[]),...historyGuide.sourceEntries()]);
+  const historyReferences=new Map(historyGuide.sourceEntries().map(e=>[e.url,e]));
   window.museumHistory={
     answer:(raw,opts)=>historyGuide.answer(raw,opts),
     answerTheme:(raw,opts)=>historyGuide.answerTheme(raw,opts),
     answerReasoning:(raw,opts)=>historyGuide.answerReasoning(raw,opts),
     answerEvidence:(raw,opts)=>historyGuide.answerEvidence(raw,opts),
     render(historical,esc){
-      const sourceLinks=historical.sources.map(([label,url])=>'<p><a class="g-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a></p>').join("");
+      const sourceLinks=historical.sources.map(([label,url])=>{
+        const entry=historyReferences.get(url)||{id:"",title:label,url};
+        const description=museumReferenceFormatter?.({...entry,title:label,category:bibliographyCategory(entry)});
+        return '<p><a class="g-link" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+'</a>'+(description?'<small style="display:block">'+esc(description.metadata)+'</small>':"")+'</p>';
+      }).join("");
       const related=historical.related.slice(0,3).map(q=>'<button type="button" class="g-s">'+esc(q)+'</button>').join("");
       const body=historical.sections?historical.sections.map(section=>'<p><strong>'+esc(section.title)+'</strong><br>'+esc(section.text)+'</p>').join("")+'<p>'+esc(historical.note)+'</p>':'<p>'+esc(historical.text)+'</p>';
       return '<div data-history-answer="'+esc(historical.id)+'"><span class="g-step-h">Историческая справка</span><b>'+esc(historical.title)+'</b>'+body+'<div class="g-src"><details><summary>Источники и документы</summary>'+sourceLinks+'</details></div>'+(related?'<div class="g-sugg">'+related+'</div>':'')+'</div>';
