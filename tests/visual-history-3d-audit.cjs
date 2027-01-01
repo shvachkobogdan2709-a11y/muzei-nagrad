@@ -4,7 +4,10 @@ const inventory=JSON.parse(fs.readFileSync('docs/audit-3d-2027-01-01.json','utf8
 const current=JSON.parse(fs.readFileSync('docs/refinement-3d-2027-01-01.json','utf8'));
 const batch2=JSON.parse(fs.readFileSync("docs/refinement-3d-2027-01-01-batch2.json","utf8"));
 const firstById=new Map(current.rows.map(r=>[r.id,r]));
-const currentById=new Map(batch2.rows.map(r=>[r.id,r]));
+const batch2ById=new Map(batch2.rows.map(r=>[r.id,r]));
+const final=require("../docs/refinement-3d-2027-01-01-final.json");
+const currentById=new Map(final.rows.map(r=>[r.id,r]));
+assert.equal(final.rows.filter(r=>r.status==="partially-refined").length,8);
 assert.equal(batch2.rows.filter(r=>r.status==="partially-refined").length,19);
 assert.equal(currentById.size,68);
 assert.equal(current.rows.filter(r=>r.status==='partially-refined').length,15);
@@ -20,10 +23,13 @@ for(const [kind,count] of Object.entries(counts))assert.equal(inventory.rows.fil
 for(const row of inventory.rows){
  const active=currentById.get(row.id);
  const initial=firstById.get(row.id);
+ const second=batch2ById.get(row.id);
  assert.equal(initial.previousModel,row.model,row.id);
  assert.equal(initial.previousGitBlob,row.gitBlob,row.id);
- assert.equal(active.previousModel,initial.model,row.id);
- assert.equal(active.previousGitBlob,initial.gitBlob,row.id);
+ assert.equal(second.previousModel,initial.model,row.id);
+ assert.equal(second.previousGitBlob,initial.gitBlob,row.id);
+ assert.equal(active.previousModel,second.model,row.id);
+ assert.equal(active.previousGitBlob,second.gitBlob,row.id);
  assert.equal(map[row.id],active.model,row.id);
  const live=fs.readFileSync(active.model);
  assert.equal(crypto.createHash('sha1').update('blob '+live.length+'\0').update(live).digest('hex'),active.gitBlob,row.id+' current version');

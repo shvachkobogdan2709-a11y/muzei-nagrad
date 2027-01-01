@@ -2,7 +2,8 @@ const fs=require('node:fs'),assert=require('node:assert/strict');
 const refs=require('../assets/museum-award-sources.js');
 const manifest=require('../docs/refinement-3d-2027-01-01.json');
 const batch2=require('../docs/refinement-3d-2027-01-01-batch2.json');
-const revised=new Set(batch2.rows.filter(r=>r.status==='partially-refined').map(r=>r.id));
+const final=require("../docs/refinement-3d-2027-01-01-final.json");
+const revised=new Set([...batch2.rows,...final.rows].filter(r=>r.status==='partially-refined').map(r=>r.id));
 const prior=require('../docs/audit-3d-2027-01-01.json');
 function parse(path){
  const b=fs.readFileSync(path),n=b.readUInt32LE(12);

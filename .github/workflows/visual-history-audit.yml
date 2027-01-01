@@ -37,6 +37,7 @@ jobs:
       - run: node tests/visual-history-3d-audit.cjs
       - run: node tests/visual-history-refinement.cjs
       - run: node tests/visual-history-refinement-batch2.cjs
+      - run: node tests/visual-history-refinement-final.cjs
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: node tests/visual-history-media.cjs
       - run: npm install --no-save playwright @google/model-viewer@4.1.0
