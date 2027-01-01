@@ -13,9 +13,18 @@ on:
       - 'scripts/build-sourced-reverses.py'
       - 'assets/museum-award-sources.js'
       - 'tests/visual-history-full-render.cjs'
+      - 'tests/visual-history-render-results.test.cjs'
+      - 'tests/visual-history-render-negative.cjs'
       - 'tests/visual-history-audio-review.py'
       - 'tests/neuroguide-history-latency.cjs'
       - 'tests/neuroguide-history-grads.cjs'
+      - '.github/workflows/museum-comprehensive-audit.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/visual-history-full-render.cjs'
+      - 'tests/visual-history-render-results.test.cjs'
+      - 'tests/visual-history-render-negative.cjs'
       - '.github/workflows/museum-comprehensive-audit.yml'
   workflow_dispatch:
 permissions:
@@ -29,12 +38,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - run: node --test tests/visual-history-render-results.test.cjs
       - run: node tests/visual-history-inventory.cjs
       - run: node tests/sourced-reverse-models.cjs
       - run: npm install --no-save playwright @google/model-viewer@4.1.0
       - run: npx playwright install --with-deps chromium
       - run: |
           python3 -m http.server 8765 >/tmp/detailed-audit-http.log 2>&1 &
+          node tests/visual-history-render-negative.cjs
           node tests/visual-history-full-render.cjs
       - uses: actions/upload-artifact@v4
         if: always()
