@@ -12,6 +12,12 @@ on:
       - 'soviet.html'
       - 'tests/visual-history-*'
       - '.github/workflows/visual-history-audit.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'models/**'
+      - 'tests/visual-history-3d-audit.cjs'
+      - '.github/workflows/visual-history-audit.yml'
 permissions:
   contents: read
 jobs:

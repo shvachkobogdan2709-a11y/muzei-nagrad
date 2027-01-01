@@ -7,7 +7,7 @@ const index=fs.readFileSync('index.html','utf8'),map=getModels(index),data=getCa
 assert.equal(Object.keys(map).length,68);
 assert.equal(inventory.rows.length,68);
 assert.equal(new Set(inventory.rows.map(r=>r.id)).size,68);
-const counts={sourced:26,photo:1,detailed:7,conditional:34};
+const counts={sourced:28,photo:1,detailed:7,conditional:32};
 for(const [kind,count] of Object.entries(counts))assert.equal(inventory.rows.filter(r=>r.classification===kind).length,count);
 for(const row of inventory.rows){
  assert.equal(map[row.id],row.model,row.id);
