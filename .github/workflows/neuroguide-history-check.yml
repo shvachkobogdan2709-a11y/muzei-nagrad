@@ -15,6 +15,13 @@ on:
       - 'tests/neuroguide-museum*'
       - 'tests/neuroguide-voice*'
       - '.github/workflows/neuroguide-history-check.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - "assets/museum-award-sources.js"
+      - "assets/neuroguide-tour.js"
+      - "*.html"
+      - ".github/workflows/neuroguide-history-check.yml"
 permissions:
   contents: read
 jobs:

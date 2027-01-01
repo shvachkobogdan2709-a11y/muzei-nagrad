@@ -19,7 +19,7 @@ const server=http.createServer((req,res)=>{
  for(const file of ['index.html','exhibition.html','guides.html','heroes.html','quiz.html','sources.html','timeline.html']){
   const html=fs.readFileSync(file,'utf8');
   assert.equal((html.match(/class="fitting-card"/g)||[]).length,3,file);
-  assert.match(html,/hall-design\.css\?v=2/);
+  assert.match(html,/hall-design\.css\?v=5/);
   assert.match(html,/href="soviet\.html\?v=2"/);
   assert.match(html,/href="imperial\.html\?v=2"/);
   assert.match(html,/href="rf\.html\?v=1"/);

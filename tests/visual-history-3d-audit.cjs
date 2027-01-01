@@ -1,6 +1,11 @@
 const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),assert=require('node:assert/strict');
 const pages=['index','exhibition','guides','heroes','quiz','sources','timeline','tours'];
 const inventory=JSON.parse(fs.readFileSync('docs/audit-3d-2027-01-01.json','utf8'));
+const current=JSON.parse(fs.readFileSync('docs/refinement-3d-2027-01-01.json','utf8'));
+const currentById=new Map(current.rows.map(r=>[r.id,r]));
+assert.equal(currentById.size,68);
+assert.equal(current.rows.filter(r=>r.status==='partially-refined').length,15);
+assert.equal(current.rows.filter(r=>r.status==='unchanged').length,53);
 const getCatalog=h=>h.match(/const AWARDS\s*=\s*\[[\s\S]*?\n\];/)[0];
 const getModels=h=>Object.fromEntries([...h.match(/const awardModelSources = Object.freeze\(\{([\s\S]*?)\}\);/)[1].matchAll(/"([^"]+)":\s*"([^"]+)"/g)].map(m=>[m[1],m[2].split('?')[0]]));
 const index=fs.readFileSync('index.html','utf8'),map=getModels(index),data=getCatalog(index);
@@ -10,7 +15,12 @@ assert.equal(new Set(inventory.rows.map(r=>r.id)).size,68);
 const counts={sourced:26,photo:1,detailed:7,conditional:34};
 for(const [kind,count] of Object.entries(counts))assert.equal(inventory.rows.filter(r=>r.classification===kind).length,count);
 for(const row of inventory.rows){
- assert.equal(map[row.id],row.model,row.id);
+ const active=currentById.get(row.id);
+ assert.equal(active.previousModel,row.model,row.id);
+ assert.equal(active.previousGitBlob,row.gitBlob,row.id);
+ assert.equal(map[row.id],active.model,row.id);
+ const live=fs.readFileSync(active.model);
+ assert.equal(crypto.createHash('sha1').update('blob '+live.length+'\0').update(live).digest('hex'),active.gitBlob,row.id+' current version');
  assert(row.front.length>0&&row.reverse.length>0&&row.sources.length>0,row.id);
  const bytes=fs.readFileSync(row.model);
  const hash=crypto.createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');

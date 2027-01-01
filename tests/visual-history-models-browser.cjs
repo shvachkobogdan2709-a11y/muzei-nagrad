@@ -9,8 +9,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await page.waitForFunction(()=>customElements.get('model-viewer'));
   for(const [id,path,w,h] of [
    ['rf-catherine','models/rf/rf-catherine-star-v2.glb',350,356],
-   ['rf-bravery','models/rf/rf-bravery-relief-v1.glb',228,409],
-   ['rf-fellowship','models/rf/rf-fellowship-relief-v1.glb',400,700],
+   ['rf-bravery','models/rf/rf-bravery-detail-v2.glb',228,409],
+   ['rf-fellowship','models/rf/rf-fellowship-detail-v2.glb',400,700],
    ['border','models/ussr/border-relief-v1.glb',486,857]
   ]){
    const dims=await page.evaluate(async path=>{const b=await (await fetch(path)).arrayBuffer(),d=new DataView(b),n=d.getUint32(12,true),j=JSON.parse(new TextDecoder().decode(b.slice(20,20+n))),i=j.images[0],v=j.bufferViews[i.bufferView],start=n+28+(v.byteOffset||0),bitmap=await createImageBitmap(new Blob([b.slice(start,start+v.byteLength)],{type:i.mimeType}));const out=[bitmap.width,bitmap.height];bitmap.close();return out;},path);
@@ -22,12 +22,27 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    }
    await page.evaluate(id=>openAward(id),id);
    await page.waitForFunction(()=>document.querySelector('#dContent [data-suv-photo] img')?.naturalWidth>0);
+   assert.equal(await page.locator('#dContent [data-suv-demo]').getAttribute('data-model-src'),path);
    if(id==='rf-catherine'){assert.match(await page.locator('#dContent [data-suv-photo]').textContent(),/Нагрудная звезда ордена/);assert.match(await page.locator('[data-model-audit]').textContent(),/Показана только нагрудная звезда ордена образца 2012 года/);}
    await page.locator('[data-suv-mode="3d"]').click();
    await page.waitForFunction(()=>document.querySelector('#dContent [data-suv-panel] model-viewer')?.loaded,{},{timeout:30000});
    assert.equal(await page.locator('#dContent [data-suv-panel] model-viewer').isVisible(),true);
    console.log('PASS browser model load',id);
    await page.evaluate(()=>closeDlg());
+  }
+  const refined=require('../docs/refinement-3d-2027-01-01.json').rows.filter(r=>r.status==='partially-refined');
+  for(const r of refined){
+   await page.evaluate(id=>openAward(id),r.id);
+   assert.equal(await page.locator('#dContent [data-suv-demo]').getAttribute('data-model-src'),r.model);
+   await page.locator('[data-suv-mode="3d"]').click();
+   await page.waitForFunction(()=>document.querySelector('#dContent [data-suv-panel] model-viewer')?.loaded,{},{timeout:30000});
+   const note=page.locator('#dContent [data-model-refinement]');
+   assert.match(await note.textContent(),/Источник уточнения модели/);
+   assert.equal(await note.locator('a').getAttribute('href'),r.source);
+   await page.locator('[data-suv-side="reverse"]').click();
+   await page.waitForFunction(()=>Math.abs(Math.abs(document.querySelector('#dContent model-viewer').getCameraOrbit().theta)-Math.PI)<0.2,{},{timeout:5000});
+   await page.evaluate(()=>closeDlg());
+   console.log('PASS detailed model and reverse',r.id);
   }
   for(const [id,degree] of [['suvorov','II'],['kutuzov','I'],['ushakov','II'],['nakhimov','I'],['glory','I'],['khmelnitsky','I'],['maternal-glory','I'],['labour-glory','I'],['service','I']]){
    await page.evaluate(id=>openAward(id),id);

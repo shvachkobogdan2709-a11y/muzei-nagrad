@@ -22,6 +22,11 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - "models/**"
+      - "*.html"
+      - "assets/museum-award-sources.js"
+      - "assets/neuroguide-tour.js"
+      - "tests/visual-history-refinement.cjs"
       - 'tests/visual-history-full-render.cjs'
       - 'tests/visual-history-render-results.test.cjs'
       - 'tests/visual-history-render-negative.cjs'
