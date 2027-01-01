@@ -178,17 +178,29 @@ for(const e of legacy){const link=new TestNode("a",e.title);link.setAttribute("h
 section.ownerDocument={createElement:tag=>new TestNode(tag)};
 require("../assets/neuroguide-ai.js").renderMuseumBibliography(section,entries);
 const root=section.querySelector("[data-museum-bibliography]");
-assert.equal(root.dataset.sourceTotal,"454");
-assert.equal(root.querySelectorAll("li").length,454);
-assert.equal(root.querySelectorAll(".mb-citation").length,454);
+assert.equal(root.dataset.sourceTotal,String(bibliography.total));
+assert.equal(root.querySelectorAll("li").length,bibliography.total);
+assert.equal(root.querySelectorAll(".mb-citation").length,bibliography.total);
 for(const citation of root.querySelectorAll(".mb-citation"))assert(citation.querySelector("p").textContent.includes("URL: https://"));
 const search=root.querySelector(".mb-search"),status=root.querySelector(".mb-status");
 for(const phrase of ["неопределённость даты учреждения ордена","ФН-507"]){
  search.value=phrase;search.events.input();assert.match(status.textContent,/Найдено [1-9]/,phrase);
 }
 search.value="несуществующееслово123";search.events.input();assert.match(status.textContent,/Ничего не найдено/);
-search.value="";search.events.input();assert.match(status.textContent,/454/);
+search.value="";search.events.input();assert(status.textContent.includes(String(bibliography.total)));
 assert(root.querySelectorAll("li").every(li=>!li.hidden));
 require("../assets/neuroguide-ai.js").renderMuseumBibliography(section,entries);
 assert.equal(section.querySelectorAll("[data-museum-bibliography]").length,1);
 console.log("PASS bibliography DOM contract, all citations, alias/locator search, empty search and idempotent render");
+
+const rfIds=["rf-hero","rf-hero-labour","rf-mother","rf-andrew","rf-merit","rf-nevsky","rf-catherine","rf-honour","rf-friendship","rf-pirogov","rf-george","rf-george-cross","rf-courage","rf-otvaga","rf-suvorov-medal","rf-bravery","rf-pushkin","rf-luka","rf-rescue","rf-defender","rf-fellowship","rf-combat-dist"];
+assert.equal(rfIds.length,22);
+for(const id of rfIds){
+ const norm=awardSources.normativeForAward(id);assert(norm,id);assert.equal(norm.checkedOn,"01.01.2027");assert(awardSources.forAward(id).some(x=>x.url===norm.url&&x.kind==="law"),id);assert(awardSources.render(id).includes("Нормативная база (сверка 01.01.2027)"),id);assert(awardSources.render(id).includes(norm.url),id);
+}
+assert.equal(awardSources.normativeForAward("imp-anna"),null);
+assert.match(awardSources.normativeForAward("rf-merit").edition,/24\.12\.2026/);
+assert.match(awardSources.normativeForAward("rf-defender").note,/ограничен расписанием/);
+assert.match(awardSources.normativeForAward("rf-combat-dist").note,/не изменяют/);
+assert.match(awardSources.forAward("rf-andrew").find(x=>x.url.includes("minjust.gov.ru")).scope,/19\.06\.2020/);
+console.log("PASS normative audit for 22 modern awards, source roles, access caveats and card rendering");

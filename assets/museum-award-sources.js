@@ -4137,6 +4137,201 @@
     if(prior){prior.reverseReference=true;prior.scope+=" "+scope;}
     else items.push({url:r.url,title:r.title,kind:r.kind,scope,reverseReference:true});
   }
+  // Normative source review, independent of the historical date of institution.
+  const normativeAudit={
+  "rf-hero": {
+    "act": "Закон РФ от 20.03.1992 № 2553-I",
+    "edition": "В базе обозначен как последняя редакция; отдельная дата редакции не указана.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_15523/fe58e4c484d58073a751af7920ec463f64e9309b/",
+    "checkedOn": "01.01.2027",
+    "note": "Закон прочитан; положение сверено по скану официальной публикации 1992 года. Прямой текст положения в правовой базе ограничен расписанием."
+  },
+  "rf-hero-labour": {
+    "act": "Указ Президента РФ от 29.03.2013 № 294",
+    "edition": "Редакция акта от 19.11.2021.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_144201/1dbfb6327c65235ddcd4a3cce1a09fcd8f24b0b7/",
+    "checkedOn": "01.01.2027",
+    "note": "Дата редакции относится к акту в целом; дата учреждения награды указывается отдельно."
+  },
+  "rf-mother": {
+    "act": "Указ Президента РФ от 15.08.2022 № 558",
+    "edition": "Текст от 15.08.2022; отдельная дата редакции на странице не обозначена.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_424448/5ec63ae1248d927cb4aa564654bec25d8789cdea/",
+    "checkedOn": "01.01.2027",
+    "note": "Дата редакции относится к акту в целом; дата учреждения награды указывается отдельно."
+  },
+  "rf-andrew": {
+    "act": "Указ Президента РФ от 07.09.2010 № 1099",
+    "edition": "Редакция акта от 24.12.2026.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/485248e8a6eef7ff393bbc88fff61bf875c1b047/",
+    "checkedOn": "01.01.2027",
+    "note": "Дата редакции относится к указу в целом, не обязательно к конкретному статуту или положению."
+  },
+  "rf-merit": {
+    "act": "Указ Президента РФ от 07.09.2010 № 1099",
+    "edition": "Редакция акта от 24.12.2026.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/ffde697c2937126499de604af3bc9df965659e85/",
+    "checkedOn": "01.01.2027",
+    "note": "Дата редакции относится к указу в целом, не обязательно к конкретному статуту или положению."
+  },
+  "rf-nevsky": {
+    "act": "Указ Президента РФ от 07.09.2010 № 1099",
+    "edition": "Редакция акта от 24.12.2026.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/90cc8f639515feab70bdd0f631c3c43f41bc594e/",
+    "checkedOn": "01.01.2027",
+    "note": "Дата редакции относится к указу в целом, не обязательно к конкретному статуту или положению."
+  },
+  "rf-catherine": {
+    "act": "Указ Президента РФ от 03.05.2012 № 573",
+    "edition": "Редакция акта от 19.11.2021.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_129201/645bb3bb47c8f1bcd3de2343c723530b58a8fe0c/",
+    "checkedOn": "01.01.2027",
+    "note": "Дата редакции относится к акту в целом; дата учреждения награды указывается отдельно."
+  },
+  "rf-honour": {
+    "act": "Указ Президента РФ от 07.09.2010 № 1099",
+    "edition": "Редакция акта от 24.12.2026.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/9a0a6c22c1956936b075b293b96081d0b5ccfa43/",
+    "checkedOn": "01.01.2027",
+    "note": "Дата редакции относится к указу в целом, не обязательно к конкретному статуту или положению."
+  },
+  "rf-friendship": {
+    "act": "Указ Президента РФ от 07.09.2010 № 1099",
+    "edition": "Редакция акта от 24.12.2026.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/358bcced934eac3dcef34570d6c357697a9ad269/",
+    "checkedOn": "01.01.2027",
+    "note": "Дата редакции относится к указу в целом, не обязательно к конкретному статуту или положению."
+  },
+  "rf-pirogov": {
+    "act": "Указ Президента РФ от 19.06.2020 № 404",
+    "edition": "Редакция акта от 01.02.2024.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_355370/8504d7fbbbff9a3a2852213d6debcc99571086ec/",
+    "checkedOn": "01.01.2027",
+    "note": "Дата редакции относится к акту в целом; дата учреждения награды указывается отдельно."
+  },
+  "rf-george": {
+    "act": "Указ Президента РФ от 07.09.2010 № 1099",
+    "edition": "Редакция акта от 24.12.2026.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/91375ebcc5eab888dccc99888ef305eb9c5a1291/",
+    "checkedOn": "01.01.2027",
+    "note": "Дата редакции относится к указу в целом, не обязательно к конкретному статуту или положению."
+  },
+  "rf-george-cross": {
+    "act": "Указ Президента РФ от 07.09.2010 № 1099",
+    "edition": "Редакция акта от 24.12.2026.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/6ab9caf8f6c2ff80391aef58a525e93a5c86b91d/",
+    "checkedOn": "01.01.2027",
+    "note": "Дата редакции относится к указу в целом, не обязательно к конкретному статуту или положению."
+  },
+  "rf-courage": {
+    "act": "Указ Президента РФ от 07.09.2010 № 1099",
+    "edition": "Редакция акта от 24.12.2026.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/362936e5650915ed93aa696294c251964bd95ad9/",
+    "checkedOn": "01.01.2027",
+    "note": "Дата редакции относится к указу в целом, не обязательно к конкретному статуту или положению."
+  },
+  "rf-otvaga": {
+    "act": "Указ Президента РФ от 07.09.2010 № 1099",
+    "edition": "Редакция акта от 24.12.2026.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/db81bf74b2c01c72b41b8e55d4c34d5ddb60fad5/",
+    "checkedOn": "01.01.2027",
+    "note": "Дата редакции относится к указу в целом, не обязательно к конкретному статуту или положению."
+  },
+  "rf-suvorov-medal": {
+    "act": "Указ Президента РФ от 07.09.2010 № 1099",
+    "edition": "Редакция акта от 24.12.2026.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/4ed54bf6e237d56329e3618e940cfc9440209874/",
+    "checkedOn": "01.01.2027",
+    "note": "Дата редакции относится к указу в целом, не обязательно к конкретному статуту или положению."
+  },
+  "rf-bravery": {
+    "act": "Указ Президента РФ от 23.03.2023 № 185",
+    "edition": "Текст от 23.03.2023; отдельная дата редакции на странице не обозначена.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_442760/73c4356ed5add0aec52a9d2c6323ec5c9909ecf5/",
+    "checkedOn": "01.01.2027",
+    "note": "Дата редакции относится к акту в целом; дата учреждения награды указывается отдельно."
+  },
+  "rf-pushkin": {
+    "act": "Указ Президента РФ от 07.09.2010 № 1099",
+    "edition": "Редакция акта от 24.12.2026.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/e512472b9acc44e68c61def03330cec23ab0ccbc/",
+    "checkedOn": "01.01.2027",
+    "note": "Дата редакции относится к указу в целом, не обязательно к конкретному статуту или положению."
+  },
+  "rf-luka": {
+    "act": "Указ Президента РФ от 19.06.2020 № 404",
+    "edition": "Редакция акта от 01.02.2024.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_355370/85b083616587dcd42aad7786ab6f66527df8d9b9/",
+    "checkedOn": "01.01.2027",
+    "note": "Дата редакции относится к акту в целом; дата учреждения награды указывается отдельно."
+  },
+  "rf-rescue": {
+    "act": "Указ Президента РФ от 07.09.2010 № 1099",
+    "edition": "Редакция акта от 24.12.2026.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/53a234927337d6c466a492beaf46dbbd4e2fc0f0/",
+    "checkedOn": "01.01.2027",
+    "note": "Дата редакции относится к указу в целом, не обязательно к конкретному статуту или положению."
+  },
+  "rf-defender": {
+    "act": "Закон РФ от 02.07.1992 № 3183-I",
+    "edition": "В базе обозначен как последняя редакция; отдельная дата редакции не указана.",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_15537/",
+    "checkedOn": "01.01.2027",
+    "note": "Оглавление закона открыто; полный текст положения сверён по исторической публикации, а прямой текст правовой базы ограничен расписанием. Не удостоверена отдельная актуальная редакция положения."
+  },
+  "rf-fellowship": {
+    "act": "Приказ Министра обороны РФ от 14.12.2017 № 777",
+    "edition": "Редакция акта от 28.11.2026 (приказ № 866).",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_288381/fde5b955adf3bdebb7cde226929701c5c7980039/",
+    "checkedOn": "01.01.2027",
+    "note": "Положение — приложение № 5; поправки № 866 не изменяют его. Публикация 21.12.2026 подтверждена реестрами; в доступной правовой базе сохранялась отметка о будущем вступлении в силу. Не делаем вывода о дате вступления поправок из этой отметки."
+  },
+  "rf-combat-dist": {
+    "act": "Приказ Министра обороны РФ от 14.12.2017 № 777",
+    "edition": "Редакция акта от 28.11.2026 (приказ № 866).",
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_288381/fd8f0cba7ca8c9f14037a474e478644610286b7f/",
+    "checkedOn": "01.01.2027",
+    "note": "Положение — приложение № 2; поправки № 866 не изменяют его. Публикация 21.12.2026 подтверждена реестрами; в доступной правовой базе сохранялась отметка о будущем вступлении в силу. Не делаем вывода о дате вступления поправок из этой отметки."
+  }
+};
+  const additionalNormativeSources={
+    "rf-hero":[
+      {url:"https://www.consultant.ru/document/cons_doc_LAW_15523/fe58e4c484d58073a751af7920ec463f64e9309b/",title:"Закон РФ от 20.03.1992 № 2553-I — текст закона",kind:"law",scope:"Учреждение звания и медали; в правовой базе указана последняя редакция."},
+      {url:"https://www.consultant.ru/document/cons_doc_LAW_15523/eef894ee4fb761782237085ff4614d4370e11596/",title:"Положение о звании Героя Российской Федерации — правовая база",kind:"law",scope:"Доступ к полному тексту по расписанию; в карточке также приведён скан официальной публикации 1992 года."}
+    ],
+    "rf-defender":[
+      {url:"https://www.consultant.ru/document/cons_doc_LAW_15537/",title:"Закон РФ от 02.07.1992 № 3183-I — последняя редакция (оглавление)",kind:"law",scope:"Подтверждена связь закона с положением и описанием медали."},
+      {url:"https://www.consultant.ru/document/cons_doc_LAW_15537/feb5df26f94375ce3734c1d11c37f7742ace6e70/",title:"Положение о медали «Защитнику свободной России» — правовая база",kind:"law",scope:"Доступ к полному тексту по расписанию; параллельно приведена историческая публикация закона."}
+    ],
+    "rf-combat-dist":[
+      {url:"https://www.consultant.ru/document/cons_doc_LAW_288381/fd8f0cba7ca8c9f14037a474e478644610286b7f/",title:"Положение о медали «За боевые отличия» — приложение № 2 к приказу № 777",kind:"law",scope:"Ведомственное положение; поправки № 866 от 28.11.2026 не меняют приложение № 2."}
+    ]
+  };
+  for(const [id,items] of Object.entries(additionalNormativeSources)){
+    for(const r of items)if(!refs[id].some(x=>x.url===r.url))refs[id].push(r);
+  }
+  for(const [id,entry] of Object.entries(normativeAudit)){
+    const items=refs[id],primary=items.find(r=>r.url===entry.url);
+    if(!primary)throw new Error("Missing normative source: "+id);
+    primary.scope+=" Нормативная сверка: "+entry.act+". "+entry.edition+" "+entry.note;
+    for(const r of items){
+      if(r.url==="https://minjust.gov.ru/ru/documents/7992/"){
+        r.title="Минюст России — указ № 1099 (редакция по 19.06.2020)";
+        r.scope+=" Исторический снимок редакции по 19.06.2020; для современных норм используйте актуализированный текст.";
+      }
+      if(r.url==="https://www.consultant.ru/document/cons_doc_LAW_19204/"){
+        r.scope+=" Исторический акт восстановления; прежние статут и описание утратили силу в 2010 году.";
+      }
+      if(r.url==="https://base.garant.ru/6317946/")r.scope+=" Исторический акт; не заменяет современное положение.";
+      if(r.url.includes("cons_doc_LAW_400765/"))r.scope+=" Акт внесения изменений; не самостоятельная сводная редакция.";
+      if(r.url==="https://rusorden.ru/?nr=law&nt=3183-1")r.scope+=" Историческая публикация полного закона и положения; не самостоятельное подтверждение последней редакции.";
+    }
+  }
+  function normativeForAward(id){const entry=normativeAudit[id];return entry?{...entry}:null;}
+  function renderNormative(id){
+    const entry=normativeForAward(id);
+    return entry?'<p class="reference-note"><strong>Нормативная база (сверка '+escape(entry.checkedOn)+'):</strong> <a href="'+escape(entry.url)+'" target="_blank" rel="noopener noreferrer">'+escape(entry.act)+'</a>. '+escape(entry.edition)+' '+escape(entry.note)+'</p>':"";
+  }
   function hasSourcedReverse(id){return Object.prototype.hasOwnProperty.call(reverseReferences,id);}
   function renderReverse(id){const r=reverseReferences[id];if(!r)return "";return '<p class="zoom-hint"><a href="'+escape(r.url)+'" target="_blank" rel="noopener noreferrer">Источник реконструкции оборота</a>: '+escape(r.description)+'</p>';}
   const category={archive:0,law:0,museum:1,study:3,list:3};
@@ -4180,7 +4375,7 @@
   }
   function render(id){
     const items=forAward(id);
-    return '<div class="award-references"><p>Документы и справочные материалы по награде:</p>'+items.map(r=>'<div class="award-reference"><span class="reference-kind">'+escape(describeReference(r).type)+'</span><a href="'+escape(r.url)+'" target="_blank" rel="noopener noreferrer">'+escape(r.title)+'</a><small class="reference-bibliography">'+escape(describeReference(r).location)+'</small><small>'+escape(r.scope)+'</small>'+(r.locator?'<small class="reference-locator">'+escape(locatorText(r.locator))+' — '+escape(r.locator.basis)+'</small>':"")+'</div>').join("")+'<p class="reference-note">Ссылки относятся к истории награды и не удостоверяют подлинность конкретного предмета или все сведения карточки. Шифры и инвентарные номера относятся только к указанному внешнему документу или музейному аналогу; номера школьных предметов не устанавливаются по этим источникам. Цифровые реконструкции не являются музейными сканами. Если итоговое число награждений не подтверждено доступным источником, оно не приводится. Государственные и ведомственные награды различаются; для современных наград проверяйте действующую редакцию документа.</p><a href="#sources">Общая библиография музея</a></div>';
+    return '<div class="award-references"><p>Документы и справочные материалы по награде:</p>'+renderNormative(id)+items.map(r=>'<div class="award-reference"><span class="reference-kind">'+escape(describeReference(r).type)+'</span><a href="'+escape(r.url)+'" target="_blank" rel="noopener noreferrer">'+escape(r.title)+'</a><small class="reference-bibliography">'+escape(describeReference(r).location)+'</small><small>'+escape(r.scope)+'</small>'+(r.locator?'<small class="reference-locator">'+escape(locatorText(r.locator))+' — '+escape(r.locator.basis)+'</small>':"")+'</div>').join("")+'<p class="reference-note">Ссылки относятся к истории награды и не удостоверяют подлинность конкретного предмета или все сведения карточки. Шифры и инвентарные номера относятся только к указанному внешнему документу или музейному аналогу; номера школьных предметов не устанавливаются по этим источникам. Цифровые реконструкции не являются музейными сканами. Если итоговое число награждений не подтверждено доступным источником, оно не приводится. Государственные и ведомственные награды различаются; для современных наград проверяйте действующую редакцию документа.</p><a href="#sources">Общая библиография музея</a></div>';
   }
   function renderVisual(id){
     const items=forAward(id).filter(r=>r.visualReference);
@@ -4188,7 +4383,7 @@
     const link=r=>'<a href="'+escape(r.url)+'" target="_blank" rel="noopener">'+escape(r.title)+'</a>';
     return '<details class="zoom-hint"><summary>Официальный рисунок'+(items.length>1?' / степени и детали':'')+'</summary><p>Нормативный образец для сравнения с 3D-моделью:</p>'+items.map(r=>'<p>'+link(r)+'</p>').join('')+'</details>';
   }
-  const api={forAward,sourceEntries,describeReference,render,renderVisual,hasSourcedReverse,renderReverse};
+  const api={forAward,normativeForAward,sourceEntries,describeReference,render,renderVisual,hasSourcedReverse,renderReverse};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   if(root)root.museumAwardSources=api;
 })(typeof window!=="undefined"?window:null);
