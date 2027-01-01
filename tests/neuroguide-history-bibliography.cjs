@@ -102,3 +102,13 @@ for(const id of ["imp-george-cross","imp-george-medal"]){
 }
 assert(awardSources.forAward("imp-george-cross").find(e=>e.url==="https://catalog.sammlung.ru/?page_id=296").scope.includes("ЖМ и БМ"));
 console.log("PASS museum link replacement and accurate Sammlung source scope");
+
+// Link audit pass 4: same document and same catalogue object, precise labels.
+const decree442="https://www.consultant.ru/document/cons_doc_LAW_3257/";
+for(const id of ["friendship","rf-friendship"]){const e=awardSources.forAward(id).find(e=>e.url===decree442);assert(e?.scope.includes("Не действующее положение"));}
+assert(!actual.some(e=>e.url==="https://base.garant.ru/5138890/"||e.url==="https://collectiononline.kreml.ru/en/entity/OBJECT/12802"));
+assert(actual.some(e=>e.url==="https://collectiononline.kreml.ru/entity/OBJECT/12802"));
+assert(actual.some(e=>e.url===decree442));
+assert(historyEntries.find(e=>e.url==="https://www.metmuseum.org/art/collection/search/256217")?.title.includes("кольцо"));
+assert(awardSources.forAward("rf-combat-dist").some(e=>e.title.includes("28.11.2026")));
+console.log("PASS fourth link audit canonical objects, historical act and label corrections");

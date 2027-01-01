@@ -173,9 +173,9 @@ function createMuseumPassageSearch(kb){
    Facts are stored with links to museums, archives and official honours institutions. */
 function createMuseumHistoryGuide(){
   const sources={
-    egypt:["Музей Квинсленда — «Золото почёта» Древнего Египта","https://www.museum.qld.gov.au/kurilpa/discovering-ancient-egypt-self-guided-tours/auslan-tour/04-cast-of-relief-from-the-tomb-of-horemheb"],
+    egypt:["Музей Квинсленда — слепок рельефа Хоремхеба и «Золото почёта»","https://www.museum.qld.gov.au/kurilpa/discovering-ancient-egypt-self-guided-tours/auslan-tour/04-cast-of-relief-from-the-tomb-of-horemheb"],
     roman:["English Heritage — знаки отличия римских воинов","https://production.english-heritage.org.uk/visit/inspire-me/life-as-a-roman-soldier-in-britain/"],
-    romanMuseum:["Метрополитен-музей — римские фалеры","https://www.metmuseum.org/art/collection/search/256217"],
+    romanMuseum:["Метрополитен-музей — кольцо с портретом Августа; сведения о римских фалерах","https://www.metmuseum.org/art/collection/search/256217"],
     medieval:["Музей Почётного легиона — история орденов","https://www.legiondhonneur.fr/en/le-musee/collections"],
     finland:["Официальные ордена Финляндии — история и знаки орденов","https://ritarikunnat.fi/wp-content/uploads/2021/03/guide_to_the_orders_and_decorations.pdf"],
     france:["Большая канцелярия Почётного легиона — история и принципы","https://www.legiondhonneur.fr/en/les-decorations/les-decorations-francaises/la-legion-dhonneur/founding-principles-and-history"],
@@ -187,7 +187,7 @@ function createMuseumHistoryGuide(){
     empire1721:["Президентская библиотека — принятие Петром I императорского титула (1721)","https://www.prlib.ru/history/619684"],
     ussr1922:["Президентская библиотека — Декларация и Договор об образовании СССР (1922)","https://www.prlib.ru/node/1417130"],
     endImperial:["В. Г. Бурков — Российские государственные символы, ликвидация прежних знаков отличия","https://history.ru/uploads/media/default/0001/09/aa6d4188562e6e4505aca1eafc1cc48a549ae666.pdf"],
-    peter:["Государственный исторический музей — учреждение первого российского ордена","https://nav.shm.ru/exhibits/3404/"],
+    peter:["Государственный исторический музей — памятная медаль об учреждении первого российского ордена","https://nav.shm.ru/exhibits/3404/"],
     soviet:["Государственный исторический музей — первые награды советской власти","https://tula.shm.ru/event/lekciya-pervye-nagrady-sovetskoj-vlasti/"],
     redBanner:["Президентская библиотека — учреждение ордена Красного Знамени","https://www.prlib.ru/history/619544"],
     labour:["Президентская библиотека — архив статута ордена Трудового Красного Знамени","https://www.prlib.ru/item/1788299"],
