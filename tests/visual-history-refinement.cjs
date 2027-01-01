@@ -1,6 +1,8 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const refs=require('../assets/museum-award-sources.js');
 const manifest=require('../docs/refinement-3d-2027-01-01.json');
+const batch2=require('../docs/refinement-3d-2027-01-01-batch2.json');
+const revised=new Set(batch2.rows.filter(r=>r.status==='partially-refined').map(r=>r.id));
 const prior=require('../docs/audit-3d-2027-01-01.json');
 function parse(path){
  const b=fs.readFileSync(path),n=b.readUInt32LE(12);
@@ -14,7 +16,7 @@ assert.equal(changed.filter(x=>x.nominalWidthMm).length,11);
 for(const row of manifest.rows){
  const historical=prior.rows.find(r=>r.id===row.id);
  assert.equal(row.previousModel,historical.model);assert.equal(row.previousGitBlob,historical.gitBlob);
- if(row.status==='unchanged'){assert.equal(row.model,row.previousModel);assert.equal(row.gitBlob,row.previousGitBlob);assert.equal(refs.hasModelRefinement(row.id),false);continue;}
+ if(row.status==='unchanged'){assert.equal(row.model,row.previousModel);assert.equal(row.gitBlob,row.previousGitBlob);assert.equal(refs.hasModelRefinement(row.id),revised.has(row.id));continue;}
  const {j:a,bin:ab}=parse(row.previousModel),{j:b,bin:bb}=parse(row.model);
  assert(bb.subarray(0,ab.length).equals(ab),row.id+' original binary preserved');
  for(const k of ['images','textures','materials','accessors','bufferViews'])assert.deepEqual((b[k]||[]).slice(0,(a[k]||[]).length),a[k]||[],row.id+' '+k);

@@ -8,7 +8,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await page.addScriptTag({url:'http://127.0.0.1:8765/node_modules/@google/model-viewer/dist/model-viewer.min.js',type:'module'});
   await page.waitForFunction(()=>customElements.get('model-viewer'));
   for(const [id,path,w,h] of [
-   ['rf-catherine','models/rf/rf-catherine-star-v2.glb',350,356],
+   ['rf-catherine','models/rf/rf-catherine-detail-v3.glb',350,356],
    ['rf-bravery','models/rf/rf-bravery-detail-v2.glb',228,409],
    ['rf-fellowship','models/rf/rf-fellowship-detail-v2.glb',400,700],
    ['border','models/ussr/border-relief-v1.glb',486,857]
@@ -30,7 +30,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    console.log('PASS browser model load',id);
    await page.evaluate(()=>closeDlg());
   }
-  const refined=require('../docs/refinement-3d-2027-01-01.json').rows.filter(r=>r.status==='partially-refined');
+  const refined=['refinement-3d-2027-01-01.json','refinement-3d-2027-01-01-batch2.json'].flatMap(f=>require('../docs/'+f).rows.filter(r=>r.status==='partially-refined'));
   for(const r of refined){
    await page.evaluate(id=>openAward(id),r.id);
    assert.equal(await page.locator('#dContent [data-suv-demo]').getAttribute('data-model-src'),r.model);
