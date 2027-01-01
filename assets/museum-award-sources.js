@@ -4332,6 +4332,72 @@
     const entry=normativeForAward(id);
     return entry?'<p class="reference-note"><strong>Нормативная база (сверка '+escape(entry.checkedOn)+'):</strong> <a href="'+escape(entry.url)+'" target="_blank" rel="noopener noreferrer">'+escape(entry.act)+'</a>. '+escape(entry.edition)+' '+escape(entry.note)+'</p>':"";
   }
+  // Source links for the versioned model refinements; separate from the catalogue bibliography.
+  const modelRefinements={
+  "red-star": {
+    "url": "https://exponat-online.ru/exhibit/100147/",
+    "description": "Добавлено условное двухстрочное клеймо «МОНЕТНЫЙ ДВОР» по аналогии с музейным экземпляром позднего типа КККМ ОФ 11643/2, НУМ 6711; индивидуальный номер не воспроизведён. Точный вариант штампа и крепление не атрибутированы."
+  },
+  "rf-mother": {
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_424448/ec33e361898293e38ee6d22b9b7309f233a8d28b/",
+    "description": "Уточнены горизонтальная булавка банта и ушко подвески; точные размеры и оборот знака ещё не реконструированы."
+  },
+  "rf-otvaga": {
+    "url": "https://www.mos.ru/upload/documents/files/3503/1YkazPrezidentaRFot07092010N1099%28redot10052024%29.pdf#page=169",
+    "description": "Добавлено отдельное соединительное ушко; диаметр 34 мм. Оборот без индивидуального номера, не точная копия."
+  },
+  "rf-pushkin": {
+    "url": "https://www.mos.ru/upload/documents/files/3503/1YkazPrezidentaRFot07092010N1099%28redot10052024%29.pdf#page=174",
+    "description": "Уточнён оборот с факсимильной подписью по официальному рисунку; добавлено ушко. Диаметр 32 мм."
+  },
+  "rf-luka": {
+    "url": "https://m.minobrnauki.gov.ru/action/awardpolicy/npa/1.2%20%D0%A3%D0%BA%D0%B0%D0%B7%20%D0%9F%D1%80%D0%B5%D0%B7%D0%B8%D0%B4%D0%B5%D0%BD%D1%82%D0%B0%20%D0%A0%D0%A4%20%E2%84%96%20404%20%D0%9E%D0%B1%20%D0%BE%D1%80%D0%B4%D0%B5%D0%BD%D0%B5%20%D0%9F%D0%B8%D1%80%D0%BE%D0%B3%D0%BE%D0%B2%D0%B0%20%D0%B8%20%D0%BC%D0%B5%D0%B4%D0%B0%D0%BB%D0%B8%20%D0%9B%D1%83%D0%BA%D0%B8%20%D0%9A%D1%80%D1%8B%D0%BC%D1%81%D0%BA%D0%BE%D0%B3%D0%BE.pdf#page=11",
+    "description": "Уточнён оборот с девизом, щитом и ветвями по официальному рисунку; добавлено ушко. Диаметр 32 мм."
+  },
+  "rf-honour": {
+    "url": "https://www.mos.ru/upload/documents/files/3503/1YkazPrezidentaRFot07092010N1099%28redot10052024%29.pdf#page=157",
+    "description": "Добавлено отдельное соединительное ушко; ширина знака 42 мм. Оборот без индивидуального номера, не точная копия."
+  },
+  "rf-george-cross": {
+    "url": "https://www.mos.ru/upload/documents/files/3503/1YkazPrezidentaRFot07092010N1099%28redot10052024%29.pdf#page=166",
+    "description": "Реконструкция IV степени: серебристый знак без банта, вензель и обозначение степени на обороте, ушко. Ширина 34 мм; не атрибуция отдельного экземпляра."
+  },
+  "rf-rescue": {
+    "url": "https://www.mos.ru/upload/documents/files/3503/1YkazPrezidentaRFot07092010N1099%28redot10052024%29.pdf#page=178",
+    "description": "Уточнены надпись и полувенок оборота по официальному рисунку; добавлено ушко. Диаметр 32 мм."
+  },
+  "rf-defender": {
+    "url": "https://www.mos.ru/upload/documents/files/3503/1YkazPrezidentaRFot07092010N1099%28redot10052024%29.pdf#page=175",
+    "description": "Уточнены рисунок здания, баррикад и надпись оборота; добавлено ушко. Диаметр 34 мм."
+  },
+  "rf-merit": {
+    "url": "https://www.mos.ru/upload/documents/files/3503/1YkazPrezidentaRFot07092010N1099%28redot10052024%29.pdf#page=144",
+    "description": "Уточнены горизонтальная булавка и основа крепления нагрудной звезды; ориентир размера — звезда I степени 82 мм. Не атрибуция экземпляра и не полный комплект."
+  },
+  "rf-george": {
+    "url": "https://www.mos.ru/upload/documents/files/3503/1YkazPrezidentaRFot07092010N1099%28redot10052024%29.pdf#page=137",
+    "description": "Уточнены вензель на обороте знака, ушко и вертикальная булавка звезды. Степень не атрибутирована, чересплечная лента не представлена."
+  },
+  "rf-combat-dist": {
+    "url": "https://minjust.consultant.ru/files/38109/preview/26",
+    "description": "Уточнены эмблема и круговая надпись оборота образца 2017 года; добавлено ушко. Диаметр 32 мм."
+  },
+  "rf-andrew": {
+    "url": "https://www.mos.ru/upload/documents/files/3503/1YkazPrezidentaRFot07092010N1099%28redot10052024%29.pdf#page=134",
+    "description": "Уточнён девиз на белой ленте оборота знака. Цепь, прочие детали и компоновка остаются условными."
+  },
+  "rf-bravery": {
+    "url": "https://www.consultant.ru/document/cons_doc_LAW_442760/0d257d2578e6df9132eb2447f181d62e8fac7ae6/",
+    "description": "Фотомодель I степени: добавлено отдельное соединительное ушко; диаметр 32 мм. Оборот без индивидуального номера, не точная копия."
+  },
+  "rf-fellowship": {
+    "url": "https://minjust.consultant.ru/files/38109/preview/33",
+    "description": "Уточнены эмблема и круговая надпись оборота образца 2017 года; добавлено ушко. Диаметр 32 мм."
+  }
+};
+  function hasModelRefinement(id){return Object.prototype.hasOwnProperty.call(modelRefinements,id);}
+  function modelRefinementNote(id){return hasModelRefinement(id)?modelRefinements[id].description:"";}
+  function renderModelRefinement(id){if(!hasModelRefinement(id))return "";const r=modelRefinements[id];return '<p class="zoom-hint" data-model-refinement><a href="'+escape(r.url)+'" target="_blank" rel="noopener noreferrer">Источник уточнения модели</a>: '+escape(r.description)+'</p>';}
   function hasSourcedReverse(id){return Object.prototype.hasOwnProperty.call(reverseReferences,id);}
   function renderReverse(id){const r=reverseReferences[id];if(!r)return "";return '<p class="zoom-hint"><a href="'+escape(r.url)+'" target="_blank" rel="noopener noreferrer">Источник реконструкции оборота</a>: '+escape(r.description)+'</p>';}
   const category={archive:0,law:0,museum:1,study:3,list:3};
@@ -4383,7 +4449,7 @@
     const link=r=>'<a href="'+escape(r.url)+'" target="_blank" rel="noopener">'+escape(r.title)+'</a>';
     return '<details class="zoom-hint"><summary>Официальный рисунок'+(items.length>1?' / степени и детали':'')+'</summary><p>Нормативный образец для сравнения с 3D-моделью:</p>'+items.map(r=>'<p>'+link(r)+'</p>').join('')+'</details>';
   }
-  const api={forAward,normativeForAward,sourceEntries,describeReference,render,renderVisual,hasSourcedReverse,renderReverse};
+  const api={forAward,normativeForAward,sourceEntries,describeReference,render,renderVisual,hasSourcedReverse,renderReverse,hasModelRefinement,modelRefinementNote,renderModelRefinement};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   if(root)root.museumAwardSources=api;
 })(typeof window!=="undefined"?window:null);

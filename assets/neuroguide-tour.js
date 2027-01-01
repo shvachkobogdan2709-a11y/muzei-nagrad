@@ -159,6 +159,8 @@
     $("ngtArtNote").textContent="Условная схема экспоната";
   }
   function modelNote(a){
+    const refinement=window.museumAwardSources?.modelRefinementNote?.(a.id);
+    if(refinement)return refinement+" Учебная реконструкция; глубина и толщина приблизительны, не музейный скан.";
     const special={
       "gold-star":"Учебная модель медали «Золотая Звезда»: на обороте присутствует надпись; исторический номер и точные размеры клейма не воспроизведены.",
       "hammer":"Геометрическая реконструкция без фототекстуры: лицевой знак и оборотные детали стилизованы.",
