@@ -1,0 +1,26 @@
+name: Prepare pinned 3D viewer
+on:
+  push:
+    branches: [prepare-viewer-4-1-0]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          npm pack @google/model-viewer@4.1.0 --json > package-info.json
+          tar -xzf google-model-viewer-4.1.0.tgz
+          mkdir artifact
+          cp package/dist/model-viewer.min.js artifact/
+          cp package/LICENSE artifact/
+          cp package-info.json artifact/
+          sha256sum artifact/model-viewer.min.js artifact/LICENSE
+          grep -o 'sourceMappingURL=.*' artifact/model-viewer.min.js | tail -c 150 || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: model-viewer-4.1.0
+          path: artifact/
