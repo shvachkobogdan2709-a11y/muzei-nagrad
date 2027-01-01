@@ -68,3 +68,12 @@ assert(actual.some(e=>e.url===stanislaus.url));
 assert(!actual.some(e=>e.url==="https://www.prlib.ru/node/355260"));
 assert(awardSources.render("imp-stanislav").includes("Историческая открытка"));
 console.log("PASS St Stanislaus postcard source classification");
+
+// Confirm that both newly sourced records reach the exhibit and aggregate library.
+for (const [id,type,value] of [["hammer","archive","ГА РФ. Ф. Р-7523, оп. 67асс, д. 56, л. 2"],["labour-valor","account","КП 3732; инв. 373"]]) {
+ const source=awardSources.forAward(id).find(e=>e.locator?.value===value);
+ assert(source && source.locator.type===type,id);
+ assert(awardSources.render(id).includes(value),id);
+ assert(actual.find(e=>e.url===source.url)?.locators.some(l=>l.includes(value)),id);
+}
+console.log("PASS two new archival and museum-account locators");
