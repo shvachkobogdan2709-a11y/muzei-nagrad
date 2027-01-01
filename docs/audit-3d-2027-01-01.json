@@ -1,0 +1,1194 @@
+{
+  "date": "2027-01-01",
+  "baseCommit": "b537d95e5563ce82abfd0e3e8c3d1abccecd43e1",
+  "method": "Обзор 136 ортографических рендеров действовавших 68 GLB и 2 ракурсов исправленной модели; источниковая типологическая сверка, не экспертиза экземпляров.",
+  "counts": {
+    "models": 68,
+    "sssr": 46,
+    "rf": 22,
+    "sourceRelief": 26,
+    "attributedReversePhoto": 1,
+    "detailsNotFullyAttributed": 7,
+    "conditional": 34
+  },
+  "rows": [
+    {
+      "id": "rf-suvorov-medal",
+      "name": "Медаль Суворова",
+      "model": "suvorov-model.glb",
+      "gitBlob": "9a6d57e2be81a26190f069083afcb39fd081ff03",
+      "front": "Портрет, цвет ленты и круглая форма узнаваемы.",
+      "reverse": "Две перекрещённые фигуры видны; под ними мелкая маркировка, номер конкретного экземпляра не проверен.",
+      "classification": "detailed",
+      "sources": [
+        {
+          "title": "Описание медали Суворова",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/a1ea90ed4753d040ebfb6303c520a4ff11f8c29e/"
+        },
+        {
+          "title": "Официальный рисунок — медаль Суворова",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/abd762fddbeec0ddbdccf6ec5e183244b76f3f97/"
+        }
+      ]
+    },
+    {
+      "id": "gold-star",
+      "name": "Медаль «Золотая Звезда»",
+      "model": "gold-star-model-v3.glb",
+      "gitBlob": "427e92ec2e40c6b98a308652016a237fd5cb1a9d",
+      "front": "Звезда с пятью двугранными лучами и красной колодкой.",
+      "reverse": "Надпись «ГЕРОЙ СССР» видна, серийный номер не подтверждён.",
+      "classification": "detailed",
+      "sources": [
+        {
+          "title": "Музей Победы — медаль «Золотая Звезда»",
+          "url": "https://victorymuseum.ru/about/museum-collection/numismatics/medal-zolotaya-zvezda-geroya-sovetskogo-soyuza/"
+        },
+        {
+          "title": "Республиканский музей боевой славы — медаль «Золотая Звезда»",
+          "url": "https://rmbs-ufa.ru/ru/novosti/medal-zolotaya-zvezda"
+        }
+      ]
+    },
+    {
+      "id": "hammer",
+      "name": "Медаль «Серп и Молот»",
+      "model": "hammer-and-sickle-model.glb",
+      "gitBlob": "a4f1c60fbb2c6c8d7c692b8e84654cca69dce14e",
+      "front": "Пять лучей, серп и молот и красная колодка, условный объём.",
+      "reverse": "Видна надпись «ГЕРОЙ СОЦИАЛИСТИЧЕСКОГО ТРУДА»; индивидуальный номер не подтверждён.",
+      "classification": "detailed",
+      "sources": [
+        {
+          "title": "Музей истории города Иркутска — описание медали «Серп и Молот»",
+          "url": "https://irkmuseum.ru/archives/19073"
+        }
+      ]
+    },
+    {
+      "id": "lenin",
+      "name": "Орден Ленина",
+      "model": "order-of-lenin-model-v2.glb",
+      "gitBlob": "121a612d2c30e348985ccd1b993b5ab483b17eb9",
+      "front": "Портретный медальон с колосьями и красным знаменем; поздний тип с пятиугольной колодкой.",
+      "reverse": "Есть фотографическая детализация и мелкие отметки, происхождение и номера не установлены.",
+      "classification": "detailed",
+      "sources": [
+        {
+          "title": "Артефакт — орден Ленина, Поронайский краеведческий музей",
+          "url": "https://ar.culture.ru/ru/subject/orden-lenina-sssr"
+        }
+      ]
+    },
+    {
+      "id": "october",
+      "name": "Орден Октябрьской Революции",
+      "model": "october-revolution-model.glb",
+      "gitBlob": "9c8a099ffdba4cdbc7fae53c94404c4869245f8b",
+      "front": "Красная звезда, центральная «Аврора», красная лента с узкими полосами.",
+      "reverse": "Видны элементы оборота и отметки; нельзя подтвердить конкретное клеймо, номер и способ крепления.",
+      "classification": "detailed",
+      "sources": [
+        {
+          "title": "Каталог наград — орден Октябрьской Революции",
+          "url": "https://www.nagrada.moscow/base/shownagr/21/full"
+        }
+      ]
+    },
+    {
+      "id": "patriotic",
+      "name": "Орден Отечественной войны",
+      "model": "patriotic-war-first-class-1942.glb",
+      "gitBlob": "d9583f19ae14c92be924177a00bd5f5563937453",
+      "front": "Золотистые промежуточные лучи — I степень; ранняя подвесная версия.",
+      "reverse": "Видны конструктивные детали и крепёж раннего образца; маркировка не атрибутирована.",
+      "classification": "detailed",
+      "sources": [
+        {
+          "title": "ГИМ Южного Урала — ордена Отечественной войны в музее",
+          "url": "https://chelmuseum.ru/science/articles/ordena-otechestvennoj-vojny-v-fondah-istoricheskogo-muzeya-yuzhnogo-urala/"
+        }
+      ]
+    },
+    {
+      "id": "labour-banner",
+      "name": "Орден Трудового Красного Знамени",
+      "model": "order-red-banner-labour.glb",
+      "gitBlob": "c6fe8980fac17d562e12474cc50303390ef136f0",
+      "front": "Зубчатое колесо, гербовая композиция с красным знаменем, голубая колодка позднего типа.",
+      "reverse": "Есть видимые отверстия/метки; клеймо, номер и конкретный экземпляр не удостоверены.",
+      "classification": "detailed",
+      "sources": [
+        {
+          "title": "Рисунок и описание ордена Трудового Красного Знамени — Президентская библиотека",
+          "url": "https://www.prlib.ru/node/1788331"
+        }
+      ]
+    },
+    {
+      "id": "red-star",
+      "name": "Орден Красной Звезды",
+      "model": "models/ussr/red-star-relief-v1.glb",
+      "gitBlob": "8e673fd1031c2c508625b6a3a9aa33c1ccc8b213",
+      "front": "Пять красных лучей, центральный щит с красноармейцем.",
+      "reverse": "Условная гладкая звезда и гайка; клеймо/номер не показаны.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Осинниковский городской краеведческий музей — орден Красной Звезды",
+          "url": "https://ar.culture.ru/ru/subject/orden-krasnoy-zvezdy-11"
+        }
+      ]
+    },
+    {
+      "id": "nevsky",
+      "name": "Орден Александра Невского",
+      "model": "models/ussr/nevsky-relief-v1.glb",
+      "gitBlob": "65697542b7c26f13cdcdba3aa45ab768b1efa940",
+      "front": "Красная звезда на лучистом фоне, профиль Невского, окружающие детали узнаваемы.",
+      "reverse": "Упрощённая винтовая гайка; номер, клеймо и точная конструкция не воспроизведены.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Журнал «Коллекция» — публикация указа от 29 июля 1942 года",
+          "url": "https://sammlung.ru/?page_id=15109"
+        }
+      ]
+    },
+    {
+      "id": "ushakov",
+      "name": "Орден Ушакова",
+      "model": "models/ussr/ushakov-relief-v1.glb",
+      "gitBlob": "ab2daf54fdb3ba3a212d1ea4662f40c6fac3f08e",
+      "front": "Якорь и цепь вокруг портрета, золотистая звезда — II степень по предыдущей сверке UV.",
+      "reverse": "Условная гайка; отсутствует подтверждённая маркировка.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Музей Победы — орден Ушакова I и II степени",
+          "url": "https://victorymuseum.ru/about/museum-collection/numismatics/orden-ushakova-i-i-ii-stepeni/"
+        }
+      ]
+    },
+    {
+      "id": "nakhimov",
+      "name": "Орден Нахимова",
+      "model": "models/ussr/nakhimov-relief-v1.glb",
+      "gitBlob": "7d605fe55ef92ae49805a2d17e46e4882c5b0627",
+      "front": "Портрет и красные вставки, золотистые лучи — I степень по предыдущей сверке.",
+      "reverse": "Условная гайка; отсутствует подтверждённая маркировка.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Музей Победы — орден Нахимова I и II степени",
+          "url": "https://victorymuseum.ru/about/museum-collection/numismatics/orden-nakhimova-i-i-ii-stepeni/"
+        }
+      ]
+    },
+    {
+      "id": "glory",
+      "name": "Орден Славы",
+      "model": "models/ussr/glory-relief-v1.glb",
+      "gitBlob": "cae6007a43ad30b99e6076104caf60ecc4092227",
+      "front": "Золотистая пятиконечная звезда, башня Кремля и лента — I степень.",
+      "reverse": "Гладкая условная звезда с упрощённой колодкой, нет проверенного номера/клейма.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Указ от 8 ноября 1943 года об учреждении ордена Славы",
+          "url": "https://base.garant.ru/70822596/"
+        }
+      ]
+    },
+    {
+      "id": "red-banner",
+      "name": "Орден Красного Знамени",
+      "model": "models/ussr/red-banner-relief-v1.glb",
+      "gitBlob": "1961682ba2fa5449415c11b5202fb2202235fbcc",
+      "front": "Красное знамя, центральная композиция и поздняя колодка; по рендеру конкретный выпуск не атрибутируется.",
+      "reverse": "Гладкая условная основа, нет подтверждённых отметок.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Орден Красного Знамени — Музей Победы",
+          "url": "https://victorymuseum.ru/about/museum-collection/numismatics/orden-krasnogo-znameni/"
+        }
+      ]
+    },
+    {
+      "id": "honour",
+      "name": "Орден «Знак Почёта»",
+      "model": "models/ussr/honour-relief-v1.glb",
+      "gitBlob": "9ae393800399b60f41604050b0c09935118f62f4",
+      "front": "Овальный знак с фигурами и знамёнами, соответствие типу «Знак Почёта».",
+      "reverse": "Оборот упрощён, нет проверенных отверстий, клейма и номера.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Указ Президиума ВС СССР от 28 декабря 1988 г. — статут и описание ордена Почёта",
+          "url": "https://rubitnet.ru/USSR/Normative-legal-acts-of-the-USSR/usr_15350.php"
+        }
+      ]
+    },
+    {
+      "id": "suvorov",
+      "name": "Орден Суворова",
+      "model": "models/ussr/suvorov-relief-v1.glb",
+      "gitBlob": "5086b0efa234070a8a888a885b1f8a9b8807fa71",
+      "front": "Лучистая золотистая звезда, портрет, без маленькой красной звезды — II степень.",
+      "reverse": "Схематичная винтовая гайка, маркировка и конструкция не удостоверены.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Орден Суворова II степени — Музей Победы",
+          "url": "https://www.victorymuseum.ru/about/museum-collection/numismatics/orden-suvorova-ii-stepeni/"
+        }
+      ]
+    },
+    {
+      "id": "khmelnitsky",
+      "name": "Орден Богдана Хмельницкого",
+      "model": "models/ussr/khmelnitsky-relief-v1.glb",
+      "gitBlob": "ba9e3a90ffebd3c5554ae8d44bb6dd0da13f9031",
+      "front": "Портрет, золотистые и серебристые лучи — I степень по ранее проверенной UV-выборке.",
+      "reverse": "Схематичная гайка, маркировка и конкретный тип не удостоверены.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Указ от 10 октября 1943 года об учреждении ордена Богдана Хмельницкого — ГАРАНТ",
+          "url": "https://base.garant.ru/70822602/"
+        }
+      ]
+    },
+    {
+      "id": "kutuzov",
+      "name": "Орден Кутузова",
+      "model": "models/ussr/kutuzov-relief-v2.glb",
+      "gitBlob": "292f7fbe9dec21eb879708e103dbfc72861f0d6a",
+      "front": "Золотистая звезда, венок и портрет — I степень; ранее уточнена фронтальная текстура.",
+      "reverse": "Сплошной условный оборот без крепления и проверенных отметок.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Указ от 29 июля 1942 года и уточнённое описание орденов",
+          "url": "https://base.garant.ru/70822606/"
+        }
+      ]
+    },
+    {
+      "id": "victory",
+      "name": "Орден «Победа»",
+      "model": "models/ussr/victory-relief-v1.glb",
+      "gitBlob": "28585adda172e05eb2f79c799d29cfa024c31946",
+      "front": "Красные лучи с обрамлением, центральная башня; фототекстура не доказывает материал.",
+      "reverse": "Условная гайка и жесткий контур; крепёж и маркировка экземпляра не подтверждены.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Музей-заповедник имени В. К. Арсеньева — орден «Победа»",
+          "url": "https://www.arseniev.org/orden-pobeda/"
+        }
+      ]
+    },
+    {
+      "id": "friendship",
+      "name": "Орден Дружбы народов",
+      "model": "models/ussr/friendship-relief-v1.glb",
+      "gitBlob": "c1e29b677e844caf6e02f418da0d603d692571db",
+      "front": "Герб в центре, звезда, цветная лента и венок узнаваемы.",
+      "reverse": "Гладкая условная поверхность; нет проверенных номера/клейма.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Орден Дружбы народов — Музей Министерства транспорта",
+          "url": "https://museum.mintrans.ru/exposition/state-rewards/6"
+        }
+      ]
+    },
+    {
+      "id": "mother",
+      "name": "Орден «Мать-героиня»",
+      "model": "models/ussr/mother-relief-v1.glb",
+      "gitBlob": "46e330c23750b662a0c97b00a274de9bce78a9dd",
+      "front": "Золотая звезда на серебристой основе и именная красная фигурная колодка.",
+      "reverse": "Условная основа и крепление; номер и клеймо не удостоверены.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Указ от 18 августа 1944 года — положение о звании «Мать-героиня» и материнских наградах",
+          "url": "https://base.garant.ru/57500932/"
+        }
+      ]
+    },
+    {
+      "id": "personal-courage",
+      "name": "Орден «За личное мужество»",
+      "model": "models/ussr/personal-courage-relief-v1.glb",
+      "gitBlob": "22b480b5279f2a2fc152e259f2c149c7df52bfeb",
+      "front": "Щит с названием, лучистый знак и колодка.",
+      "reverse": "Гладкий оборот без проверенных отметок.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "«На боевом посту», 1989, № 3 — указ от 28.12.1988, статут и описание ордена «За личное мужество»",
+          "url": "https://rosguard.gov.ru/uploads/2023/01/19893.pdf#page=9"
+        }
+      ]
+    },
+    {
+      "id": "courage",
+      "name": "Медаль «За отвагу»",
+      "model": "models/ussr/courage-relief-v1.glb",
+      "gitBlob": "74089107a9341232d8b883e1813be73daf2beefa",
+      "front": "Три самолёта, название, танк, поздняя серая колодка с синими полосами.",
+      "reverse": "Гладкий оборот допустим для поздней безномерной разновидности; конкретный выпуск и крепление не установлены.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Музей Победы — медаль «За отвагу»",
+          "url": "https://victorymuseum.ru/about/museum-collection/numismatics/medal-za-otvagu/"
+        }
+      ]
+    },
+    {
+      "id": "merit",
+      "name": "Медаль «За боевые заслуги»",
+      "model": "models/ussr/merit-relief-v1.glb",
+      "gitBlob": "b22351fa855ea6addd7edd96e108ebf2ddfc37b2",
+      "front": "Надпись «СССР», название и скрещённые символы, поздняя колодка.",
+      "reverse": "Музейные образцы имеют гладкий оборот (ранние также номер); модель не атрибутируется конкретному варианту.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Военно-медицинский музей — «За боевые заслуги», ВММ КП ОФ-81536",
+          "url": "https://exponat-online.ru/exhibit/5321446"
+        },
+        {
+          "title": "Тацинский музей — ранние номерные и поздние безномерные выпуски",
+          "url": "https://exponat-online.ru/exhibit/17728186/"
+        }
+      ]
+    },
+    {
+      "id": "partisan",
+      "name": "Медаль «Партизану Отечественной войны»",
+      "model": "models/ussr/partisan-relief-v2.glb",
+      "gitBlob": "7f36f08e328e2794dc4f0102cbbbda3c49e9256c",
+      "front": "Совмещённые профили, круглая медаль; степень по цвету не подтверждаем.",
+      "reverse": "Серп и молот над надписью «За нашу Советскую Родину» реконструированы.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Ведомости Верховного Совета СССР, 1943, № 6 — Научная библиотека ТГУ",
+          "url": "https://sun.tsu.ru/mminfo/2020/000462771/1943/1943_006.pdf#page=1"
+        }
+      ]
+    },
+    {
+      "id": "victory-medal",
+      "name": "Медаль «За победу над Германией»",
+      "model": "models/ussr/victory-medal-relief-v2.glb",
+      "gitBlob": "63767e3749f04a55cb767dcd13a372427d8a40e9",
+      "front": "Профиль Сталина, чёрно-оранжевая лента и круглый знак.",
+      "reverse": "Круговая надпись и центральный текст с датами, нижняя звезда присутствуют.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Энциклопедия Музея Победы — медаль «За победу над Германией»",
+          "url": "https://encyclopedia.pp1.victorymuseum.ru/awards/121"
+        }
+      ]
+    },
+    {
+      "id": "berlin",
+      "name": "Медаль «За взятие Берлина»",
+      "model": "models/ussr/berlin-relief-v2.glb",
+      "gitBlob": "4125945925586292caf353860c03dcfe5fff8b62",
+      "front": "Название «За взятие Берлина», полувенок, разноцветная лента.",
+      "reverse": "Дата 2 мая 1945 и звезда внизу присутствуют.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Журнал «Коллекция» — публикация документа об учреждении медалей 1945 года",
+          "url": "https://sammlung.ru/?page_id=37284"
+        },
+        {
+          "title": "Историческое описание: Медаль «За взятие Берлина»",
+          "url": "https://rosguard.gov.ru/uploads/2017/06/052016.pdf#page=41"
+        }
+      ]
+    },
+    {
+      "id": "koenigsberg",
+      "name": "Медаль «За взятие Кёнигсберга»",
+      "model": "models/ussr/koenigsberg-relief-v2.glb",
+      "gitBlob": "0c901ce08d8a65b9490fec33dd12ee21cf2d326d",
+      "front": "Круглая медаль с названием, лента чёрно-зелёная.",
+      "reverse": "Звезда над датой 10 апреля 1945 присутствует.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Каталог наград — медаль «За взятие Кёнигсберга»",
+          "url": "https://www.nagrada.moscow/base/shownagr/769/full"
+        },
+        {
+          "title": "Историческое описание: Медаль «За взятие Кёнигсберга»",
+          "url": "https://exponat-online.ru/exhibit/7138982/"
+        }
+      ]
+    },
+    {
+      "id": "japan",
+      "name": "Медаль «За победу над Японией»",
+      "model": "models/ussr/japan-relief-v2.glb",
+      "gitBlob": "721e23d8ddb12a157b9d7c56bf86b5a76d5778cd",
+      "front": "Портрет Сталина и надпись, красно-бело-жёлтая лента.",
+      "reverse": "Звезда над датой 3 сентября 1945 присутствует.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Медаль «За победу над Японией» — Музей Победы",
+          "url": "https://victorymuseum.ru/about/museum-collection/numismatics/medal-za-pobedu-nad-yaponiey/"
+        },
+        {
+          "title": "Музейное описание медали «За победу над Японией»",
+          "url": "https://veimmuseum.ru/news/detail.php?ELEMENT_ID=2167"
+        }
+      ]
+    },
+    {
+      "id": "twenty",
+      "name": "Медаль «Двадцать лет Победы»",
+      "model": "models/ussr/twenty-relief-v2.glb",
+      "gitBlob": "047489dc839a43532b471996dd734d3e24d68677",
+      "front": "Фигура воина-освободителя и даты, юбилейная лента.",
+      "reverse": "Круговая надпись, XX и лучистая звезда присутствуют; точный рисунок приближён.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Юбилейная медаль «Двадцать лет Победы» — Артефакт — музейный каталог",
+          "url": "https://ar.culture.ru/ru/subject/yubileynaya-medal-20-let-pobedy-v-vov"
+        },
+        {
+          "title": "Нормативное описание: Медаль «Двадцать лет Победы»",
+          "url": "https://ru.wikisource.org/wiki/Указ_Президиума_ВС_СССР_от_07.05.1965_№_3545-VI"
+        }
+      ]
+    },
+    {
+      "id": "leningrad",
+      "name": "Медаль «За оборону Ленинграда»",
+      "model": "models/ussr/leningrad-relief-v2.glb",
+      "gitBlob": "ba2df21b098d7b50ad6c4da5923e0f330f3464af",
+      "front": "Группа защитников, круглая надпись и светлая лента с зелёной полосой.",
+      "reverse": "Серп и молот и надпись о Советской Родине присутствуют.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Артефакт — медаль «За оборону Ленинграда»",
+          "url": "https://ar.culture.ru/ru/subject/medal-za-oboronu-leningrada-5"
+        },
+        {
+          "title": "Историческое описание: Медаль «За оборону Ленинграда»",
+          "url": "https://sammlung.ru/?page_id=56930"
+        }
+      ]
+    },
+    {
+      "id": "stalingrad",
+      "name": "Медаль «За оборону Сталинграда»",
+      "model": "models/ussr/stalingrad-relief-v2.glb",
+      "gitBlob": "d5ab4cf1c2bfa9a850f7d99d4f2a4248f44c5922",
+      "front": "Группа защитников и название, светлая лента с красной полосой.",
+      "reverse": "Серп и молот и надпись о Советской Родине присутствуют.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Тацинский историко-краеведческий музей — медаль «За оборону Сталинграда» (Артефакт)",
+          "url": "https://ar.culture.ru/ru/subject/medal-za-oboronu-stalingrada-4"
+        },
+        {
+          "title": "Историческое описание: Медаль «За оборону Сталинграда»",
+          "url": "https://sammlung.ru/?page_id=56930"
+        }
+      ]
+    },
+    {
+      "id": "sevastopol",
+      "name": "Медаль «За оборону Севастополя»",
+      "model": "models/ussr/sevastopol-relief-v2.glb",
+      "gitBlob": "99c010caf9135ff731183811dc7ac6236c6210da",
+      "front": "Два профиля защитников, круговая композиция и светлая лента с синей полосой.",
+      "reverse": "Серп и молот и надпись о Советской Родине присутствуют.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Медаль за оборону Севастополя — Государственный Русский музей",
+          "url": "https://rusmuseumvrm.ru/data/collections/numismatics/med.a-4101/index.php"
+        },
+        {
+          "title": "Историческое описание: Медаль «За оборону Севастополя»",
+          "url": "https://sammlung.ru/?page_id=56930"
+        }
+      ]
+    },
+    {
+      "id": "odessa",
+      "name": "Медаль «За оборону Одессы»",
+      "model": "models/ussr/odessa-relief-v2.glb",
+      "gitBlob": "c2542c6281184ae8969bb254a0c9fa7400449ae2",
+      "front": "Две фигуры защитников, круговая композиция, светлая лента с голубой полосой.",
+      "reverse": "Серп и молот и надпись о Советской Родине присутствуют.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Музейный фонд Украины — медаль «За оборону Одессы»",
+          "url": "https://museum.mincult.gov.ua/collections/medal-za-oboronu-odesi"
+        },
+        {
+          "title": "Историческое описание: Медаль «За оборону Одессы»",
+          "url": "https://sammlung.ru/?page_id=56930"
+        }
+      ]
+    },
+    {
+      "id": "kiev",
+      "name": "Медаль «За оборону Киева»",
+      "model": "models/ussr/kiev-relief-v2.glb",
+      "gitBlob": "beefc05c33ea0deec793cc831c0b8ec81f5a789f",
+      "front": "Группа защитников и здание на фоне, круглая медаль с названием.",
+      "reverse": "Серп и молот и надпись о Советской Родине присутствуют.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Указ об учреждении медали «За оборону Киева» — цифровая копия",
+          "url": "https://bort85185.spb.ru/upload/memory80/Ukaz_Kiev.pdf"
+        },
+        {
+          "title": "Нормативное описание: Медаль «За оборону Киева»",
+          "url": "https://bort85185.spb.ru/upload/memory80/Ukaz_Kiev.pdf#page=2"
+        }
+      ]
+    },
+    {
+      "id": "labour-valor",
+      "name": "Медаль «За трудовую доблесть»",
+      "model": "models/ussr/labour-valor-relief-v2.glb",
+      "gitBlob": "a5bf9266a67037adb8e9e697ae7948b9cf09e6b0",
+      "front": "Красная звезда и серп с молотом, название; отличается от «За трудовое отличие».",
+      "reverse": "Надпись «ТРУД В СССР — ДЕЛО ЧЕСТИ» присутствует.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Указ об учреждении медали «За трудовую доблесть» — ГАРАНТ",
+          "url": "https://base.garant.ru/70822592/"
+        },
+        {
+          "title": "Историческое описание: Медаль «За трудовую доблесть»",
+          "url": "https://m.bigenc.ru/vault/373565e19c215de5d2fe0430b197432b.pdf#page=5"
+        }
+      ]
+    },
+    {
+      "id": "labour-distinction",
+      "name": "Медаль «За трудовое отличие»",
+      "model": "models/ussr/labour-distinction-relief-v2.glb",
+      "gitBlob": "0e21e2fc9dae49be8ee0ba01b537086ca612b059",
+      "front": "Серп и молот, буквы СССР и название без большой красной звезды.",
+      "reverse": "Надпись «ТРУД В СССР — ДЕЛО ЧЕСТИ» присутствует.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Указ об учреждении медали «За трудовое отличие» — ГАРАНТ",
+          "url": "https://base.garant.ru/70822590/"
+        },
+        {
+          "title": "Историческое описание: Медаль «За трудовое отличие»",
+          "url": "https://m.bigenc.ru/vault/373565e19c215de5d2fe0430b197432b.pdf#page=5"
+        }
+      ]
+    },
+    {
+      "id": "home-front",
+      "name": "Медаль «За доблестный труд в Великой Отечественной войне»",
+      "model": "models/ussr/home-front-relief-v2.glb",
+      "gitBlob": "4a44adc1bfcf4c179ad3a766b1631448f95d8d72",
+      "front": "Портрет Сталина, соответствующая цветная лента.",
+      "reverse": "Видны круговая надпись о труде, центральный текст и звезда.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Историческое описание: Медаль «За доблестный труд в Великой Отечественной войне»",
+          "url": "https://ar.culture.ru/ru/subject/medal-za-doblestnyy-trud-v-vov-1"
+        }
+      ]
+    },
+    {
+      "id": "virgin",
+      "name": "Медаль «За освоение целинных земель»",
+      "model": "models/ussr/virgin-relief-v2.glb",
+      "gitBlob": "693cbba5c27d68d09fd402c7a6339575d6842dc5",
+      "front": "Комбайн на поле и элеватор, зелёная лента с жёлтыми полосами.",
+      "reverse": "Колосья, кукуруза, лучи и символы отображены условным рельефом.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Медаль за освоение целинных земель — Уватский краеведческий музей",
+          "url": "https://www.uvatmuseum.kultura-to.ru/index.php/vystavka-odnogo-predmeta/808-medal-za-osvoenie-tselinnykh-zemel"
+        },
+        {
+          "title": "Историческое описание: Медаль «За освоение целинных земель»",
+          "url": "https://exponat-online.ru/exhibit/15189099/"
+        }
+      ]
+    },
+    {
+      "id": "drowning",
+      "name": "Медаль «За спасение утопающих»",
+      "model": "models/ussr/drowning-relief-v2.glb",
+      "gitBlob": "08877b487042181a73e0c7bacce6bb1b71171a1f",
+      "front": "Сюжет спасения на воде и голубая полосатая лента.",
+      "reverse": "Серп и молот, ветвь и СССР отображены; форма ветви стилизована.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Историческое описание: Медаль «За спасение утопающих»",
+          "url": "https://www.gosnagrada.ru/historyutop.htm"
+        }
+      ]
+    },
+    {
+      "id": "veteran",
+      "name": "Медаль «Ветеран труда»",
+      "model": "models/ussr/veteran-relief-v2.glb",
+      "gitBlob": "2bc7a09097a1cdad8060040e0d8841ff182c2c3d",
+      "front": "СССР, серп и молот, ветвь и название, полосатая колодка.",
+      "reverse": "Надпись «За долголетний добросовестный труд» присутствует.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Каталог наград — медаль «Ветеран труда»",
+          "url": "https://nagrada.moscow/base/shownagr/145/full"
+        },
+        {
+          "title": "Историческое описание: Медаль «Ветеран труда»",
+          "url": "https://azretsultan.kz/rus/medal-veteran-truda/"
+        }
+      ]
+    },
+    {
+      "id": "maternal-glory",
+      "name": "Орден «Материнская слава»",
+      "model": "models/ussr/maternal-glory-relief-v1.glb",
+      "gitBlob": "17466bc1be86f13f114b73b64e823c51ee74c05e",
+      "front": "Фигура матери и ребёнка, красное знамя — I степень по предыдущей UV-сверке.",
+      "reverse": "Гладкий условный оборот без клейма/номера, крепление упрощено.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Указ от 18 августа 1944 года о материнских наградах",
+          "url": "https://base.garant.ru/70822524/"
+        }
+      ]
+    },
+    {
+      "id": "labour-glory",
+      "name": "Орден Трудовой Славы",
+      "model": "models/ussr/labour-glory-relief-v1.glb",
+      "gitBlob": "662b494d4046067154d0c915b40946037f9b9755",
+      "front": "Промышленные мотивы, красная эмаль и золотистые лучи — I степень по прежней UV-сверке.",
+      "reverse": "Условный оборот без клейма, номера и точного крепления.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Указ Президиума ВС СССР от 18.01.1974 № 5380-VIII",
+          "url": "https://rags.ru/documents/dop_documents/65/preys/0/ukaz.html"
+        }
+      ]
+    },
+    {
+      "id": "service",
+      "name": "Орден «За службу Родине в Вооружённых Силах СССР»",
+      "model": "models/ussr/service-relief-v1.glb",
+      "gitBlob": "86e8a95a00f31f3892c7cda480c81f786b2e1fb1",
+      "front": "Восьмиконечный знак, якорь, крылья, золотистые детали — I степень по UV-сверке.",
+      "reverse": "Условная гайка, отсутствуют проверенные маркировки.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Указ Президиума ВС СССР от 28.10.1974 № 480-IX — статут и описание",
+          "url": "https://internet-law.ru/documents/dop_documents/65/preys/0/ukaz_88504.html"
+        }
+      ]
+    },
+    {
+      "id": "arctic",
+      "name": "Медаль «За оборону Советского Заполярья»",
+      "model": "models/ussr/arctic-relief-v2.glb",
+      "gitBlob": "8efc842049071ba6b395691bb030b3106843d0e5",
+      "front": "Зимняя фигура защитника, круглая надпись и светло-голубая лента.",
+      "reverse": "Серп и молот и надпись о Советской Родине присутствуют.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Кольская энциклопедия — медаль «За оборону Советского Заполярья»",
+          "url": "https://ke-culture.gov-murman.ru/slovnik/?ELEMENT_ID=94570"
+        },
+        {
+          "title": "Историческое описание: Медаль «За оборону Советского Заполярья»",
+          "url": "https://artillery-museum.ru/assets/files/buklet-ordena-varuant-.pdf#page=24"
+        }
+      ]
+    },
+    {
+      "id": "moscow",
+      "name": "Медаль «За оборону Москвы»",
+      "model": "models/ussr/moscow-relief-v2.glb",
+      "gitBlob": "228a16d1b81ee57bc517e9b65984e2fe461d62f2",
+      "front": "Круглая композиция с защитниками, Кремлём, красными полосами ленты.",
+      "reverse": "Серп и молот и надпись о Советской Родине присутствуют.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Нормативное описание: Медаль «За оборону Москвы»",
+          "url": "https://www.lib.tsu.ru/mminfo/2020/000462771/1944/1944_025.pdf#page=1"
+        }
+      ]
+    },
+    {
+      "id": "caucasus",
+      "name": "Медаль «За оборону Кавказа»",
+      "model": "models/ussr/caucasus-relief-v2.glb",
+      "gitBlob": "fc0f75c73d779a7c102d3a57acb05a208f91485e",
+      "front": "Горный пейзаж и круговая надпись; многоцветная лента.",
+      "reverse": "Серп и молот и надпись о Советской Родине присутствуют.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Государственный исторический музей Южного Урала — оборонные медали",
+          "url": "https://chelmuseum.ru/science/articles/oboronnye-medali-velikoj-otechestvennoj-vojny-v-fondah-muzeya/"
+        },
+        {
+          "title": "Нормативное описание: Медаль «За оборону Кавказа»",
+          "url": "https://www.lib.tsu.ru/mminfo/2020/000462771/1944/1944_025.pdf#page=1"
+        }
+      ]
+    },
+    {
+      "id": "border",
+      "name": "Медаль «За отличие в охране государственной границы СССР»",
+      "model": "models/ussr/border-relief-v1.glb",
+      "gitBlob": "553848ab36477393457b69029dd29047c1dbad3c",
+      "front": "Пограничник и столб, зелёно-красная лента по атрибутированной фотографии.",
+      "reverse": "Атрибутированный снимок с названием и рельефным оформлением; колодка условна, снимки могут быть разных экземпляров.",
+      "classification": "photo",
+      "sources": [
+        {
+          "title": "Архив РИА Новости №775416 — Д. Чернов, 1 ноября 1966",
+          "url": "https://commons.wikimedia.org/wiki/File:RIAN_archive_775416_Medal_%22For_Distinction_in_Guarding_the_State_Border_of_the_USSR%22_(cropped).jpg"
+        },
+        {
+          "title": "Wikimedia Commons — фото оборотной стороны, Fdutil, 7 апреля 2012",
+          "url": "https://commons.wikimedia.org/wiki/File:Soviet_border_guard_medal_reverse.jpg"
+        }
+      ]
+    },
+    {
+      "id": "rf-hero",
+      "name": "Медаль «Золотая Звезда» Героя Российской Федерации",
+      "model": "models/rf/rf-hero-relief-v2.glb",
+      "gitBlob": "3e460d33b08d1db664d2e3c7f2c1b3be644e6b62",
+      "front": "Золотистая звезда с двугранными лучами, прямоугольная трёхцветная колодка.",
+      "reverse": "Надпись «ГЕРОЙ РОССИИ» с бортиком есть; индивидуальный номер намеренно отсутствует.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Описание медали «Золотая Звезда» — КонсультантПлюс",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_15523/cc6b54f55b09ac341b6c30458e97a7ff381f3068/"
+        },
+        {
+          "title": "Официальный рисунок — Золотая Звезда",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/6acc50f209a7f8d09561fa7031c5e82b3bbb7ad4/"
+        }
+      ]
+    },
+    {
+      "id": "rf-hero-labour",
+      "name": "Медаль «Герой Труда Российской Федерации»",
+      "model": "models/rf/rf-hero-labour-relief-v2.glb",
+      "gitBlob": "9dceda7c495830f01ef12fe81267d324ca0e0dac",
+      "front": "Золотистая звезда с гербом, трёхцветная колодка.",
+      "reverse": "Надпись с названием награды есть; номер намеренно отсутствует.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Описание медали «Герой Труда Российской Федерации»",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_144201/8fa12fca769796e30b96f7f12385d8869d0cbbdc/"
+        },
+        {
+          "title": "Официальный рисунок — Герой Труда",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_144201/a71273fdbdf11b25a3d3dc82516968dbd0ac3fcd/"
+        }
+      ]
+    },
+    {
+      "id": "rf-mother",
+      "name": "Звание «Мать-героиня»",
+      "model": "models/rf/rf-mother-relief-v1.glb",
+      "gitBlob": "6c57269da012105a271095b6887bc64669df3c1b",
+      "front": "Звезда с красным медальоном и гербом, бант-триколор.",
+      "reverse": "Условный гладкий оборот; номер не воспроизведён, устройство крепления не удостоверено.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Описание ордена «Мать-героиня»",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_424448/ec33e361898293e38ee6d22b9b7309f233a8d28b/"
+        },
+        {
+          "title": "Официальный рисунок — Мать-героиня",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_424448/b4dd2c6cebe95c18d2ee3281add76081fc91052c/"
+        }
+      ]
+    },
+    {
+      "id": "rf-otvaga",
+      "name": "Медаль «За отвагу»",
+      "model": "models/rf/rf-otvaga-relief-v1.glb",
+      "gitBlob": "19025fd74cacb4d63e2ed6d40149d8d730cbc47b",
+      "front": "Круг с профильными символами и названием, без СССР, серая колодка.",
+      "reverse": "На нормативном образце предусмотрен номер; условный оборот без номера, крепление не удостоверено.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Описание медали «За отвагу»",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/65a7c8950e28f695665b715769a08cd1b70e5864/"
+        },
+        {
+          "title": "Официальный рисунок — медаль «За отвагу»",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/9c7fd6256a43ed02765d52415ea3b9c233a9f91d/"
+        }
+      ]
+    },
+    {
+      "id": "rf-pushkin",
+      "name": "Медаль Пушкина",
+      "model": "models/rf/rf-pushkin-relief-v1.glb",
+      "gitBlob": "ab40e54a9b36dbf5ff06016d54b9b698b36058a2",
+      "front": "Профиль Пушкина, лазоревая лента с золотистой полосой.",
+      "reverse": "Не показаны подпись Пушкина и номер; необходима реконструкция.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Описание медали Пушкина",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/7f3bdd69f545cb9d7318b086f7e50c579a0bb688/"
+        },
+        {
+          "title": "Официальный рисунок — медаль Пушкина",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/fca199cf7f2afd7c8719831b9c69024043f6c9d5/"
+        }
+      ]
+    },
+    {
+      "id": "rf-luka",
+      "name": "Медаль Луки Крымского",
+      "model": "models/rf/rf-luka-relief-v1.glb",
+      "gitBlob": "620ac756e4eb0d95cfd13773c1fc51161d9e3866",
+      "front": "Портрет, название и красная лента со светлыми полосами.",
+      "reverse": "Нет девиза, ветвей и медицинского щита; требуется реконструкция.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Описание медали Луки Крымского",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_355370/a24814cff289f92463e41eb684235f74fa64894d/"
+        },
+        {
+          "title": "Официальный рисунок — медаль Луки Крымского",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_355370/1416426c0487a4b0f69c7889ab882515086d597c/"
+        }
+      ]
+    },
+    {
+      "id": "rf-nevsky",
+      "name": "Орден Александра Невского",
+      "model": "models/rf/rf-nevsky-relief-v2.glb",
+      "gitBlob": "cff3deae34019477774045a57fbd5d5acf75d94f",
+      "front": "Рубиновый крест, орлы, центральная конная фигура.",
+      "reverse": "Девиз «За труды и Отечество» присутствует; номер не вымышлен.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Описание ордена Александра Невского",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/14e481e6ee1d6a058ef01b1a789d47eeecf0950a/"
+        },
+        {
+          "title": "Официальный рисунок — знак",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/2f4123237cf486f5c8e52971b7185467f1aafa47/"
+        }
+      ]
+    },
+    {
+      "id": "rf-honour",
+      "name": "Орден Почёта",
+      "model": "models/rf/rf-honour-relief-v1.glb",
+      "gitBlob": "5785ade432c5121c4d1942ac9df39ff95f123db7",
+      "front": "Восьмиконечный эмалевый крест с гербом и венком.",
+      "reverse": "Нормативно предусмотрен номер; условная основа без номера и точного крепежа.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Описание ордена Почёта",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/041f3a1dc9d718dcf75dc838ed45e19e6ee24c56/"
+        },
+        {
+          "title": "Официальный рисунок — знак",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/23d837e0106f0888e0c57d39b3f3431618b20f74/"
+        }
+      ]
+    },
+    {
+      "id": "rf-friendship",
+      "name": "Орден Дружбы",
+      "model": "models/rf/rf-friendship-relief-v2.glb",
+      "gitBlob": "adbdb9bbc249aac8d0a043b46285f45f3fc70b47",
+      "front": "Пятилучевая звезда, глобус и зелёный венок.",
+      "reverse": "Рельефный девиз «Мир и дружба» присутствует; номер не вымышлен.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Описание ордена Дружбы",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/ea7c8ca0f312c9bda33466e60f8920f0d7419f0d/"
+        },
+        {
+          "title": "Официальный рисунок — знак",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/858979c6fc876f3826bf6c28975029e4e7ba6184/"
+        }
+      ]
+    },
+    {
+      "id": "rf-pirogov",
+      "name": "Орден Пирогова",
+      "model": "models/rf/rf-pirogov-relief-v2.glb",
+      "gitBlob": "a3fdaf067a198c0079d017c542fbf8a9f042c9bc",
+      "front": "Портрет в медальоне красного креста, верхняя эмблема.",
+      "reverse": "Девиз присутствует, но мелкий; глубина и оформление приближённые, номер не вымышлен.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Описание ордена Пирогова",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_355370/a58f348141274170e0a1de363d77a258bdf23e8c/"
+        },
+        {
+          "title": "Официальный рисунок — орден Пирогова",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_355370/25daf02b711ea7a1ca5e1843ac0642d66f92bdbe/"
+        }
+      ]
+    },
+    {
+      "id": "rf-george-cross",
+      "name": "Знак отличия «Георгиевский крест»",
+      "model": "models/rf/rf-george-cross-relief-v1.glb",
+      "gitBlob": "f6d53a321478c9acc8d24fbc3021347bcf9b0639",
+      "front": "Крест с центральным изображением Георгия и чёрно-оранжевой лентой; степень по модели не удостоверена.",
+      "reverse": "Нет вензеля СГ, обозначения степени и номера; необходима историческая детализация.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Описание Георгиевского Креста",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/dd82551a01325b31ff501a366819e70b0e697210/"
+        },
+        {
+          "title": "Официальный рисунок — I степень",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/9ecd8343d50e1414da9beb6c8a4af21ef11a8fed/"
+        }
+      ]
+    },
+    {
+      "id": "rf-courage",
+      "name": "Орден Мужества",
+      "model": "models/rf/rf-courage-relief-v2.glb",
+      "gitBlob": "23eed37c45b43036e20db9921791e7b4f9f6b7d6",
+      "front": "Равноконечный серебристый крест с лучами и гербом.",
+      "reverse": "Надпись «МУЖЕСТВО» и бортик присутствуют, номер намеренно отсутствует.",
+      "classification": "sourced",
+      "sources": [
+        {
+          "title": "Описание ордена Мужества",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/c02eeb9c10400756a309a79009eef666607db611/"
+        },
+        {
+          "title": "Официальный рисунок — знак",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/149370a9d5e0ba088b3fdc5149a5103aeb6bca94/"
+        }
+      ]
+    },
+    {
+      "id": "rf-rescue",
+      "name": "Медаль «За спасение погибавших»",
+      "model": "models/rf/rf-rescue-relief-v1.glb",
+      "gitBlob": "76a3dfcf8d63ca6d43b82e3fbbb88d91a6aac9b9",
+      "front": "Круглая медаль с изображением ордена Мужества.",
+      "reverse": "Нет полувенка, названия и номера; необходимо уточнить оборот.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Описание медали «За спасение погибавших»",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/6d01b4746b7178ed8daa2fc12df9d6e6b11008d6/"
+        },
+        {
+          "title": "Официальный рисунок — медаль «За спасение погибавших»",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/10c926194da3634a98ddb337b34085634e096bd4/"
+        }
+      ]
+    },
+    {
+      "id": "rf-defender",
+      "name": "Медаль «Защитнику свободной России»",
+      "model": "models/rf/rf-defender-relief-v1.glb",
+      "gitBlob": "20dce77c9768fe363e1d62808becbc404bbb1d77",
+      "front": "Круглая медаль с крестом, ветвями, героем и датой; двухчастная лента.",
+      "reverse": "Не показаны Дом Советов, баррикады и название; необходимо уточнение по образцу 1992 года.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Закон РФ от 2 июля 1992 года № 3183-I — публикация с описанием",
+          "url": "https://rusorden.ru/?nr=law&nt=3183-1"
+        },
+        {
+          "title": "Официальный рисунок — медаль «Защитнику свободной России»",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/840cd04490c61965428b07eb5f13f2da70174688/"
+        }
+      ]
+    },
+    {
+      "id": "rf-merit",
+      "name": "Орден «За заслуги перед Отечеством»",
+      "model": "models/rf/rf-merit-relief-v1.glb",
+      "gitBlob": "4826c0579f2922bd245487e6e3be88316ea958dd",
+      "front": "Показана только нагрудная звезда с гербовым медальоном; знак и лента отсутствуют.",
+      "reverse": "На звезде предусмотрен номер; оборот условный, крепление не удостоверено.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Описание ордена «За заслуги перед Отечеством»",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/99c1013091b6b1b83edd9e5efda84a92ff483b2f/"
+        },
+        {
+          "title": "Официальный рисунок — I степень — знак",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/e03febcc694cf17f398a1854d2756e23ef09a845/"
+        }
+      ]
+    },
+    {
+      "id": "rf-catherine",
+      "name": "Орден Святой великомученицы Екатерины",
+      "model": "models/rf/rf-catherine-star-v2.glb",
+      "gitBlob": "3b22927bf0cf230f63045033438983f385b19277",
+      "previousModel": "models/rf/rf-catherine-relief-v1.glb",
+      "previousBlob": "11dbb4d3fce74d3e2c13003860fa49621f8e8513",
+      "front": "Исходная модель: имперский бант с девизом «За любовь и Отечество» — ошибочная эпоха. Заменена на современную нагрудную звезду с гербом и девизом «За милосердие»; знак и лента не показаны.",
+      "reverse": "Исходный оборот условный. Новый оборот звезды с приближённой булавкой, без вымышленного номера.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Описание ордена Святой великомученицы Екатерины",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_129201/8ef210fd09167e7de13ea077aed7902e6d6b3eff/"
+        },
+        {
+          "title": "Официальный рисунок — знак",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_129201/ebb788cb015c12bb7fe6371936dfe53331213200/"
+        },
+        {
+          "title": "Рисунок звезды в указе № 573, с. 9 PDF",
+          "url": "https://adm.gov10.ru/upload/iblock/470/hudw5lgvcdast4xho411mknlc0w7gfba/Ukaz_Prezidenta_RF_ot_03.05.2012_N_573_red._ot_19.11.2021_.pdf#page=9"
+        }
+      ]
+    },
+    {
+      "id": "rf-george",
+      "name": "Орден Святого Георгия",
+      "model": "models/rf/rf-george-relief-v1.glb",
+      "gitBlob": "0164bc2299c0126d4e890691cf81d6dff9dc0df0",
+      "front": "Показаны крест и звезда; лента полного комплекта отсутствует, конкретная степень не утверждается.",
+      "reverse": "Нет вензеля СГ на кресте, номеров и точного крепления отдельных частей.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Описание ордена Святого Георгия",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/d52f392eb9b2c703f579d638fa95bbdee332bd32/"
+        },
+        {
+          "title": "Официальный рисунок — I степень — знак",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/bf3f2559a14cef184b0a18effe8639df5cc26950/"
+        }
+      ]
+    },
+    {
+      "id": "rf-combat-dist",
+      "name": "Медаль «За боевые отличия»",
+      "model": "models/rf/rf-combat-dist-relief-v1.glb",
+      "gitBlob": "220c07f07d654b284838f3d218681af76b4103db",
+      "front": "Название, виды техники и лента образца 2017 года узнаваемы.",
+      "reverse": "Нет ведомственной эмблемы; уточнить по приказу № 777.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Приказ Минобороны № 777 — рисунок и описание медали «За боевые отличия»",
+          "url": "https://base.garant.ru/71857282/6f7e05a819ffc1f355e245db28220780/"
+        }
+      ]
+    },
+    {
+      "id": "rf-andrew",
+      "name": "Орден Святого апостола Андрея Первозванного",
+      "model": "models/rf/rf-andrew-relief-v1.glb",
+      "gitBlob": "8124e4fb2b274c91e5e54cc4ffb96339daac79b6",
+      "front": "Цепь, звезда, знак и лента схематичны; детали звеньев требуют проверки.",
+      "reverse": "Нет девиза на белой ленте оборота знака и номеров; цепь условная.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Описание ордена Андрея Первозванного — КонсультантПлюс",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/196f60cdba975e428393e82297bd8e3a21f18c73/"
+        },
+        {
+          "title": "Официальный рисунок — знак",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_104589/f95efa3f9ce926c1dfdd29e0469759b5b45f76d2/"
+        }
+      ]
+    },
+    {
+      "id": "rf-bravery",
+      "name": "Медаль «За храбрость»",
+      "model": "models/rf/rf-bravery-relief-v1.glb",
+      "gitBlob": "cf7ca04c56778deef6fd5bef2c8c06abb359296e",
+      "front": "Золотистый круг с крестом и эмблемой, I степень по официальному рисунку.",
+      "reverse": "Нормативный номер намеренно отсутствует, крепление не удостоверено.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Описание медали «За храбрость»",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_442760/0d257d2578e6df9132eb2447f181d62e8fac7ae6/"
+        },
+        {
+          "title": "Официальный рисунок — I степень",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_442760/df08065e4e48bf02763615cdd81abda1804e8636/"
+        }
+      ]
+    },
+    {
+      "id": "rf-fellowship",
+      "name": "Медаль «За укрепление боевого содружества»",
+      "model": "models/rf/rf-fellowship-relief-v1.glb",
+      "gitBlob": "6e634c61dd507ccc17acb6a3ca6dfc4517ee65c4",
+      "front": "Композиция щита и лента с двумя разными половинами — ведомственный образец 2017 года.",
+      "reverse": "Нет эмблемы и названия ведомства; необходимо уточнение.",
+      "classification": "conditional",
+      "sources": [
+        {
+          "title": "Приказ Минобороны № 777 — описание медали «За укрепление боевого содружества»",
+          "url": "https://www.consultant.ru/document/cons_doc_LAW_288381/30027d93cc146bbaa156b4b0f57340ea89bea4be/"
+        }
+      ]
+    }
+  ]
+}

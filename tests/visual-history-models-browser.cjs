@@ -8,6 +8,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   await page.addScriptTag({url:'http://127.0.0.1:8765/node_modules/@google/model-viewer/dist/model-viewer.min.js',type:'module'});
   await page.waitForFunction(()=>customElements.get('model-viewer'));
   for(const [id,path,w,h] of [
+   ['rf-catherine','models/rf/rf-catherine-star-v2.glb',350,356],
    ['rf-bravery','models/rf/rf-bravery-relief-v1.glb',228,409],
    ['rf-fellowship','models/rf/rf-fellowship-relief-v1.glb',400,700],
    ['border','models/ussr/border-relief-v1.glb',486,857]
