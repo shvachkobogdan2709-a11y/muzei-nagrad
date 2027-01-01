@@ -22,6 +22,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    }
    await page.evaluate(id=>openAward(id),id);
    await page.waitForFunction(()=>document.querySelector('#dContent [data-suv-photo] img')?.naturalWidth>0);
+   if(id==='rf-catherine'){assert.match(await page.locator('#dContent [data-suv-photo]').textContent(),/Нагрудная звезда ордена/);assert.match(await page.locator('[data-model-audit]').textContent(),/Показана только нагрудная звезда ордена образца 2012 года/);}
    await page.locator('[data-suv-mode="3d"]').click();
    await page.waitForFunction(()=>document.querySelector('#dContent [data-suv-panel] model-viewer')?.loaded,{},{timeout:30000});
    assert.equal(await page.locator('#dContent [data-suv-panel] model-viewer').isVisible(),true);
