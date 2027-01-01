@@ -2,7 +2,10 @@ const fs=require('node:fs'),vm=require('node:vm'),crypto=require('node:crypto'),
 const pages=['index','exhibition','guides','heroes','quiz','sources','timeline','tours'];
 const inventory=JSON.parse(fs.readFileSync('docs/audit-3d-2027-01-01.json','utf8'));
 const current=JSON.parse(fs.readFileSync('docs/refinement-3d-2027-01-01.json','utf8'));
-const currentById=new Map(current.rows.map(r=>[r.id,r]));
+const batch2=JSON.parse(fs.readFileSync("docs/refinement-3d-2027-01-01-batch2.json","utf8"));
+const firstById=new Map(current.rows.map(r=>[r.id,r]));
+const currentById=new Map(batch2.rows.map(r=>[r.id,r]));
+assert.equal(batch2.rows.filter(r=>r.status==="partially-refined").length,19);
 assert.equal(currentById.size,68);
 assert.equal(current.rows.filter(r=>r.status==='partially-refined').length,15);
 assert.equal(current.rows.filter(r=>r.status==='unchanged').length,53);
@@ -16,8 +19,11 @@ const counts={sourced:26,photo:1,detailed:7,conditional:34};
 for(const [kind,count] of Object.entries(counts))assert.equal(inventory.rows.filter(r=>r.classification===kind).length,count);
 for(const row of inventory.rows){
  const active=currentById.get(row.id);
- assert.equal(active.previousModel,row.model,row.id);
- assert.equal(active.previousGitBlob,row.gitBlob,row.id);
+ const initial=firstById.get(row.id);
+ assert.equal(initial.previousModel,row.model,row.id);
+ assert.equal(initial.previousGitBlob,row.gitBlob,row.id);
+ assert.equal(active.previousModel,initial.model,row.id);
+ assert.equal(active.previousGitBlob,initial.gitBlob,row.id);
  assert.equal(map[row.id],active.model,row.id);
  const live=fs.readFileSync(active.model);
  assert.equal(crypto.createHash('sha1').update('blob '+live.length+'\0').update(live).digest('hex'),active.gitBlob,row.id+' current version');
@@ -38,12 +44,12 @@ for(const page of pages){
   if(script[1].trim()&&!/type="application\/ld\+json"/.test(script[0]))new vm.Script(script[1],{filename:page});
  }
 }
-assert.equal(map['rf-catherine'],'models/rf/rf-catherine-star-v2.glb');
+assert.equal(map['rf-catherine'],'models/rf/rf-catherine-detail-v3.glb');
 assert(data.includes('photo:"assets/rf-awards/catherine-star.webp"'));
 assert(fs.existsSync('assets/rf-awards/catherine-star.webp'));
 assert(fs.existsSync('rf-catherine.jpg'),'historical source file preserved');
 assert(fs.existsSync('models/rf/rf-catherine-relief-v1.glb'),'legacy model preserved');
-const b=fs.readFileSync(map['rf-catherine']),n=b.readUInt32LE(12),j=JSON.parse(b.toString('utf8',20,20+n));
+const b=fs.readFileSync('models/rf/rf-catherine-star-v2.glb'),n=b.readUInt32LE(12),j=JSON.parse(b.toString('utf8',20,20+n));
 assert.equal(j.extras.asset,'assets/rf-awards/catherine-star.webp');
 assert.equal(j.extras.serialNumberReconstructed,false);
 assert(j.extras.scope.includes('breast star only'));

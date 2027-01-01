@@ -82,7 +82,7 @@ console.log(`PASS: 83 exhibits, ${referenceCount} award references, all eight en
 for(const path of ["index.html","exhibition.html","guides.html","heroes.html","quiz.html","sources.html","timeline.html","tours.html"]){
  const s=fs.readFileSync(path,"utf8"),gallery=s.slice(s.indexOf("function cardHTML(a)"),s.indexOf("function renderHalls()"));
  assert(gallery.includes('<img src="${a.photo}"'));assert(!gallery.includes('reconstruction'));assert(!gallery.includes('data-masked'));
- assert(s.includes('photo:"assets/award-reference/kutuzov-i-mmk.jpg"'));assert(s.includes('"kutuzov": "models/ussr/kutuzov-relief-v2.glb"'));assert(s.includes('File:Order_of_Mikhail_Kutuzov_1st_class_2nd_type.png'));
+ assert(s.includes('photo:"assets/award-reference/kutuzov-i-mmk.jpg"'));assert(s.includes('"kutuzov": "models/ussr/kutuzov-detail-v3.glb"'));assert(s.includes('File:Order_of_Mikhail_Kutuzov_1st_class_2nd_type.png'));
 }
 
 const rf=fs.readFileSync("rf.html","utf8");
