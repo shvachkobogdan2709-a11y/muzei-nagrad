@@ -5,8 +5,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
   const page=await browser.newPage({viewport:{width:1280,height:900}});
   await page.route('**/*',r=>r.request().url().startsWith('http://127.0.0.1:8765/')?r.continue():r.abort());
   await page.goto('http://127.0.0.1:8765/index.html',{waitUntil:'domcontentloaded'});
-  await page.addScriptTag({url:'http://127.0.0.1:8765/node_modules/@google/model-viewer/dist/model-viewer.min.js',type:'module'});
-  await page.waitForFunction(()=>customElements.get('model-viewer'));
+  await page.waitForFunction(()=>typeof window.loadMuseumModelViewer==='function');
   for(const [id,path,w,h] of [
    ['rf-catherine','models/rf/rf-catherine-detail-v3.glb',350,356],
    ['rf-bravery','models/rf/rf-bravery-detail-v2.glb',228,409],
@@ -27,7 +26,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    await page.locator('[data-suv-mode="3d"]').click();
    await page.waitForFunction(()=>document.querySelector('#dContent [data-suv-panel] model-viewer')?.loaded,{},{timeout:30000});
    assert.equal(await page.locator('#dContent [data-suv-panel] model-viewer').isVisible(),true);
-   console.log('PASS browser model load',id);
+   assert.equal(await page.locator('script[src*="vendor/model-viewer-4.1.0/model-viewer.min.js"]').count(),1);
+   console.log('PASS browser model load via production same-origin loader',id);
    await page.evaluate(()=>closeDlg());
   }
   const refined=['refinement-3d-2027-01-01.json','refinement-3d-2027-01-01-batch2.json','refinement-3d-2027-01-01-final.json'].flatMap(f=>require('../docs/'+f).rows.filter(r=>r.status==='partially-refined'));
