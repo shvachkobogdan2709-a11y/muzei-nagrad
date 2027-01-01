@@ -89,3 +89,16 @@ for (const [id,type,value] of [["friendship","archive","ГА РФ. Ф. Р-7523. 
 const transition=awardSources.forAward("personal-courage").find(e=>e.url==="https://yeltsin.ru/archive/act/36516/");
 assert(transition && !transition.locator && transition.scope.includes("не к награждению в СССР"));
 console.log("PASS fourteen formal locators and transitional-period qualification");
+
+// Link audit pass 3: canonical reachable award page and precise source scope.
+const suvorovUrl="https://www.victorymuseum.ru/about/museum-collection/numismatics/orden-suvorova-ii-stepeni/";
+assert(awardSources.forAward("suvorov").some(e=>e.url===suvorovUrl));
+assert(actual.some(e=>e.url===suvorovUrl));
+assert(!actual.some(e=>e.url===suvorovUrl.replace("www.","")));
+for(const id of ["imp-george-cross","imp-george-medal"]){
+ const entry=awardSources.forAward(id).find(e=>e.url==="https://catalog.sammlung.ru/?page_id=4441");
+ assert(entry?.title.includes("Георгиевская медаль в годы Первой мировой войны"));
+ assert(entry.scope.includes("медал"));
+}
+assert(awardSources.forAward("imp-george-cross").find(e=>e.url==="https://catalog.sammlung.ru/?page_id=296").scope.includes("ЖМ и БМ"));
+console.log("PASS museum link replacement and accurate Sammlung source scope");

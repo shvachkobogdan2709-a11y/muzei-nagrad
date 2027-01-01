@@ -454,9 +454,9 @@
     },
     {
       "url": "https://catalog.sammlung.ru/?page_id=296",
-      "title": "Каталог Sammlung — знак отличия Военного ордена",
+      "title": "Каталог Sammlung — Георгиевские кресты",
       "kind": "study",
-      "scope": "Развитие знака и его степеней."
+      "scope": "Развитие знака и его степеней; указ 1916 года об изменении металлов, обозначения ЖМ и БМ."
     },
     {
       "url": "https://www.prlib.ru/history/1979571",
@@ -466,9 +466,9 @@
     },
     {
       "url": "https://catalog.sammlung.ru/?page_id=4441",
-      "title": "Каталог Sammlung — Георгиевские награды из недрагоценных металлов",
+      "title": "Каталог Sammlung — Георгиевская медаль в годы Первой мировой войны",
       "kind": "study",
-      "scope": "Изменение материалов в 1916 году."
+      "scope": "Общий указ о замене драгоценных металлов от 10 октября 1916 года и пробные образцы крестов и медалей; основная тема статьи — медаль."
     },
     {
       "url": "https://www.kskdivniy.ru/museum/eksponaty/statut-georgievskogo-kresta-594/",
@@ -530,9 +530,9 @@
     },
     {
       "url": "https://catalog.sammlung.ru/?page_id=4441",
-      "title": "Каталог Sammlung — Георгиевские награды из недрагоценных металлов",
+      "title": "Каталог Sammlung — Георгиевская медаль в годы Первой мировой войны",
       "kind": "study",
-      "scope": "Материалы знаков позднего выпуска."
+      "scope": "Изменение материалов и маркировки Георгиевской медали в 1916–1917 годах."
     },
     {
       "url": "https://www.kskdivniy.ru/museum/eksponaty/georgievskaya-medal-za-hrabrost-1-stepeni/",
@@ -1455,7 +1455,7 @@
       }
     },
     {
-      "url": "https://victorymuseum.ru/about/museum-collection/numismatics/orden-suvorova-ii-stepeni/",
+      "url": "https://www.victorymuseum.ru/about/museum-collection/numismatics/orden-suvorova-ii-stepeni/",
       "title": "Орден Суворова II степени — Музей Победы",
       "kind": "museum",
       "scope": "Описание и атрибуция конкретного музейного аналога, не подтверждение подлинности нашего предмета."
