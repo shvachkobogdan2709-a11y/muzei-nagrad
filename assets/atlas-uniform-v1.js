@@ -63,7 +63,7 @@
     const size=d.getUint32(b,true);
     if(b+8+size!==bytes.byteLength) throw Error("Invalid binary chunk");
     const g=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,n)));
-    if(g.buffers?.length!==1 || g.buffers[0].uri || g.buffers[0].byteLength>size || g.extensionsUsed?.length || g.extensionsRequired?.length || g.animations?.length || g.skins?.length) throw Error("Unsupported model features");
+    if(g.buffers?.length!==1 || g.buffers[0].uri || g.buffers[0].byteLength>size || [...(g.extensionsUsed||[]),...(g.extensionsRequired||[])].some(e=>e!=="KHR_materials_unlit") || g.animations?.length || g.skins?.length) throw Error("Unsupported model features");
     return {g,bin:new Uint8Array(bytes,b+8,size),url};
   }
   async function load(url) {
@@ -286,13 +286,37 @@
   }
   function positionBounds(g) {
     const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
-    // Current supported award files use identity node transforms and static meshes.
-    for(const n of g.nodes||[]) if(n.matrix||n.rotation||n.translation||n.scale) throw Error("Unsupported award transform");
-    for(const m of g.meshes||[]) for(const p of m.primitives||[]) {
-      const a=g.accessors[p.attributes.POSITION];
-      if(!a?.min || !a?.max) throw Error("Missing geometry bounds");
-      for(let i=0;i<3;i++){lo[i]=Math.min(lo[i],a.min[i]);hi[i]=Math.max(hi[i],a.max[i]);}
+    // The audited GLBs include nested, static scale wrappers. Transform bounds
+    // through the active scene; do not measure unused meshes or apply scale twice.
+    // Rotation/matrix, skinning and animation are not part of this asset contract.
+    const roots=g.scenes?.[g.scene??0]?.nodes;
+    if(!roots?.length)throw Error("Missing award scene");
+    const path=new Set();
+    function visit(index,parentScale,parentT){
+      const n=g.nodes?.[index];
+      if(!n)throw Error("Invalid award node");
+      if(path.has(index))throw Error("Award scene cycle");
+      if(n.matrix||n.rotation||n.skin!==undefined)throw Error("Unsupported award transform");
+      path.add(index);
+      const localS=n.scale||[1,1,1],localT=n.translation||[0,0,0];
+      if(localS.length!==3||localT.length!==3||!localS.every(Number.isFinite)||!localT.every(Number.isFinite))throw Error("Invalid award transform");
+      const scale=parentScale.map((v,i)=>v*localS[i]),t=parentT.map((v,i)=>v+parentScale[i]*localT[i]);
+      if(n.mesh!==undefined){
+        const m=g.meshes?.[n.mesh];
+        if(!m)throw Error("Missing award mesh");
+        for(const p of m.primitives||[]){
+          const a=g.accessors?.[p.attributes?.POSITION];
+          if(a?.min?.length!==3||a?.max?.length!==3||!a.min.every(Number.isFinite)||!a.max.every(Number.isFinite))throw Error("Missing geometry bounds");
+          for(let i=0;i<3;i++){
+            const l=t[i]+a.min[i]*scale[i],h=t[i]+a.max[i]*scale[i];
+            lo[i]=Math.min(lo[i],l,h);hi[i]=Math.max(hi[i],l,h);
+          }
+        }
+      }
+      for(const child of n.children||[])visit(child,scale,t);
+      path.delete(index);
     }
+    for(const root of roots)visit(root,[1,1,1],[0,0,0]);
     if(!lo.every(Number.isFinite)||!hi.every(Number.isFinite)||hi[1]<=lo[1])throw Error("Invalid award dimensions");
     return {lo,hi};
   }
@@ -343,6 +367,11 @@
     const node=a.nodes.push({name:"Selected award",children:roots.map(i=>i+offsets.nodes),scale:[scale,scale,scale],translation:[chestX-(lo[0]+hi[0])*scale/2,placement.top-hi[1]*scale,chestZ+.002-lo[2]*scale]})-1;
     a.scenes[a.scene??0].nodes.push(node);a.buffers=[{byteLength:bin.length}];
     a.asset={version:"2.0",generator:"Atlas museum jacket demo"};
+    // KHR_materials_unlit has no index references; preserve it in the combined GLB.
+    for(const key of ["extensionsUsed","extensionsRequired"]){
+      const ext=[...new Set([...(a[key]||[]),...(b[key]||[])])];
+      if(ext.length)a[key]=ext;
+    }
     for(const k of keys)if(!a[k].length)delete a[k];
     const raw=new TextEncoder().encode(JSON.stringify(a)),jlen=align4(raw.length);
     const out=new Uint8Array(12+8+jlen+8+bin.length),d=new DataView(out.buffer);
@@ -358,8 +387,11 @@
     const button=document.createElement("button");button.type="button";button.className="btn ghost";button.dataset.uniformMode="";button.setAttribute("aria-pressed","false");button.textContent="На кителе";
     const bar=modeButtons[0].parentElement;bar.style.flexWrap="wrap";bar.append(button);
     const panel=document.createElement("div");panel.hidden=true;panel.dataset.uniformPanel="";
-    panel.innerHTML='<model-viewer data-uniform-viewer alt="Объёмный демонстрационный китель с выбранной наградой" camera-controls touch-action="pan-y" camera-orbit="0deg 85deg 115%" camera-target="0m 0.32m 0m" field-of-view="30deg" shadow-intensity="1" interaction-prompt="none" style="width:100%;height:400px;max-height:62vh;background:radial-gradient(ellipse,#38332a,#171719);border-radius:14px"></model-viewer><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" class="btn ghost" data-uniform-reset>Сбросить вид</button><button type="button" class="btn ghost" data-uniform-closeup>Приблизить награду</button><a class="btn ghost" href="imperial.html?v=1">Императорский мундир</a></div><span class="zoom-hint" data-uniform-status role="status" aria-live="polite">Загрузка кителя…</span><p class="zoom-hint">Музейная реконструкция парадного кителя по фотографии, без обозначения звания. Положение и масштаб одной награды ориентировочные; не руководство по ношению формы.</p>';
-    if(placement.soviet)panel.innerHTML=panel.innerHTML.replace("Музейная реконструкция парадного кителя по фотографии, без обозначения звания.","Музейная реконструкция советского офицерского кителя по фотографиям, без обозначения звания. Сторона ношения по правилам СССР 1980 года; показ одного знака.");
+    panel.innerHTML='<model-viewer data-uniform-viewer alt="Объёмный демонстрационный китель с выбранной наградой" camera-controls touch-action="pan-y" camera-orbit="0deg 85deg 115%" camera-target="0m 0.32m 0m" field-of-view="30deg" shadow-intensity="1" interaction-prompt="none" style="width:100%;height:400px;max-height:62vh;background:radial-gradient(ellipse,#38332a,#171719);border-radius:14px"></model-viewer><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" class="btn ghost" data-uniform-reset>Сбросить вид</button><button type="button" class="btn ghost" data-uniform-closeup>Приблизить награду</button><a class="btn ghost" data-uniform-fitting href="#"></a></div><span class="zoom-hint" data-uniform-status role="status" aria-live="polite">Загрузка кителя…</span><p class="zoom-hint">Условный объёмный макет кителя РФ с чертами парадной формы; не точная копия конкретного образца или звания. Положение и масштаб одной награды ориентировочные; не руководство по ношению формы.</p>';
+    if(placement.soviet)panel.innerHTML=panel.innerHTML.replace("Условный объёмный макет кителя РФ с чертами парадной формы; не точная копия конкретного образца или звания.","Условный объёмный макет позднесоветского повседневного офицерского кителя. Размещение одной полной награды показывает парадную схему по правилам 1980 года и приказу № 250 (1988), а не повседневный комплект.");
+    const fitting=panel.querySelector("[data-uniform-fitting]");
+    fitting.href=(placement.soviet?"soviet.html?v=2":"rf.html?v=1")+"&award="+encodeURIComponent(id);
+    fitting.textContent=placement.soviet?"Примерочная СССР":"Примерочная РФ";
     root.append(panel);
     const viewer=panel.querySelector("[data-uniform-viewer]"),status=panel.querySelector("[data-uniform-status]");
     let url=null,pending=false,disposed=false;

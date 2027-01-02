@@ -1,3 +1,11 @@
-# Uniform preview MVP
+# Примерочные исторического мундира и кителя
 
-A procedural 3D dark olive neutral museum jacket, no rank or service insignia. Fifteen supported RF chest awards are composed at runtime from their existing GLBs and the jacket GLB, using the existing model-viewer. One award at a time. Two heights distinguish special distinctions and suspended decorations; general reference: Presidential Decree No. 1099, https://minjust.gov.ru/ru/documents/7992/ . This is not a certified uniform or precise wear diagram. Placement, dimensions and garment are approximate. Complex chains, stars, sashes, Mother Heroine and departmental awards are excluded from this first MVP. No source award file changed. Existing Photo and 3D modes preserved. Browser check and visual review pending; do not merge without approval.
+Актуальное устройство на 02.01.2027. Первоначальный MVP монтировал 15 наград РФ на нейтральный китель; теперь в карточках экспонатов доступны 56 однонаградных объёмных демонстраций (41 СССР, 15 РФ). В отдельных залах есть 2D-примерочные всех 83 экспонатов (15 / 46 / 22), а также сравнение степеней.
+
+- Империя: художественный позднеимперский макет с эполетами, не атрибуция конкретного чина, полка или года.
+- СССР: открытый китель защитного цвета воспроизводит общие черты позднесоветской повседневной формы. На нём условно показано размещение полных наград по парадным правилам 1980 года и приказу № 250 (1988). Это не точный парадный комплект.
+- РФ: два условных макета (2D открытый, 3D с воротником-стойкой) с чертами современной парадной одежды; не копии конкретной регламентированной модели, звания или рода войск.
+
+В 2D показывается одна степень каждого выбранного экспоната; историческая совместимость всех степеней, знаков, лент, цепей, колодок и наград разных дат не гарантируется. В 3D одна награда: сложные саше, цепи, отдельные звёзды и особые случаи не моделируются, если для них нет соответствующего крепления. Лица и оружие не воспроизводятся. Исходные GLB и WebP не изменены.
+
+Детальный исторический аудит, перечень экспонатов, первоисточники и критерии проверки: [этап 4](uniform-history-audit-2027-01-02.md).

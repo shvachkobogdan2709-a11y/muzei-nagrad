@@ -1,0 +1,26 @@
+name: Public historical uniform release
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/uniform-public-release.yml'
+      - 'tests/uniform-public-release.cjs'
+      - 'assets/atlas-uniform-v1.js'
+      - 'imperial.html'
+      - 'soviet.html'
+      - 'rf.html'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  public-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/uniform-public-release.cjs
