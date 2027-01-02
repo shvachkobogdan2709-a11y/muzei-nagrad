@@ -19,6 +19,7 @@ assert.throws(()=>positionBounds({...synthetic,nodes:[{rotation:[0,0,0,1],mesh:0
   if(award.g.nodes.some(n=>n.scale))scaled++;
   const b=bounds(award.g);assert.ok(b.hi[1]>b.lo[1],id);
   const composed=parse(await compose(jackets[Boolean(p.soviet)],award,p).arrayBuffer(),'https://museum.invalid/combined.glb');
+  if(award.g.extensionsUsed?.includes('KHR_materials_unlit'))assert.ok(composed.g.extensionsUsed.includes('KHR_materials_unlit'),id+' extension');
   const root=composed.g.nodes.at(-1),selected={...composed.g,scene:0,scenes:[{nodes:[composed.g.nodes.length-1]}]};
   const rendered=bounds(selected);
   assert.equal(root.name,'Selected award');

@@ -173,7 +173,7 @@ function ribbon(prefix,name,mode,i,neckWidth=23,neckY=320){
  const stroke=name==='george'?'#d78327':c[1];
  let line='<path d="M 443 150 Q 474 230 543 '+y+' Q 612 230 643 150" fill="none" stroke="'+stroke+'" stroke-width="'+neckWidth+'" stroke-linecap="round"/>';
  if(name==='george')line=c.map((color,j)=>{const o=(j-2)*neckWidth/5;return '<path d="M '+(443-o)+' 150 Q '+(474-o/2)+' '+(230+o/2)+' 543 '+(y+o)+' Q '+(612+o/2)+' '+(230+o/2)+' '+(643+o)+' 150" fill="none" stroke="'+color+'" stroke-width="'+(neckWidth/5+.3)+'" stroke-linecap="butt"/>';}).join('');
- return '<g opacity=".97">'+line+'</g>';
+ return '<g data-neck-ribbon="'+i+'" opacity=".97">'+line+'</g>';
 }
 function scene(entries,box='full',label='Китель с выбранными наградами'){
  let prefix='d'+(++seq)+'_',parts=entries.flatMap(({a,v,n})=>v.parts.map(part=>({a,v,n,part}))),out=[];
@@ -182,11 +182,14 @@ function scene(entries,box='full',label='Китель с выбранными н
  // Render one sash at a time; incompatible combinations are not certified.
  if(sash.length){out.push(ribbon(prefix,sash[0].part.ribbon,'sash',0));put(sash[0],800,923,sash[0].part.width,'center');}
  let neckY=320;
- neck.forEach((e,i)=>{
-  out.push(ribbon(prefix,e.part.ribbon,'neck',i,e.n===2?23*24/45:23,neckY));
-  put(e,543,neckY,e.part.width,'top');
-  const [w,h]=SIZES[e.part.img];neckY+=e.part.width*h/w+10;
+ // All textiles are rendered behind the badges: the lower ribbon must not
+ // cover a senior badge while extending down from the collar.
+ const neckLayout=neck.map((e,i)=>{
+  const y=neckY,[w,h]=SIZES[e.part.img];neckY+=e.part.width*h/w+10;
+  out.push(ribbon(prefix,e.part.ribbon,'neck',i,e.n===2?23*24/45:23,y));
+  return {e,y};
  });
+ neckLayout.forEach(({e,y})=>put(e,543,y,e.part.width,'top'));
  // In a frontal view the wearer's left is on the viewer's right.
  top.forEach((e,i)=>put(e,706+i*58,345,e.part.width,'top'));
  // Fit multiple rows to the chest without overlap. Display dimensions are approximate.

@@ -53,6 +53,8 @@ if(process.env.CHROMIUM_PATH)options.executablePath=process.env.CHROMIUM_PATH;
    if(hall==='rf'){
     const svg=place([['rf-merit',1],['rf-george',1],['rf-hero',0],['rf-courage',0]]);
     const neck=[...svg.querySelectorAll('[data-part="neck"]')],stars=[...svg.querySelectorAll('[data-part="star"]')];
+    const textiles=[...svg.querySelectorAll('[data-neck-ribbon]')];
+    if(textiles.length!==neck.length||textiles.some(t=>!(t.compareDocumentPosition(neck[0])&Node.DOCUMENT_POSITION_FOLLOWING)))throw Error('RF ribbon must be behind badges');
     for(const arr of [neck,stars]){
      if(arr.length!==2||arr[0].dataset.award!=='rf-george'||arr[1].dataset.award!=='rf-merit')throw Error('RF precedence');
      if(+arr[0].getAttribute('y')+(+arr[0].getAttribute('height'))>+arr[1].getAttribute('y'))throw Error('RF overlapping pieces');
