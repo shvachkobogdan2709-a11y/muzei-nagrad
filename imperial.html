@@ -57,8 +57,8 @@ details.sources{margin-top:18px;color:var(--muted);font-size:13px}details.source
 <a href="./">← Музей воинской славы</a>
 <header class="intro">
 <div class="eyebrow">Российская империя · 1721–1917 (истоки наградной системы с 1698)</div>
-<h1>Парадный мундир генерала</h1>
-<p>Выберите награду из имперского зала, примерьте её и сравните степени на одном мундире.</p>
+<h1>Императорский парадный мундир</h1>
+<p>Учебный макет генеральского парадного мундира поздней Российской империи (конец XIX — начало XX века). Выберите награду и сравните её степени; точный чин и полк не реконструированы.</p>
 </header>
 <section class="workspace" aria-label="Примерочная наград">
 <figure>
@@ -103,8 +103,9 @@ details.sources{margin-top:18px;color:var(--muted);font-size:13px}details.source
 </nav>
 <div id="compare-grid"></div>
 </section>
-<p style="margin-top:20px;font-size:13px">Учебная визуализация всех наград текущего имперского зала. Мундир — художественная реконструкция начала XX века; знаки, пропорции и расположение приближённые. Сочетания не проверяются по всем статутам, показана схема парадного ношения. Награды разных периодов могут быть несовместимы.</p>
+<p style="margin-top:20px;font-size:13px">Учебная визуализация всех наград текущего имперского зала. Мундир — художественный макет по общим чертам позднеимперской формы: высокий воротник, эполеты, двубортная застёжка. Покрой, число пуговиц и шитьё не атрибутированы конкретному полку или году. Схема ориентируется на правила 1889 года для отдельных знаков; сравнение не воспроизводит все сочетания, цепи, мечи и короны. В действительности некоторые степени носились одновременно; примерочная выбирает одну степень. Ленты Георгия и Владимира I степени поверх мундира показаны в особо торжественном варианте, а не как повседневное правило. Награды других эпох показаны сравнительно.</p>
 <details class="sources"><summary>Исторические источники и примечания</summary><ul>
+<li><a href="https://www.hermitagemuseum.org/uploads/files/pubcls_1102edit/works_119_Heraldics_2022.pdf" target="_blank" rel="noopener">Труды Государственного Эрмитажа, CXIX (2022), В. В. Незгоборова: генеральские мундиры, эполеты и атрибуция</a></li>
 <li><a href="https://regiment.ru/Doc/A/I/1889/303.htm" target="_blank" rel="noopener">Приказ по военному ведомству № 303 от 21 декабря 1889 г.</a></li><li><a href="https://www.regiment.ru/Doc/A/II/1.htm" target="_blank" rel="noopener">Правила ношения орденов, 1889 г. (ПСЗРИ, № 6445)</a></li>
 <li><a href="https://blog.mediashm.ru/?p=10784" target="_blank" rel="noopener">Государственный исторический музей: Мальтийский крест</a></li>
 <li><a href="https://tarhany.ru/events/news/1497" target="_blank" rel="noopener">Музей-заповедник «Тарханы»: орден Святой Екатерины</a></li>
@@ -130,26 +131,26 @@ const roman=['I','II','III','IV'];
 const g=(label,kind,desc,more={})=>({label,kind,desc,...more});
 const sash=(side='right',star='left')=>({side,star});
 const standard=(side='right',star='left')=>[
- g('I степень','sash','Широкая плечевая лента с большим крестом и орденская звезда.',sash(side,star)),
+ g('I степень','sash','Широкая лента через '+(side==='left'?'левое':'правое')+' плечо, большой крест, звезда '+(star==='left'?'слева':'справа')+' на груди.',sash(side,star)),
  g('II степень','neck','Крест на шейной ленте.'),
  g('III степень','chest','Крест на нагрудной ленте.')];
-const four=()=>[
- g('I степень','sash','Большой крест на широкой ленте через правое плечо, звезда на левой стороне груди.',sash()),
+const four=(occasion)=>[
+ g('I степень','sash','Большой крест на широкой ленте через правое плечо, звезда на левой стороне груди. Лента поверх мундира — особый торжественный вариант ('+occasion+'); в других случаях по правилам 1889 года лента под мундиром.',sash()),
  g('II степень','neck','Крупный шейный крест и звезда на левой стороне груди.',{star:'left',size:74}),
  g('III степень','neck','Шейный крест меньшего размера, без звезды.',{size:54}),
  g('IV степень','chest','Небольшой крест на нагрудной ленте.')];
 const georgeGrades=()=>roman.map((n,i)=>g(n+' степень','chest',(i<2?'Золотой':'Серебряный')+' знак (для раннего образца) на Георгиевской ленте'+(i%2===0?' с бантом.':', без банта.')+' Поздние выпуски 1916–1917 годов могли быть из недрагоценного металла.',{metal:i<2?'gold':'silver',bow:i%2===0}));
 const data=[
- {id:'andrew',name:'Орден Святого Андрея Первозванного',aliases:'апостол',type:'order',color:'blue',shape:'andrew',mark:'S A',grades:[g('Единственная степень','sash','Голубая лента через правое плечо, знак с косым крестом и серебряная восьмиконечная звезда.',sash())]},
+ {id:'andrew',name:'Орден Святого Андрея Первозванного',aliases:'апостол',type:'order',color:'blue',shape:'andrew',mark:'S A',grades:[g('Единственная степень','sash','Голубая лента через правое плечо, знак с косым крестом и серебряная восьмиконечная звезда слева на груди. Орденская цепь здесь не показана.',sash())]},
  {id:'catherine',name:'Орден Святой Екатерины',aliases:'великомученица дамский освобождение',type:'order',color:'catherine',shape:'oval',mark:'СЕ',note:'Женский орден: показ на генеральском мундире исключительно учебный, в действительности носился на соответствующем женском придворном наряде.',grades:[g('Большой крест','sash','Широкая красная лента с серебристой каймой через правое плечо, знак и звезда.',sash()),g('Малый крест','chest','Меньший овальный знак на банте слева на груди, без звезды.',{bow:true})]},
  {id:'nevsky',name:'Орден Святого Александра Невского',type:'order',color:'red',shape:'nevsky',mark:'СА',grades:[g('Единственная степень','sash','Красная лента через левое плечо, знак и звезда на левой стороне груди.',sash('left'))]},
  {id:'white-eagle',name:'Орден Белого Орла',type:'order',color:'eagle',shape:'eagle',mark:'БО',starMetal:'gold',grades:[g('Единственная степень','sash','Тёмно-синяя лента через левое плечо, знак и золотистая звезда.',sash('left'))]},
  {id:'malta',name:'Орден Святого Иоанна Иерусалимского',aliases:'мальтийский крест',type:'order',color:'malta',shape:'malta',mark:'',note:'Исторический орден Павла I; к началу XX века его знаки уже не входили в российскую наградную систему. Сам международный орден продолжил существовать. На этом мундире показан для сравнения.',grades:[g('Большой командорский крест','neck','Крупный белый крест на чёрной шейной ленте и мальтийская звезда.',{star:'left',size:79}),g('Командорский крест','neck','Белый мальтийский крест меньшего размера на шее.',{size:58}),g('Кавалерский крест','chest','Малый мальтийский крест на чёрной ленте на груди.')]},
- {id:'vladimir',name:'Орден Святого Владимира',aliases:'равноапостольный князь',type:'order',color:'vlad',shape:'vladimir',mark:'СВ',grades:four()},
- {id:'anna',name:'Орден Святой Анны',type:'order',color:'anna',shape:'anna',mark:'СА',grades:[...standard('left','right'),g('IV степень','separate','Небольшой знак на эфесе; на груди или шее не носился. Показан отдельно.') ]},
+ {id:'vladimir',name:'Орден Святого Владимира',aliases:'равноапостольный князь',type:'order',color:'vlad',shape:'vladimir',mark:'СВ',grades:four('орденский праздник 22 сентября или определённые выходы при дворе')},
+ {id:'anna',name:'Орден Святой Анны',type:'order',color:'anna',shape:'anna',mark:'СА',grades:[...standard('left','right'),g('IV степень','separate','Небольшой знак на эфесе; на груди или шее не носился. Показан отдельно, без реконструкции оружия.') ]},
  {id:'stanislav',name:'Орден Святого Станислава',type:'order',color:'stan',shape:'stanislav',mark:'SS',grades:standard()},
- {id:'george',name:'Орден Святого Георгия',aliases:'военный великомученик победоносец',type:'order',color:'george',shape:'george',mark:'СГ',starMetal:'gold',grades:four()},
- {id:'george-cross',name:'Георгиевский крест',type:'distinction',color:'george',shape:'crossMetal',mark:'СГ',note:'Знак для нижних чинов; размещение на генеральском мундире служит учебному сравнению. С 1916 года использовались заменители драгоценных металлов.',grades:georgeGrades()},
+ {id:'george',name:'Орден Святого Георгия',aliases:'военный великомученик победоносец',type:'order',color:'george',shape:'george',mark:'СГ',starMetal:'gold',grades:four('орденский праздник 26 ноября или определённые выходы при дворе')},
+ {id:'george-cross',name:'Георгиевский крест',type:'distinction',color:'george',shape:'crossMetal',mark:'СГ',note:'Знак для нижних чинов; при производстве в офицеры мог сохраняться. На генеральском макете это учебная схема. С 1916 года использовались заменители драгоценных металлов.',grades:georgeGrades()},
  {id:'george-medal',name:'Георгиевская медаль «За храбрость»',type:'medal',color:'george',shape:'medal',mark:'ЗХ',grades:georgeGrades()},
  {id:'1812',name:'Медаль «В память Отечественной войны 1812 года»',type:'medal',color:'blue',shape:'medal',mark:'1812',grades:[g('Серебряная','chest','Серебряная медаль на голубой Андреевской ленте.',{metal:'silver'}),g('Бронзовая (дворяне)','chest','Тёмная бронза на красно-чёрной Владимирской ленте.',{metal:'bronze',color:'vlad'}),g('Бронзовая (купцы)','chest','Тёмная бронза на красно-жёлтой Аннинской ленте.',{metal:'bronze',color:'anna'})]},
  {id:'paris',name:'Медаль «За взятие Парижа»',type:'medal',color:'paris',shape:'medal',mark:'1814',grades:[g('Без степеней','chest','Серебряная медаль на соединённой Андреевско-Георгиевской ленте.',{metal:'silver'})]},
@@ -226,8 +227,14 @@ function neckRibbon(p,cols,x,y,size){
  return ribbon(p,cols,x-w*.37,y-h*.35,w*.57,h,-26,true)+ribbon(p,cols,x+w*.37,y-h*.35,w*.57,h,26,true);
 }
 function getGrade(a,v){return {a,v,colors:R[v.color||a.color]};}
+ // Relative order only for the represented single signs; not a full statute engine.
+ const chestOrder=['george','vladimir','anna','stanislav','george-cross','george-medal'];
+ const chestRank=e=>{const i=chestOrder.indexOf(e.a.id);return i<0?chestOrder.length:i;};
+ const neckOrder=['george','vladimir','anna','stanislav','malta'];
+ const starOrder=['andrew','george','vladimir','nevsky','white-eagle','stanislav','anna','catherine','malta'];
+ const inOrder=order=>(a,b)=>order.indexOf(a.a.id)-order.indexOf(b.a.id);
 function scene(entries,box='full',label='Мундир с выбранными наградами'){
- let p='d'+(++seq)+'_', body=[], ornaments=[], sashes=entries.filter(e=>e.v.kind==='sash'), necks=entries.filter(e=>e.v.kind==='neck'), chests=entries.filter(e=>e.v.kind==='chest'), stars=entries.filter(e=>e.v.star), separate=entries.filter(e=>e.v.kind==='separate');
+ let p='d'+(++seq)+'_', body=[], ornaments=[], sashes=entries.filter(e=>e.v.kind==='sash'), necks=entries.filter(e=>e.v.kind==='neck').sort(inOrder(neckOrder)), chests=entries.filter(e=>e.v.kind==='chest').sort((a,b)=>chestRank(a)-chestRank(b)), stars=entries.filter(e=>e.v.star).sort((a,b)=>starOrder.indexOf(a.a.id)+(a.a.id==='vladimir'&&a.v.kind==='neck'?2.5:0)-starOrder.indexOf(b.a.id)-(b.a.id==='vladimir'&&b.v.kind==='neck'?2.5:0)), separate=entries.filter(e=>e.v.kind==='separate');
  sashes.forEach(({a,v,colors},i)=>{
   let right=v.side!=='left', cx=right?552:534, cy=632, angle=right?-32:32;
   // Viewer-facing left is the wearer's right. Sash extends shoulder to opposite hip.
@@ -244,12 +251,12 @@ function scene(entries,box='full',label='Мундир с выбранными н
  });
  let starCount={left:0,right:0},starStart=chests.length?Math.max(505,365+Math.ceil(chests.length/3)*102):418;
  stars.forEach(({a,v})=>{
-  let side=v.star, i=starCount[side]++,x=(side==='right'?300:724)+(i%2)*75,y=(side==='right'?463:starStart)+Math.floor(i/2)*94;
+  let side=v.star, i=starCount[side]++,x=(side==='right'?300:724),y=(side==='right'?463:starStart)+i*101;
   ornaments.push(star(p,a,v,x,y,96));
  });
  separate.forEach(({a,v},i)=>{
-  let x=360,y=695+i*125;
-  ornaments.push('<rect x="'+(x-87)+'" y="'+(y-68)+'" width="174" height="125" rx="12" fill="#1c1c19" stroke="#bca475" stroke-width="2"/>',badge(p,a,v,x,y-10,64),'<text x="'+x+'" y="'+(y+40)+'" text-anchor="middle" fill="#f4dcaa" font-size="17">Отдельный знак</text>');
+  let x=147,y=1175+i*125;
+  ornaments.push('<rect x="'+(x-87)+'" y="'+(y-68)+'" width="174" height="125" rx="12" fill="#1c1c19" stroke="#bca475" stroke-width="2"/>',badge(p,a,v,x,y-10,64),'<text x="'+x+'" y="'+(y+40)+'" text-anchor="middle" fill="#f4dcaa" font-size="17">Вне мундира</text>');
  });
  return '<svg viewBox="'+(boxes[box]||boxes.full)+'" role="img" aria-label="'+safe(label)+'" xmlns="http://www.w3.org/2000/svg">'+defs(p)+'<image href="assets/imperial-base.webp" width="1086" height="1448"/>'+body.join('')+ornaments.join('')+'</svg>';
 }
@@ -282,7 +289,7 @@ function render(){
  const a=byId[current],v=a.grades[grade];
  $('#preview').innerHTML=scene(onBody(),view);
  $('#summary').textContent=worn.size?'Выбрано наград: '+worn.size:'Мундир без наград';
- $('#notice').textContent=message||([...worn.keys()].some(id=>byId[id].note)?'Некоторые знаки показаны условно — см. примечания к наградам.':'');
+ $('#notice').textContent=[message,[...worn.keys()].some(id=>byId[id].note)?'Некоторые знаки показаны условно — см. примечания к наградам.':'',worn.size>1?'Совместный показ учебный: правила 1889 года предусматривают особые замены лент, знаков и звёзд; относительный порядок обычных медалей не атрибутирован.':''].filter(Boolean).join(' ');
  $('#selected').replaceChildren();
  if(!worn.size)$('#selected').textContent='Выберите награду в каталоге.';
  for(const [id,i] of worn){
