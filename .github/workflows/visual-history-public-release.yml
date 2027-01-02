@@ -5,13 +5,27 @@ on:
     paths:
       - '.github/workflows/visual-history-public-release.yml'
       - 'tests/visual-history-public-release.cjs'
+      - 'tests/visual-history-card-check.cjs'
+      - 'assets/museum-polish.js'
+      - '*.html'
+      - 'models/**'
+      - '*.glb'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   public-smoke:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        viewport: [desktop, mobile]
+        shard: [0, 1, 2, 3]
+    env:
+      MODEL_VIEWPORT: ${{ matrix.viewport }}
+      MODEL_SHARD: ${{ matrix.shard }}
+      MODEL_SHARDS: 4
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

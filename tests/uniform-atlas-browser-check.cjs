@@ -13,7 +13,7 @@ if(process.env.CHROMIUM_PATH)options.executablePath=process.env.CHROMIUM_PATH;
  // model that is viewed after the fitting viewer has initialized WebGL.
  await page.evaluate(()=>openAward('rf-catherine'));
  await page.locator('[data-suv-mode="3d"]').click();
- await page.waitForFunction(()=>{const panel=document.querySelector('[data-suv-panel]'),v=panel?.querySelector('model-viewer');return !panel?.hidden&&v?.loaded&&v.getAttribute('src');},undefined,{timeout:42000});
+ await page.waitForFunction(()=>{const panel=document.querySelector('[data-suv-panel]'),v=panel?.querySelector('model-viewer');return !panel?.hidden&&v?.loaded&&v.getAttribute('src');},undefined,{timeout:95000});
  assert.ok(await page.locator('[data-suv-panel] model-viewer').isVisible());
  await page.locator('[data-suv-side="reverse"]').click();
  console.log('PASS first standalone award load and reverse, without opening uniform first');

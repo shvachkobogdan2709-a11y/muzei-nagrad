@@ -579,7 +579,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
 @media(max-width:340px){#hallList .grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#hallList .card,#hallList .card .stand img,#hallList .card .stand svg{transition:none;transform:none}}
 </style>
-<script defer src="assets/museum-polish.js?v=viewer410-local"></script>
+<script defer src="assets/museum-polish.js?v=viewer410-local-33-r2"></script>
 <script src="assets/museum-award-sources.js?v=12-bibliography-20270101-normative24-detail32final"></script>
 <style>main > .mp-hidden{display:none!important}</style>
 <link rel="stylesheet" href="hall-design.css?v=5">
@@ -2303,34 +2303,64 @@ function mediaHTML(a){
 function awardSourceHTML(a){return window.museumAwardSources?.render(a.id)||'<p>Источники временно недоступны. <a href="#sources">Общая библиография музея</a></p>';}
 function initSuvorovDemo(){
  const root=dContent.querySelector("[data-suv-demo]");if(!root)return;
- const photo=root.querySelector("[data-suv-photo]"),panel=root.querySelector("[data-suv-panel]"),viewer=root.querySelector("model-viewer"),status=root.querySelector("[data-suv-status]"),fallback=root.querySelector("[data-suv-fallback]");
- const buttons=[...root.querySelectorAll("[data-suv-mode]")];let timer=0,serial=0;
+ const photo=root.querySelector("[data-suv-photo]"),panel=root.querySelector("[data-suv-panel]"),status=root.querySelector("[data-suv-status]"),fallback=root.querySelector("[data-suv-fallback]");
+ const buttons=[...root.querySelectorAll("[data-suv-mode]")],modelPath=root.dataset.modelSrc;
+ const retrySources=window.museumModelRetrySources||(window.museumModelRetrySources=new Map());
+ let modelSrc=retrySources.get(modelPath)||modelPath;
+ let viewer=panel.querySelector("model-viewer"),timer=0,serial=0,ready=false;
+ const template=viewer.cloneNode(false);
  function isActive(){return root.isConnected&&dlg.open&&!panel.hidden;}
- function setPhoto(message){clearTimeout(timer);serial++;viewer.removeAttribute("src");photo.hidden=false;panel.hidden=true;buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.suvMode==="photo")));fallback.textContent=message;fallback.hidden=!message;}
+ function setReady(){clearTimeout(timer);ready=true;status.textContent="Вращайте пальцем или мышью; масштаб — щипком или колесом.";}
+ function bindViewer(element){
+   element.addEventListener("load",()=>{
+     if(element===viewer&&element.getAttribute("src")===modelSrc&&root.isConnected&&dlg.open&&element.loaded)setReady();
+   });
+   element.addEventListener("error",()=>{
+     if(element!==viewer||element.getAttribute("src")!==modelSrc||!root.isConnected||!dlg.open)return;
+     if(isActive())setPhoto("Не удалось загрузить модель — показано фото. Можно повторить попытку.");
+     else{clearTimeout(timer);invalidateSource();resetViewer();}
+   });
+ }
+ function invalidateSource(){
+   // model-viewer caches failed GLB promises by URL; retry the same file with a fresh cache key.
+   modelSrc=modelPath+(modelPath.includes("?")?"&":"?")+"museum-retry="+Date.now()+"-"+serial;
+   retrySources.set(modelPath,modelSrc);
+ }
+ function resetViewer(){
+   const fresh=template.cloneNode(false);
+   viewer.replaceWith(fresh);viewer=fresh;ready=false;bindViewer(viewer);
+ }
+ function setPhoto(message=""){
+   clearTimeout(timer);serial++;
+   photo.hidden=false;panel.hidden=true;
+   // A cancelled or failed element can still dispatch a late load/error event.
+   // Replace it rather than reusing its stale loaded flag on the next attempt.
+   if(message&&viewer.getAttribute("src"))invalidateSource();
+   if(message||(!ready&&viewer.getAttribute("src")))resetViewer();
+   buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.suvMode==="photo")));
+   fallback.textContent=message;fallback.hidden=!message;
+ }
+ bindViewer(viewer);
  buttons.forEach(b=>b.addEventListener("click",()=>{
-   const on=b.dataset.suvMode==="3d";clearTimeout(timer);const attempt=++serial;
-   photo.hidden=on;panel.hidden=!on;fallback.hidden=true;
+   const on=b.dataset.suvMode==="3d";
+   if(!on){setPhoto();return;}
+   if(isActive())return;
+   clearTimeout(timer);const attempt=++serial;
+   photo.hidden=true;panel.hidden=false;fallback.hidden=true;
    buttons.forEach(t=>t.setAttribute("aria-pressed",String(t===b)));
-   if(!on)return;
-   const requested=root.dataset.modelSrc;
-   if(viewer.loaded&&viewer.getAttribute("src")===requested)return;
+   if(ready&&viewer.loaded&&viewer.getAttribute("src")===modelSrc){setReady();return;}
+   // The optional uniform panel can hide an in-flight award model.
+   // On return, retry a still unfinished source with a clean element.
+   if(viewer.getAttribute("src"))resetViewer();
    status.textContent="Подготовка 3D-просмотрщика…";
-   // Loading is explicitly requested by the visitor. A hidden/off-screen viewer
-   // must not postpone the model until it scrolls into view. The renderer has
-   // its own timeout; count the model's timeout from the actual source request.
    window.loadMuseumModelViewer().then(()=>{
      if(attempt!==serial||!isActive())return;
      status.textContent="Загрузка 3D-реконструкции…";
-     viewer.setAttribute("loading","eager");
-     if(viewer.getAttribute("src")!==requested)viewer.setAttribute("src",requested);
-     if(viewer.loaded&&viewer.getAttribute("src")===requested){status.textContent="Вращайте пальцем или мышью; масштаб — щипком или колесом.";return;}
-     timer=setTimeout(()=>{
-       if(attempt===serial&&isActive()&&!(viewer.loaded&&viewer.getAttribute("src")===requested))setPhoto("3D не загрузилась — показано фото. Можно повторить попытку.");
-     },30000);
+     // Start the bounded GLB/render budget after the renderer is registered.
+     timer=setTimeout(()=>{if(attempt===serial&&isActive())setPhoto("3D не загрузилась — показано фото. Можно повторить попытку.");},60000);
+     viewer.setAttribute("src",modelSrc);
    }).catch(()=>{if(attempt===serial&&isActive())setPhoto("3D-просмотрщик недоступен — показано фото. Можно повторить попытку.");});
  }));
- viewer.addEventListener("load",()=>{if(!isActive()||viewer.getAttribute("src")!==root.dataset.modelSrc)return;clearTimeout(timer);status.textContent="Вращайте пальцем или мышью; масштаб — щипком или колесом.";});
- viewer.addEventListener("error",()=>{if(isActive())setPhoto("Не удалось загрузить модель — показано фото. Можно повторить попытку.");});
  root.querySelectorAll("[data-suv-side]").forEach(b=>b.addEventListener("click",()=>{viewer.cameraOrbit=b.dataset.suvSide==="reverse"?"180deg 90deg 105%":"0deg 90deg 105%";viewer.jumpCameraToGoal?.();}));
  root.querySelector("[data-suv-reset]").addEventListener("click",()=>{viewer.cameraOrbit="0deg 75deg 105%";viewer.fieldOfView="30deg";viewer.jumpCameraToGoal?.();});
 }
@@ -2404,7 +2434,7 @@ const awardModelSources = Object.freeze({
   "rf-bravery": "models/rf/rf-bravery-detail-v2.glb",
   "rf-fellowship": "models/rf/rf-fellowship-detail-v2.glb"
 });
-function suvorovDemoHTML(a){return '<div data-suv-demo data-award-id="'+a.id+'" data-model-src="'+awardModelSources[a.id]+'"><div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px"><button type="button" class="btn ghost" data-suv-mode="photo" aria-pressed="true">Фото</button><button type="button" class="btn ghost" data-suv-mode="3d" aria-pressed="false">3D-модель</button></div><div data-suv-photo><div class="d-emb ph" style="--pbg:'+(a.photoBg||"#17171c")+'"><img src="'+a.photo+'" alt="'+a.name+'"></div><span class="zoom-hint">'+(a.id==="rf-catherine"?"Нагрудная звезда ордена. ":"")+'Нажмите на фото, чтобы увеличить</span></div><span data-suv-fallback role="status" hidden></span><div data-suv-panel hidden><model-viewer alt="Объёмная реконструкция награды" loading="eager" camera-controls touch-action="pan-y" camera-orbit="0deg 75deg 105%" field-of-view="30deg" shadow-intensity="1" style="width:100%;height:340px;background:radial-gradient(ellipse,#38332a,#171719);border-radius:14px"></model-viewer><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center"><button type="button" class="btn ghost" data-suv-side="front">Лицевая сторона</button><button type="button" class="btn ghost" data-suv-side="reverse">Оборотная сторона</button><button type="button" class="btn ghost" data-suv-reset>Сбросить</button></div><span class="zoom-hint" data-suv-status>Загрузка модели…</span><span class="zoom-hint">'+(window.museumAwardSources?.hasModelRefinement?.(a.id)?"Уточнённая учебная реконструкция. Глубина рельефа, конструкция и толщина деталей приблизительны; индивидуальные номера не добавлены. Не музейный скан.":window.museumAwardSources?.hasSourcedReverse?.(a.id)?"Рельеф оборота реконструирован по историческому источнику. Шрифт, пропорции, глубина и крепление приближённые; это не скан. Индивидуальные номера не воспроизведены.":a.id==="rf-catherine"?"Показана нагрудная звезда ордена образца 2012 года. Знак и лента не входят в модель; оборот и крепление приближённые, индивидуальный номер не воспроизведён.":a.id==="rf-merit"?"Показана нагрудная звезда, не полный комплект ордена. Оборот и крепление условны.":a.id==="rf-george"?"Показаны знак и нагрудная звезда без чересплечной ленты; оборот и крепления условны.":a.id==="rf-andrew"?"Показаны условные части комплекта и цепь. Точный рельеф, оборот и крепление не подтверждены.":a.id==="border"?"Приблизительная фотомодель по архивному снимку и фото оборотной стороны; объём и крепление условны. Не музейный скан. Обе текстуры встроены; снимки не обязательно одного экземпляра.":awardModelSources[a.id].endsWith("-relief-v1.glb")?"Рельефная фотомодель: лицевая текстура на приблизительном объёмном контуре. Оборот и крепление не подтверждены как точная копия. Не музейный скан.":awardModelSources[a.id].startsWith("models/ussr/")?"Фотомодель: лицевая фотография на объёмном контуре. Толщина, рельеф и оборотная сторона условны.":"Приблизительная 3D-реконструкция по фотографиям. Точность рельефа, оборота и крепления не подтверждена.")+'</span>'+(window.museumAwardSources?.renderModelRefinement?.(a.id)||"")+(window.museumAwardSources?.renderReverse?.(a.id)||"")+(window.museumAwardSources?.renderVisual(a.id)||"")+'</div></div>';}
+function suvorovDemoHTML(a){return '<div data-suv-demo data-award-id="'+a.id+'" data-model-src="'+awardModelSources[a.id]+'"><div style="display:flex;gap:8px;justify-content:center;margin-bottom:8px"><button type="button" class="btn ghost" data-suv-mode="photo" aria-pressed="true">Фото</button><button type="button" class="btn ghost" data-suv-mode="3d" aria-pressed="false">3D-модель</button></div><div data-suv-photo><div class="d-emb ph" style="--pbg:'+(a.photoBg||"#17171c")+'"><img src="'+a.photo+'" alt="'+a.name+'"></div><span class="zoom-hint">'+(a.id==="rf-catherine"?"Нагрудная звезда ордена. ":"")+'Нажмите на фото, чтобы увеличить</span></div><span data-suv-fallback role="status" hidden></span><div data-suv-panel hidden><model-viewer alt="Объёмная реконструкция награды" camera-controls touch-action="pan-y" camera-orbit="0deg 75deg 105%" field-of-view="30deg" shadow-intensity="1" style="width:100%;height:340px;background:radial-gradient(ellipse,#38332a,#171719);border-radius:14px"></model-viewer><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center"><button type="button" class="btn ghost" data-suv-side="front">Лицевая сторона</button><button type="button" class="btn ghost" data-suv-side="reverse">Оборотная сторона</button><button type="button" class="btn ghost" data-suv-reset>Сбросить</button></div><span class="zoom-hint" data-suv-status>Загрузка модели…</span><span class="zoom-hint">'+(window.museumAwardSources?.hasModelRefinement?.(a.id)?"Уточнённая учебная реконструкция. Глубина рельефа, конструкция и толщина деталей приблизительны; индивидуальные номера не добавлены. Не музейный скан.":window.museumAwardSources?.hasSourcedReverse?.(a.id)?"Рельеф оборота реконструирован по историческому источнику. Шрифт, пропорции, глубина и крепление приближённые; это не скан. Индивидуальные номера не воспроизведены.":a.id==="rf-catherine"?"Показана нагрудная звезда ордена образца 2012 года. Знак и лента не входят в модель; оборот и крепление приближённые, индивидуальный номер не воспроизведён.":a.id==="rf-merit"?"Показана нагрудная звезда, не полный комплект ордена. Оборот и крепление условны.":a.id==="rf-george"?"Показаны знак и нагрудная звезда без чересплечной ленты; оборот и крепления условны.":a.id==="rf-andrew"?"Показаны условные части комплекта и цепь. Точный рельеф, оборот и крепление не подтверждены.":a.id==="border"?"Приблизительная фотомодель по архивному снимку и фото оборотной стороны; объём и крепление условны. Не музейный скан. Обе текстуры встроены; снимки не обязательно одного экземпляра.":awardModelSources[a.id].endsWith("-relief-v1.glb")?"Рельефная фотомодель: лицевая текстура на приблизительном объёмном контуре. Оборот и крепление не подтверждены как точная копия. Не музейный скан.":awardModelSources[a.id].startsWith("models/ussr/")?"Фотомодель: лицевая фотография на объёмном контуре. Толщина, рельеф и оборотная сторона условны.":"Приблизительная 3D-реконструкция по фотографиям. Точность рельефа, оборота и крепления не подтверждена.")+'</span>'+(window.museumAwardSources?.renderModelRefinement?.(a.id)||"")+(window.museumAwardSources?.renderReverse?.(a.id)||"")+(window.museumAwardSources?.renderVisual(a.id)||"")+'</div></div>';}
 function openAward(id){
   const a=byId[id]; if(!a) return;
   if(audBtn&&dContent.contains(audBtn)) stopRec();

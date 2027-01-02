@@ -6,5 +6,5 @@ for(const [file,sha] of [['model-viewer.min.js','8367184a607fbe07a78b650c0d359e5
 const loader=fs.readFileSync('assets/museum-polish.js','utf8');
 assert(loader.includes('vendor/model-viewer-4.1.0/model-viewer.min.js'));
 assert(!loader.includes('cdn.jsdelivr.net'));
-for(const page of ['index','exhibition','guides','heroes','quiz','sources','timeline','tours'])assert(fs.readFileSync(page+'.html','utf8').includes('museum-polish.js?v=viewer410-local'));
+for(const page of ['index','exhibition','guides','heroes','quiz','sources','timeline','tours'])assert(fs.readFileSync(page+'.html','utf8').includes('museum-polish.js?v=viewer410-local-33-r2'));
 console.log('PASS pinned vendor checksum, original license and same-origin lazy loader on eight pages');

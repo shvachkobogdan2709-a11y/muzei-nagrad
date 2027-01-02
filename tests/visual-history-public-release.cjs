@@ -1,41 +1,56 @@
-// Smoke test the actual deployed website, including its own production viewer loader.
+// Run against actual public Pages or a local checkout, with the site's production loader.
 const assert=require('node:assert/strict'),{chromium}=require('playwright');
-const final=require('../docs/refinement-3d-2027-01-01-final.json'),batch2=require('../docs/refinement-3d-2027-01-01-batch2.json');
-const base='https://shvachkobogdan2709-a11y.github.io/muzei-nagrad/';
-const expected=['normative24-detail32final','museum-polish.js?v=viewer410-local'];
+const {rows,verifyInventory,checkCard,waitReady}=require('./visual-history-card-check.cjs');
+const base=process.env.MUSEUM_TEST_URL||'https://shvachkobogdan2709-a11y.github.io/muzei-nagrad/';
+const local=!!process.env.MUSEUM_TEST_URL;
+const expected=['normative24-detail32final','museum-polish.js?v=viewer410-local-33-r2'];
+const shard=Number(process.env.MODEL_SHARD??0),count=Number(process.env.MODEL_SHARDS??1),mobile=process.env.MODEL_VIEWPORT==='mobile';
+assert(Number.isInteger(count)&&count>=1&&count<=68&&Number.isInteger(shard)&&shard>=0&&shard<count);
+const selected=rows.filter((_,i)=>i%count===shard);
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
  let ready=false;
- for(let i=0;i<20;i++){
-  try{const response=await fetch(base+'?release32='+Date.now(),{signal:AbortSignal.timeout(15000),cache:'no-store'});const html=await response.text();ready=response.ok&&expected.every(marker=>html.includes(marker));}catch(err){console.log('Deployment poll:',err.message);}
-  if(ready)break;await new Promise(r=>setTimeout(r,15000));
+ for(let i=0;i<(local?5:24);i++){
+  try{const response=await fetch(base+'?release33='+Date.now(),{signal:AbortSignal.timeout(15000),cache:'no-store'});const html=await response.text();ready=response.ok&&expected.every(marker=>html.includes(marker));}
+  catch(err){console.log('Deployment poll:',err.message);}
+  if(ready)break;await pause(local?1000:15000);
  }
  assert(ready,'Expected deployment version not yet public');
- const browser=await chromium.launch({args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+ const browser=await chromium.launch({...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  try{
-  const page=await browser.newPage({viewport:{width:1280,height:900}});
+  const page=await browser.newPage(mobile?{viewport:{width:390,height:844},isMobile:true,hasTouch:true}:{viewport:{width:1280,height:900}});
   page.on('console',m=>{if(m.type()==='error')console.log('PAGE',m.text().slice(0,250));});
   page.on('pageerror',err=>console.log('PAGE ERROR',err.message));
-  page.on('requestfailed',r=>console.log('REQUEST FAILED',r.url(),r.failure()?.errorText));
-  await page.goto(base+'?release32='+Date.now(),{waitUntil:'domcontentloaded',timeout:45000});
-  assert.equal(await page.evaluate(()=>!!window.museumAwardSources),true);
-  const rows=[...final.rows.filter(r=>r.status==='partially-refined'),batch2.rows.find(r=>r.id==='glory')];
-  for(const row of rows){
-   const response=await fetch(new URL(row.model,base),{signal:AbortSignal.timeout(20000)});
-   assert(response.ok,row.id+' public GLB');
-   const b=Buffer.from(await response.arrayBuffer()),hash=require('node:crypto').createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex');
-   assert.equal(hash,row.gitBlob,row.id+' public GLB blob hash');
+  page.on('requestfailed',r=>{if(/\.glb|model-viewer/.test(r.url()))console.log('REQUEST FAILED',r.url(),r.failure()?.errorText);});
+  if(local)await page.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
+  await page.goto(base+'?release33='+Date.now(),{waitUntil:'domcontentloaded',timeout:45000});
+  await page.waitForFunction(()=>window.museumAwardSources&&typeof window.loadMuseumModelViewer==='function');
+  await verifyInventory(page);
+  // A real failed GLB request must leave the original photo usable and allow a retry.
+  if(local&&shard===0){
+   const row=selected[0],url=new URL(row.model,base).href;
+   await page.route(url,r=>r.abort('failed'));
    await page.evaluate(id=>openAward(id),row.id);
-   await page.waitForFunction(()=>document.querySelector('#dContent [data-suv-photo] img')?.naturalWidth>0,{},{timeout:20000});
-   assert.equal(await page.locator('#dContent [data-suv-demo]').getAttribute('data-model-src'),row.model);
-   assert.equal(await page.locator('#dContent [data-model-refinement] a').getAttribute('href'),row.source);
-   console.log('PASS public photo, linked source and actual GLB hash',row.id);
-   await page.locator('[data-suv-mode="3d"]').click();
-   try{await page.waitForFunction(()=>document.querySelector('#dContent model-viewer')?.loaded,{},{timeout:30000});}catch(err){console.error(await page.evaluate(()=>({registered:!!customElements.get('model-viewer'),src:document.querySelector('#dContent model-viewer')?.getAttribute('src'),fallback:document.querySelector('#dContent [data-suv-fallback]')?.textContent})));throw err;}
-   assert.equal(await page.locator('script[src*="vendor/model-viewer-4.1.0/model-viewer.min.js"]').count(),1);
-   await page.locator('[data-suv-side="reverse"]').click();
-   await page.waitForFunction(()=>Math.abs(Math.abs(document.querySelector('#dContent model-viewer').getCameraOrbit().theta)-Math.PI)<.2,{},{timeout:5000});
-   await page.evaluate(()=>closeDlg());console.log('PASS deployed model, verified blob, original photo and reverse',row.id);
+   try{
+    await page.locator('#dContent [data-suv-mode="3d"]').click();
+    await page.locator('#dContent [data-suv-fallback]').waitFor({state:'visible',timeout:95000});
+    assert(await page.locator('#dContent [data-suv-photo]').isVisible());
+    assert(!(await page.locator('#dContent [data-suv-panel] model-viewer').isVisible()));
+    await page.unroute(url);
+    await page.locator('#dContent [data-suv-mode="3d"]').click();
+    await page.locator('#dContent [data-suv-panel] model-viewer').scrollIntoViewIfNeeded();
+    await waitReady(page);
+    assert.match(await page.locator('#dContent [data-suv-panel] model-viewer').getAttribute('src'),/\?museum-retry=/);
+   }finally{await page.unroute(url);await page.evaluate(()=>closeDlg());}
+   console.log('PASS intentional GLB network failure returns to photo and retry restores 3D',row.id);
   }
-  console.log('PASS deployment smoke: 9 public cards, native site loader, WebGL and reverse rotation');
+  const passed=[],failed=[];
+  for(const row of selected){
+   const start=Date.now();
+   try{await checkCard(page,base,row,{hash:true,reopen:row===selected[0]});passed.push(row.id);console.log('PASS production card, GLB hash, photo, visible model, reverse, front, reset',row.id,(Date.now()-start)+'ms');}
+   catch(err){failed.push(row.id);console.error('FAIL',row.id,err.message);}
+  }
+  console.log(JSON.stringify({deployment:local?'local':'public',viewport:mobile?'mobile':'desktop',shard,count,expected:selected.map(r=>r.id),passed,failed}));
+  assert.deepEqual(passed,selected.map(r=>r.id),'Every expected card must pass');
  }finally{await browser.close();}
 })().catch(err=>{console.error(err);process.exit(1);});
