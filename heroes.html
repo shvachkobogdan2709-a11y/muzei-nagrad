@@ -579,7 +579,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
 @media(max-width:340px){#hallList .grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#hallList .card,#hallList .card .stand img,#hallList .card .stand svg{transition:none;transform:none}}
 </style>
-<script defer src="assets/museum-polish.js?v=viewer410-local"></script>
+<script defer src="assets/museum-polish.js?v=viewer410-local-33"></script>
 <script src="assets/museum-award-sources.js?v=12-bibliography-20270101-normative24-detail32final"></script>
 <style>main > .mp-hidden{display:none!important}</style>
 <link rel="stylesheet" href="hall-design.css?v=5">
@@ -2303,22 +2303,51 @@ function mediaHTML(a){
 function awardSourceHTML(a){return window.museumAwardSources?.render(a.id)||'<p>Источники временно недоступны. <a href="#sources">Общая библиография музея</a></p>';}
 function initSuvorovDemo(){
  const root=dContent.querySelector("[data-suv-demo]");if(!root)return;
- const photo=root.querySelector("[data-suv-photo]"),panel=root.querySelector("[data-suv-panel]"),viewer=root.querySelector("model-viewer"),status=root.querySelector("[data-suv-status]"),fallback=root.querySelector("[data-suv-fallback]");
- const buttons=[...root.querySelectorAll("[data-suv-mode]")];let timer=0,serial=0;
+ const photo=root.querySelector("[data-suv-photo]"),panel=root.querySelector("[data-suv-panel]"),status=root.querySelector("[data-suv-status]"),fallback=root.querySelector("[data-suv-fallback]");
+ const buttons=[...root.querySelectorAll("[data-suv-mode]")],modelSrc=root.dataset.modelSrc;
+ let viewer=root.querySelector("model-viewer"),timer=0,serial=0,ready=false;
+ const template=viewer.cloneNode(false);
  function isActive(){return root.isConnected&&dlg.open&&!panel.hidden;}
- function setPhoto(message){clearTimeout(timer);serial++;viewer.removeAttribute("src");photo.hidden=false;panel.hidden=true;buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.suvMode==="photo")));fallback.textContent=message;fallback.hidden=!message;}
+ function setReady(){clearTimeout(timer);ready=true;status.textContent="Вращайте пальцем или мышью; масштаб — щипком или колесом.";}
+ function bindViewer(element){
+   element.addEventListener("load",()=>{
+     if(element===viewer&&element.getAttribute("src")===modelSrc&&isActive()&&element.loaded)setReady();
+   });
+   element.addEventListener("error",()=>{
+     if(element===viewer&&element.getAttribute("src")===modelSrc&&isActive())setPhoto("Не удалось загрузить модель — показано фото. Можно повторить попытку.");
+   });
+ }
+ function resetViewer(){
+   const fresh=template.cloneNode(false);
+   viewer.replaceWith(fresh);viewer=fresh;ready=false;bindViewer(viewer);
+ }
+ function setPhoto(message=""){
+   clearTimeout(timer);serial++;
+   photo.hidden=false;panel.hidden=true;
+   // A cancelled or failed element can still dispatch a late load/error event.
+   // Replace it rather than reusing its stale loaded flag on the next attempt.
+   if(message||(!ready&&viewer.getAttribute("src")))resetViewer();
+   buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.suvMode==="photo")));
+   fallback.textContent=message;fallback.hidden=!message;
+ }
+ bindViewer(viewer);
  buttons.forEach(b=>b.addEventListener("click",()=>{
-   const on=b.dataset.suvMode==="3d";clearTimeout(timer);const attempt=++serial;
-   photo.hidden=on;panel.hidden=!on;fallback.hidden=true;
+   const on=b.dataset.suvMode==="3d";
+   if(!on){setPhoto();return;}
+   if(isActive())return;
+   clearTimeout(timer);const attempt=++serial;
+   photo.hidden=true;panel.hidden=false;fallback.hidden=true;
    buttons.forEach(t=>t.setAttribute("aria-pressed",String(t===b)));
-   if(!on)return;
-   if(viewer.loaded)return;
-   status.textContent="Загрузка 3D-реконструкции…";
-   timer=setTimeout(()=>{if(attempt===serial&&isActive())setPhoto("3D не загрузилась — показано фото. Можно повторить попытку.");},18000);
-   window.loadMuseumModelViewer().then(()=>{if(attempt===serial&&isActive())viewer.setAttribute("src",root.dataset.modelSrc);}).catch(()=>{if(attempt===serial&&isActive())setPhoto("3D-просмотрщик недоступен — показано фото. Можно повторить попытку.");});
+   if(ready&&viewer.loaded&&viewer.getAttribute("src")===modelSrc){setReady();return;}
+   status.textContent="Подготовка 3D-просмотрщика…";
+   window.loadMuseumModelViewer().then(()=>{
+     if(attempt!==serial||!isActive())return;
+     status.textContent="Загрузка 3D-реконструкции…";
+     // Start the bounded GLB/render budget after the renderer is registered.
+     timer=setTimeout(()=>{if(attempt===serial&&isActive())setPhoto("3D не загрузилась — показано фото. Можно повторить попытку.");},60000);
+     viewer.setAttribute("src",modelSrc);
+   }).catch(()=>{if(attempt===serial&&isActive())setPhoto("3D-просмотрщик недоступен — показано фото. Можно повторить попытку.");});
  }));
- viewer.addEventListener("load",()=>{clearTimeout(timer);status.textContent="Вращайте пальцем или мышью; масштаб — щипком или колесом.";});
- viewer.addEventListener("error",()=>{if(isActive())setPhoto("Не удалось загрузить модель — показано фото. Можно повторить попытку.");});
  root.querySelectorAll("[data-suv-side]").forEach(b=>b.addEventListener("click",()=>{viewer.cameraOrbit=b.dataset.suvSide==="reverse"?"180deg 90deg 105%":"0deg 90deg 105%";viewer.jumpCameraToGoal?.();}));
  root.querySelector("[data-suv-reset]").addEventListener("click",()=>{viewer.cameraOrbit="0deg 75deg 105%";viewer.fieldOfView="30deg";viewer.jumpCameraToGoal?.();});
 }

@@ -1,4 +1,5 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict');
+const {waitReady}=require('./visual-history-card-check.cjs');
 (async()=>{
  const browser=await chromium.launch({args:['--no-sandbox','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  try{
@@ -24,7 +25,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    assert.equal(await page.locator('#dContent [data-suv-demo]').getAttribute('data-model-src'),path);
    if(id==='rf-catherine'){assert.match(await page.locator('#dContent [data-suv-photo]').textContent(),/Нагрудная звезда ордена/);assert.match(await page.locator('[data-model-audit]').textContent(),/Показана только нагрудная звезда ордена образца 2012 года/);}
    await page.locator('[data-suv-mode="3d"]').click();
-   await page.waitForFunction(()=>document.querySelector('#dContent [data-suv-panel] model-viewer')?.loaded,{},{timeout:30000});
+   await page.locator('#dContent model-viewer').scrollIntoViewIfNeeded();
+   await waitReady(page);
    assert.equal(await page.locator('#dContent [data-suv-panel] model-viewer').isVisible(),true);
    assert.equal(await page.locator('script[src*="vendor/model-viewer-4.1.0/model-viewer.min.js"]').count(),1);
    console.log('PASS browser model load via production same-origin loader',id);
@@ -35,7 +37,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict');
    await page.evaluate(id=>openAward(id),r.id);
    assert.equal(await page.locator('#dContent [data-suv-demo]').getAttribute('data-model-src'),r.model);
    await page.locator('[data-suv-mode="3d"]').click();
-   await page.waitForFunction(()=>document.querySelector('#dContent [data-suv-panel] model-viewer')?.loaded,{},{timeout:30000});
+   await page.locator('#dContent model-viewer').scrollIntoViewIfNeeded();
+   await waitReady(page);
    const note=page.locator('#dContent [data-model-refinement]');
    assert.match(await note.textContent(),/Источник уточнения модели/);
    assert.equal(await note.locator('a').getAttribute('href'),r.source);
