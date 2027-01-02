@@ -579,7 +579,7 @@ body[data-era="rf"] #halls .rf-fitting{display:block;margin:16px 0}
 @media(max-width:340px){#hallList .grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#hallList .card,#hallList .card .stand img,#hallList .card .stand svg{transition:none;transform:none}}
 </style>
-<script defer src="assets/museum-polish.js?v=viewer410-local-33"></script>
+<script defer src="assets/museum-polish.js?v=viewer410-local-33-r2"></script>
 <script src="assets/museum-award-sources.js?v=12-bibliography-20270101-normative24-detail32final"></script>
 <style>main > .mp-hidden{display:none!important}</style>
 <link rel="stylesheet" href="hall-design.css?v=5">
@@ -2304,7 +2304,9 @@ function awardSourceHTML(a){return window.museumAwardSources?.render(a.id)||'<p>
 function initSuvorovDemo(){
  const root=dContent.querySelector("[data-suv-demo]");if(!root)return;
  const photo=root.querySelector("[data-suv-photo]"),panel=root.querySelector("[data-suv-panel]"),status=root.querySelector("[data-suv-status]"),fallback=root.querySelector("[data-suv-fallback]");
- const buttons=[...root.querySelectorAll("[data-suv-mode]")],modelSrc=root.dataset.modelSrc;
+ const buttons=[...root.querySelectorAll("[data-suv-mode]")],modelPath=root.dataset.modelSrc;
+ const retrySources=window.museumModelRetrySources||(window.museumModelRetrySources=new Map());
+ let modelSrc=retrySources.get(modelPath)||modelPath;
  let viewer=panel.querySelector("model-viewer"),timer=0,serial=0,ready=false;
  const template=viewer.cloneNode(false);
  function isActive(){return root.isConnected&&dlg.open&&!panel.hidden;}
@@ -2316,8 +2318,13 @@ function initSuvorovDemo(){
    element.addEventListener("error",()=>{
      if(element!==viewer||element.getAttribute("src")!==modelSrc||!root.isConnected||!dlg.open)return;
      if(isActive())setPhoto("Не удалось загрузить модель — показано фото. Можно повторить попытку.");
-     else{clearTimeout(timer);resetViewer();}
+     else{clearTimeout(timer);invalidateSource();resetViewer();}
    });
+ }
+ function invalidateSource(){
+   // model-viewer caches failed GLB promises by URL; retry the same file with a fresh cache key.
+   modelSrc=modelPath+(modelPath.includes("?")?"&":"?")+"museum-retry="+Date.now()+"-"+serial;
+   retrySources.set(modelPath,modelSrc);
  }
  function resetViewer(){
    const fresh=template.cloneNode(false);
@@ -2328,6 +2335,7 @@ function initSuvorovDemo(){
    photo.hidden=false;panel.hidden=true;
    // A cancelled or failed element can still dispatch a late load/error event.
    // Replace it rather than reusing its stale loaded flag on the next attempt.
+   if(message&&viewer.getAttribute("src"))invalidateSource();
    if(message||(!ready&&viewer.getAttribute("src")))resetViewer();
    buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.suvMode==="photo")));
    fallback.textContent=message;fallback.hidden=!message;

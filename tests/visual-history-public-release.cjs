@@ -3,7 +3,7 @@ const assert=require('node:assert/strict'),{chromium}=require('playwright');
 const {rows,verifyInventory,checkCard,waitReady}=require('./visual-history-card-check.cjs');
 const base=process.env.MUSEUM_TEST_URL||'https://shvachkobogdan2709-a11y.github.io/muzei-nagrad/';
 const local=!!process.env.MUSEUM_TEST_URL;
-const expected=['normative24-detail32final','museum-polish.js?v=viewer410-local-33'];
+const expected=['normative24-detail32final','museum-polish.js?v=viewer410-local-33-r2'];
 const shard=Number(process.env.MODEL_SHARD??0),count=Number(process.env.MODEL_SHARDS??1),mobile=process.env.MODEL_VIEWPORT==='mobile';
 assert(Number.isInteger(count)&&count>=1&&count<=68&&Number.isInteger(shard)&&shard>=0&&shard<count);
 const selected=rows.filter((_,i)=>i%count===shard);
@@ -40,6 +40,7 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
     await page.locator('#dContent [data-suv-mode="3d"]').click();
     await page.locator('#dContent [data-suv-panel] model-viewer').scrollIntoViewIfNeeded();
     await waitReady(page);
+    assert.match(await page.locator('#dContent [data-suv-panel] model-viewer').getAttribute('src'),/\?museum-retry=/);
    }finally{await page.unroute(url);await page.evaluate(()=>closeDlg());}
    console.log('PASS intentional GLB network failure returns to photo and retry restores 3D',row.id);
   }

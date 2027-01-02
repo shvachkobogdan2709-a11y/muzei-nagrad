@@ -19,7 +19,9 @@ async function waitReady(page){
  const result=await page.waitForFunction(()=>{
   const root=document.querySelector('#dContent [data-suv-demo]'),v=root?.querySelector('[data-suv-panel] model-viewer'),f=root?.querySelector('[data-suv-fallback]');
   if(f&&!f.hidden)return 'fallback';
-  return v?.loaded&&v.modelIsVisible&&v.getAttribute('src')===root.dataset.modelSrc&&!root.querySelector('[data-suv-panel]').hidden&&root.querySelector('[data-suv-status]').textContent.startsWith('Вращайте')?'ready':false;
+  const src=v?.getAttribute('src'),canonical=root?.dataset.modelSrc;
+  const correct=src&&canonical&&(src===canonical||(src.startsWith(canonical+'?museum-retry=')&&/^[-0-9]+$/.test(src.slice((canonical+'?museum-retry=').length))));
+  return v?.loaded&&v.modelIsVisible&&correct&&!root.querySelector('[data-suv-panel]').hidden&&root.querySelector('[data-suv-status]').textContent.startsWith('Вращайте')?'ready':false;
  },null,{timeout:95000});
  assert.equal(await result.jsonValue(),'ready',JSON.stringify(await state(page)));
  assert(await page.locator('#dContent [data-suv-panel] model-viewer').isVisible());
@@ -48,6 +50,8 @@ async function checkCard(page,base,row,{hash=false,reopen=false}={}){
   await root.locator('[data-suv-mode="3d"]').click();
   await viewer.scrollIntoViewIfNeeded();
   await waitReady(page);
+  const actualSrc=await viewer.getAttribute('src');
+  if(hash&&actualSrc!==row.model)await verifyHash(base,{...row,model:actualSrc});
   assert.equal(await root.locator('[data-suv-mode="3d"]').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('script[src*="vendor/model-viewer-4.1.0/model-viewer.min.js"]').count(),1);
   await root.locator('[data-suv-side="reverse"]').click();
