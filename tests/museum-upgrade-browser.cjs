@@ -10,7 +10,8 @@ const sources=require("../assets/museum-award-sources.js");
       const errors=[],requested=[];
       page.on("pageerror",error=>errors.push(error.message));
       page.on("request",r=>requested.push(r.url()));
-      await page.route("**/*",route=>route.request().url().startsWith(base)?route.continue():route.abort());
+      // Simulate failure of the production renderer on purpose, even when it is same-origin.
+      await page.route("**/*",route=>{const url=route.request().url();return url.startsWith(base)&&!url.includes("/vendor/model-viewer-4.1.0/model-viewer.min.js")?route.continue():route.abort();});
       await page.addInitScript(()=>localStorage.setItem("guide-voice","off"));
       await page.goto(base+"index.html",{waitUntil:"domcontentloaded"});
       await page.waitForFunction(()=>window.museumAwardSources&&document.getElementById("ngTour"));
@@ -39,6 +40,7 @@ const sources=require("../assets/museum-award-sources.js");
         await dlg.locator('[data-suv-mode="3d"]').click();
         await dlg.locator("[data-suv-fallback]").waitFor({state:"visible",timeout:20000});
         assert(await dlg.locator("[data-suv-photo]").isVisible());
+        assert(requested.some(u=>u.includes("/vendor/model-viewer-4.1.0/model-viewer.min.js")),"production module was actually requested and blocked");
       }
       await page.evaluate(()=>document.getElementById("dlg").close());
       await page.locator('.nav a[data-page="tours"]').click();
