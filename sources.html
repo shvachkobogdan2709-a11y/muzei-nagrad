@@ -2305,16 +2305,18 @@ function initSuvorovDemo(){
  const root=dContent.querySelector("[data-suv-demo]");if(!root)return;
  const photo=root.querySelector("[data-suv-photo]"),panel=root.querySelector("[data-suv-panel]"),status=root.querySelector("[data-suv-status]"),fallback=root.querySelector("[data-suv-fallback]");
  const buttons=[...root.querySelectorAll("[data-suv-mode]")],modelSrc=root.dataset.modelSrc;
- let viewer=root.querySelector("model-viewer"),timer=0,serial=0,ready=false;
+ let viewer=panel.querySelector("model-viewer"),timer=0,serial=0,ready=false;
  const template=viewer.cloneNode(false);
  function isActive(){return root.isConnected&&dlg.open&&!panel.hidden;}
  function setReady(){clearTimeout(timer);ready=true;status.textContent="Вращайте пальцем или мышью; масштаб — щипком или колесом.";}
  function bindViewer(element){
    element.addEventListener("load",()=>{
-     if(element===viewer&&element.getAttribute("src")===modelSrc&&isActive()&&element.loaded)setReady();
+     if(element===viewer&&element.getAttribute("src")===modelSrc&&root.isConnected&&dlg.open&&element.loaded)setReady();
    });
    element.addEventListener("error",()=>{
-     if(element===viewer&&element.getAttribute("src")===modelSrc&&isActive())setPhoto("Не удалось загрузить модель — показано фото. Можно повторить попытку.");
+     if(element!==viewer||element.getAttribute("src")!==modelSrc||!root.isConnected||!dlg.open)return;
+     if(isActive())setPhoto("Не удалось загрузить модель — показано фото. Можно повторить попытку.");
+     else{clearTimeout(timer);resetViewer();}
    });
  }
  function resetViewer(){
@@ -2339,6 +2341,9 @@ function initSuvorovDemo(){
    photo.hidden=true;panel.hidden=false;fallback.hidden=true;
    buttons.forEach(t=>t.setAttribute("aria-pressed",String(t===b)));
    if(ready&&viewer.loaded&&viewer.getAttribute("src")===modelSrc){setReady();return;}
+   // The optional uniform panel can hide an in-flight award model.
+   // On return, retry a still unfinished source with a clean element.
+   if(viewer.getAttribute("src"))resetViewer();
    status.textContent="Подготовка 3D-просмотрщика…";
    window.loadMuseumModelViewer().then(()=>{
      if(attempt!==serial||!isActive())return;

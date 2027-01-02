@@ -25,7 +25,7 @@ const {waitReady}=require('./visual-history-card-check.cjs');
    assert.equal(await page.locator('#dContent [data-suv-demo]').getAttribute('data-model-src'),path);
    if(id==='rf-catherine'){assert.match(await page.locator('#dContent [data-suv-photo]').textContent(),/Нагрудная звезда ордена/);assert.match(await page.locator('[data-model-audit]').textContent(),/Показана только нагрудная звезда ордена образца 2012 года/);}
    await page.locator('[data-suv-mode="3d"]').click();
-   await page.locator('#dContent model-viewer').scrollIntoViewIfNeeded();
+   await page.locator('#dContent [data-suv-panel] model-viewer').scrollIntoViewIfNeeded();
    await waitReady(page);
    assert.equal(await page.locator('#dContent [data-suv-panel] model-viewer').isVisible(),true);
    assert.equal(await page.locator('script[src*="vendor/model-viewer-4.1.0/model-viewer.min.js"]').count(),1);
@@ -37,13 +37,13 @@ const {waitReady}=require('./visual-history-card-check.cjs');
    await page.evaluate(id=>openAward(id),r.id);
    assert.equal(await page.locator('#dContent [data-suv-demo]').getAttribute('data-model-src'),r.model);
    await page.locator('[data-suv-mode="3d"]').click();
-   await page.locator('#dContent model-viewer').scrollIntoViewIfNeeded();
+   await page.locator('#dContent [data-suv-panel] model-viewer').scrollIntoViewIfNeeded();
    await waitReady(page);
    const note=page.locator('#dContent [data-model-refinement]');
    assert.match(await note.textContent(),/Источник уточнения модели/);
    assert.equal(await note.locator('a').getAttribute('href'),r.source);
    await page.locator('[data-suv-side="reverse"]').click();
-   await page.waitForFunction(()=>Math.abs(Math.abs(document.querySelector('#dContent model-viewer').getCameraOrbit().theta)-Math.PI)<0.2,{},{timeout:5000});
+   await page.waitForFunction(()=>Math.abs(Math.abs(document.querySelector('#dContent [data-suv-panel] model-viewer').getCameraOrbit().theta)-Math.PI)<0.2,{},{timeout:5000});
    await page.evaluate(()=>closeDlg());
    console.log('PASS detailed model and reverse',r.id);
   }

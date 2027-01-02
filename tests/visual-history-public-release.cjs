@@ -1,6 +1,6 @@
 // Run against actual public Pages or a local checkout, with the site's production loader.
 const assert=require('node:assert/strict'),{chromium}=require('playwright');
-const {rows,verifyInventory,checkCard}=require('./visual-history-card-check.cjs');
+const {rows,verifyInventory,checkCard,waitReady}=require('./visual-history-card-check.cjs');
 const base=process.env.MUSEUM_TEST_URL||'https://shvachkobogdan2709-a11y.github.io/muzei-nagrad/';
 const local=!!process.env.MUSEUM_TEST_URL;
 const expected=['normative24-detail32final','museum-polish.js?v=viewer410-local-33'];
@@ -35,10 +35,13 @@ const pause=ms=>new Promise(r=>setTimeout(r,ms));
     await page.locator('#dContent [data-suv-mode="3d"]').click();
     await page.locator('#dContent [data-suv-fallback]').waitFor({state:'visible',timeout:95000});
     assert(await page.locator('#dContent [data-suv-photo]').isVisible());
-    assert(!(await page.locator('#dContent model-viewer').isVisible()));
+    assert(!(await page.locator('#dContent [data-suv-panel] model-viewer').isVisible()));
+    await page.unroute(url);
+    await page.locator('#dContent [data-suv-mode="3d"]').click();
+    await page.locator('#dContent [data-suv-panel] model-viewer').scrollIntoViewIfNeeded();
+    await waitReady(page);
    }finally{await page.unroute(url);await page.evaluate(()=>closeDlg());}
-   // checkCard below must reopen the same GLB from the same browser session.
-   console.log('PASS intentional GLB network failure returns to photo',row.id);
+   console.log('PASS intentional GLB network failure returns to photo and retry restores 3D',row.id);
   }
   const passed=[],failed=[];
   for(const row of selected){

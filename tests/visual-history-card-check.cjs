@@ -11,13 +11,13 @@ for(const [id,r] of refined)assert.equal(rows.find(x=>x.id===id).model,r.model,i
 
 async function state(page){
  return page.evaluate(()=>{
-  const root=document.querySelector('#dContent [data-suv-demo]'),v=root?.querySelector('model-viewer');
+  const root=document.querySelector('#dContent [data-suv-demo]'),v=root?.querySelector('[data-suv-panel] model-viewer');
   return {id:root?.dataset.awardId,registered:!!customElements.get('model-viewer'),src:v?.getAttribute('src'),loaded:v?.loaded,modelIsVisible:v?.modelIsVisible,panelHidden:root?.querySelector('[data-suv-panel]')?.hidden,status:root?.querySelector('[data-suv-status]')?.textContent,fallback:root?.querySelector('[data-suv-fallback]')?.textContent};
  });
 }
 async function waitReady(page){
  const result=await page.waitForFunction(()=>{
-  const root=document.querySelector('#dContent [data-suv-demo]'),v=root?.querySelector('model-viewer'),f=root?.querySelector('[data-suv-fallback]');
+  const root=document.querySelector('#dContent [data-suv-demo]'),v=root?.querySelector('[data-suv-panel] model-viewer'),f=root?.querySelector('[data-suv-fallback]');
   if(f&&!f.hidden)return 'fallback';
   return v?.loaded&&v.modelIsVisible&&v.getAttribute('src')===root.dataset.modelSrc&&!root.querySelector('[data-suv-panel]').hidden&&root.querySelector('[data-suv-status]').textContent.startsWith('Вращайте')?'ready':false;
  },null,{timeout:95000});
@@ -36,7 +36,7 @@ async function verifyInventory(page){
  assert.deepEqual(ids.sort(([a],[b])=>a.localeCompare(b)),rows.map(r=>[r.id,r.model]).sort(([a],[b])=>a.localeCompare(b)));
 }
 async function checkCard(page,base,row,{hash=false,reopen=false}={}){
- const root=page.locator('#dContent [data-suv-demo]'),photo=root.locator('[data-suv-photo]'),viewer=root.locator('model-viewer');
+ const root=page.locator('#dContent [data-suv-demo]'),photo=root.locator('[data-suv-photo]'),viewer=root.locator('[data-suv-panel] model-viewer');
  if(hash)await verifyHash(base,row);
  await page.evaluate(id=>openAward(id),row.id);
  try{
@@ -51,11 +51,11 @@ async function checkCard(page,base,row,{hash=false,reopen=false}={}){
   assert.equal(await root.locator('[data-suv-mode="3d"]').getAttribute('aria-pressed'),'true');
   assert.equal(await page.locator('script[src*="vendor/model-viewer-4.1.0/model-viewer.min.js"]').count(),1);
   await root.locator('[data-suv-side="reverse"]').click();
-  await page.waitForFunction(()=>Math.abs(Math.abs(document.querySelector('#dContent model-viewer').getCameraOrbit().theta)-Math.PI)<.2,null,{timeout:10000});
+  await page.waitForFunction(()=>Math.abs(Math.abs(document.querySelector('#dContent [data-suv-panel] model-viewer').getCameraOrbit().theta)-Math.PI)<.2,null,{timeout:10000});
   await root.locator('[data-suv-side="front"]').click();
-  await page.waitForFunction(()=>Math.abs(document.querySelector('#dContent model-viewer').getCameraOrbit().theta)<.2,null,{timeout:10000});
+  await page.waitForFunction(()=>Math.abs(document.querySelector('#dContent [data-suv-panel] model-viewer').getCameraOrbit().theta)<.2,null,{timeout:10000});
   await root.locator('[data-suv-reset]').click();
-  await page.waitForFunction(()=>Math.abs(document.querySelector('#dContent model-viewer').getCameraOrbit().phi-75*Math.PI/180)<.2,null,{timeout:10000});
+  await page.waitForFunction(()=>Math.abs(document.querySelector('#dContent [data-suv-panel] model-viewer').getCameraOrbit().phi-75*Math.PI/180)<.2,null,{timeout:10000});
   await root.locator('[data-suv-mode="photo"]').click();
   assert(await photo.isVisible());
   assert(!(await viewer.isVisible()));
