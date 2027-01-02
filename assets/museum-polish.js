@@ -11,7 +11,7 @@
       script.src=localViewer;
       let done=false;
       const finish=err=>{if(done)return;done=true;clearTimeout(timer);if(err){script.remove();reject(err);}else resolve();};
-      const timer=setTimeout(()=>finish(new Error("3D renderer timeout")),10000);
+      const timer=setTimeout(()=>finish(new Error("3D renderer timeout")),30000);
       script.onerror=()=>finish(new Error("3D renderer unavailable"));
       customElements.whenDefined("model-viewer").then(()=>finish());
       document.head.append(script);
